@@ -131767,6 +131767,7 @@ parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "FileExplorerDownload", ()=>SpinalDrive_App_FileExplorer_Download);
 var _spinalEnvDriveCore = require("spinal-env-drive-core");
 var _spinalCoreConnectorjs = require("spinal-core-connectorjs");
+var _hubFile = require("../../../services/hubFile");
 /**
  * SpinalDrive_App_FileExplorer_Download
  * @extends {SpinalDrive_App}
@@ -131790,7 +131791,7 @@ var _spinalCoreConnectorjs = require("spinal-core-connectorjs");
             if (f._info.model_type.get() == "Path") {
                 // window.open("/sceen/_?u=" + model._server_id, "Download");
                 var element = document.createElement("a");
-                element.setAttribute("href", "/sceen/_?u=" + f._ptr.data.value);
+                element.setAttribute("href", (0, _hubFile.hubFileUrl)(f._ptr.data.value));
                 element.setAttribute("download", f.name.get());
                 element.style.display = "none";
                 document.body.appendChild(element);
@@ -131810,7 +131811,56 @@ var _spinalCoreConnectorjs = require("spinal-core-connectorjs");
     }
 }
 
-},{"spinal-env-drive-core":"2nTHc","spinal-core-connectorjs":"cQPh9","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hpnXE":[function(require,module,exports,__globalThis) {
+},{"spinal-env-drive-core":"2nTHc","spinal-core-connectorjs":"cQPh9","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT","../../../services/hubFile":"9EMAw"}],"9EMAw":[function(require,module,exports,__globalThis) {
+/*
+ * Copyright 2026 SpinalCom - www.spinalcom.com
+ * 
+ * This file is part of SpinalCore.
+ * 
+ * Please read all of the following terms and conditions
+ * of the Free Software license Agreement ("Agreement")
+ * carefully.
+ * 
+ * This Agreement is a legally binding contract between
+ * the Licensee (as defined below) and SpinalCom that
+ * sets forth the terms and conditions that govern your
+ * use of the Program. By installing and/or using the
+ * Program, you agree to abide by all the terms and
+ * conditions stated or referenced herein.
+ * 
+ * If you do not agree to abide by these terms and
+ * conditions, do not demonstrate your acceptance and do
+ * not install or use the Program.
+ * You should have received a copy of the license along
+ * with this file. If not, see
+ * <http://resources.spinalcom.com/licenses.pdf>.
+ */ var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
+parcelHelpers.defineInteropFlag(exports);
+// The file of a Path (server id) on the hub. spinal-core-connectorjs 2.6.0 and later
+// add the session the hub may ask for (SpinalHub 4.3.0 and later); with an older
+// connector, or before the connection is open, the plain URL as before.
+/** URL of the file, for a link, an img src or an iframe */ parcelHelpers.export(exports, "hubFileUrl", ()=>hubFileUrl);
+/** URL and headers to fetch the file with ($http, axios, fetch) */ parcelHelpers.export(exports, "hubFileRequest", ()=>hubFileRequest);
+var _spinalCoreConnectorjs = require("spinal-core-connectorjs");
+function hubFileUrl(id) {
+    try {
+        if (typeof _spinalCoreConnectorjs.pathFileUrl === "function") return _spinalCoreConnectorjs.pathFileUrl(id);
+    } catch (e) {
+    /* no connection yet */ }
+    return "/sceen/_?u=" + id;
+}
+function hubFileRequest(id) {
+    try {
+        if (typeof _spinalCoreConnectorjs.pathFileRequest === "function") return _spinalCoreConnectorjs.pathFileRequest(id);
+    } catch (e) {
+    /* no connection yet */ }
+    return {
+        url: "/sceen/_?u=" + id,
+        headers: {}
+    };
+}
+
+},{"spinal-core-connectorjs":"cQPh9","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hpnXE":[function(require,module,exports,__globalThis) {
 /*
  * Copyright 2021 SpinalCom - www.spinalcom.com
  *
