@@ -25,6 +25,7 @@ import mergeArray from '../utils/mergeArray';
 import knownExt from '../utils/knownExt';
 const angular = require('angular');
 import path from 'path';
+import { hubFileRequest } from '../../../../services/hubFile';
 
 type VersionReturn = {
   date: any;
@@ -92,8 +93,10 @@ const controller = {
           console.error('item.serverId not set');
           return;
         }
-        const img = await $http.get(`/sceen/_?u=${item.serverId}`, {
+        const req = hubFileRequest(item.serverId);
+        const img = await $http.get(req.url, {
           responseType: 'arraybuffer',
+          headers: req.headers,
         });
         // img is a buffer of the image
         const ext = path

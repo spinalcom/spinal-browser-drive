@@ -24,6 +24,7 @@
 
 import { SpinalDrive_App } from "spinal-env-drive-core";
 import { FileSystem } from "spinal-core-connectorjs";
+import { hubFileUrl } from "../../../services/hubFile";
 /**
  * SpinalDrive_App_FileExplorer_Download
  * @extends {SpinalDrive_App}
@@ -64,7 +65,7 @@ class SpinalDrive_App_FileExplorer_Download extends SpinalDrive_App {
         if (f._info.model_type.get() == "Path") {
           // window.open("/sceen/_?u=" + model._server_id, "Download");
           var element = document.createElement("a");
-          element.setAttribute("href", "/sceen/_?u=" + f._ptr.data.value);
+          element.setAttribute("href", hubFileUrl(f._ptr.data.value));
           element.setAttribute("download", f.name.get());
           element.style.display = "none";
           document.body.appendChild(element);
