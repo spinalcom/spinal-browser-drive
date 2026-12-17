@@ -46868,6 +46868,7 @@ var EventConnectorJS;
         this._num_inst = FileSystem._nb_insts++;
         // register this in FileSystem instances
         FileSystem._insts[this._num_inst] = this;
+        FileSystem._watch_close();
         // first, we need a session id fom the server
         if (!sessionId) {
             if (userid != null) this.send("U ".concat(userid, " ").concat(password, " "));
@@ -46940,6 +46941,45 @@ var EventConnectorJS;
      */ FileSystem.prototype.close = function() {
         this._hub.close();
         delete FileSystem._insts[this._num_inst];
+    };
+    /**
+     * true while a change is not saved on the hub yet : a changed model not sent, a batch of changes the hub
+     * has not answered (it waits to be sent again while the hub does not answer), a file being uploaded.
+     * False when no connection is open : nothing can be sent anymore
+     * @static
+     * @return {*}  {boolean}
+     * @memberof FileSystem
+     */ FileSystem.hasPendingChanges = function() {
+        var open = false;
+        for(var k in FileSystem._insts){
+            open = true;
+            var hub = FileSystem._insts[k]._hub;
+            if (hub && hub.hasUnsavedChanges()) return true;
+        }
+        if (!open) return false;
+        return FileSystem._objects_to_send.size > 0 || FileSystem._uploads_in_flight > 0 || Object.keys(FileSystem._files_to_upload).length > 0;
+    };
+    /** in a browser, once : the tab asks before closing while changes are not saved (confirm_close) */ FileSystem._watch_close = function() {
+        if (FileSystem._close_watched || FileSystem.CONNECTOR_TYPE !== 'Browser') return;
+        if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+        FileSystem._close_watched = true;
+        window.addEventListener('beforeunload', FileSystem._on_before_unload);
+    };
+    /**
+     * the beforeunload handler : asks the browser to confirm while changes are not saved, and sends what
+     * waits for the debounce right away, so that it may be saved while the browser asks
+     * @static
+     * @param {{ preventDefault?: () => void; returnValue?: any }} event
+     * @return {*}  {boolean} true when the browser is asked to confirm
+     * @memberof FileSystem
+     */ FileSystem._on_before_unload = function(event) {
+        if (!FileSystem.confirm_close || !FileSystem.hasPendingChanges()) return false;
+        FileSystem._have_model_changed_debounced.flush();
+        FileSystem._send_data_to_hub_debounced.flush();
+        if (event && typeof event.preventDefault === 'function') event.preventDefault();
+        // older browsers ask only when it is set ; every browser shows its own message
+        if (event) event.returnValue = '';
+        return true;
     };
     FileSystem.prototype.load = function(path, callback) {
         var _this = this;
@@ -47672,19 +47712,20 @@ var EventConnectorJS;
                         FileSystem.signal_change(tmp);
                         if (!(FileSystem._files_to_upload[tmp_id] != null && tmp.file != null)) return [
                             3 /*break*/ ,
-                            4
+                            5
                         ];
                         p = FileSystem._files_to_upload[tmp_id];
                         delete FileSystem._files_to_upload[tmp_id];
                         fs = FileSystem.get_inst();
                         path = (0, getUrlPath_1.getUrlPath)(fs._protocol, fs._url, fs._port, "?s=".concat(fs._session_num, "&p=").concat(p._server_id));
+                        FileSystem._uploads_in_flight++;
                         _a.label = 1;
                     case 1:
                         _a.trys.push([
                             1,
                             3,
-                            ,
-                            4
+                            4,
+                            5
                         ]);
                         contentType = p.mimeType ? p.mimeType : 'application/octet-stream';
                         return [
@@ -47701,16 +47742,21 @@ var EventConnectorJS;
                         tmp.remaining.set(0);
                         return [
                             3 /*break*/ ,
-                            4
+                            5
                         ];
                     case 3:
                         error_4 = _a.sent();
                         console.error('Error sending file', error_4.response);
                         return [
                             3 /*break*/ ,
-                            4
+                            5
                         ];
                     case 4:
+                        FileSystem._uploads_in_flight--;
+                        return [
+                            7 /*endfinally*/ 
+                        ];
+                    case 5:
                         return [
                             2 /*return*/ 
                         ];
@@ -47937,6 +47983,21 @@ var EventConnectorJS;
      * @memberof FileSystem
      */ FileSystem.reconnect_max_delay = 10000;
     /**
+     * wait, in ms, before trying again after the hub refused the credentials (a wrong password does not become right
+     * by retrying at once: the hub may be fixed meanwhile). Doubles at each refusal up to login_retry_max_delay
+     * @static
+     * @type {number}
+     * @default 30000
+     * @memberof FileSystem
+     */ FileSystem.login_retry_delay = 30000;
+    /**
+     * longest wait, in ms, between two attempts after the hub refused the credentials
+     * @static
+     * @type {number}
+     * @default 900000 (15 minutes)
+     * @memberof FileSystem
+     */ FileSystem.login_retry_max_delay = 900000;
+    /**
      * number of models loaded back per request once a new session is open
      * @static
      * @type {number}
@@ -47952,6 +48013,18 @@ var EventConnectorJS;
      * @default 10000
      * @memberof FileSystem
      */ FileSystem.replay_window = 10000;
+    /**
+     * in a browser, the tab asks before it closes (or reloads, or leaves the page) while a change is not saved
+     * on the hub yet : a changed model not sent, a batch of changes not answered, a file being uploaded. The
+     * browser shows its own message. false : never ask
+     * @static
+     * @type {boolean}
+     * @default true
+     * @memberof FileSystem
+     */ FileSystem.confirm_close = true;
+    // files sent to the hub (PUT) and not answered yet
+    FileSystem._uploads_in_flight = 0;
+    FileSystem._close_watched = false;
     /**
      * @static
      * @type {boolean}
@@ -51947,6 +52020,7 @@ var LOG_INTERVAL = 30000;
         this.lastResync = null;
         // current wait between two attempts, 0 while the hub answers
         this.retryDelay = 0;
+        /** the wait after the last refusal of the credentials (0: none since the last session opened) */ this.loginDelay = 0;
         // no data is sent before this date
         this.retryAt = 0;
         this.retryTimer = null;
@@ -51982,6 +52056,8 @@ var LOG_INTERVAL = 30000;
         // the program asks waits here, to be sent after them
         this.deferring = false;
         this.deferred = '';
+        // requests carrying changes that left and are not answered yet
+        this.changesInFlight = 0;
         var url = (0, getUrlPath_1.getUrlPath)(fs._protocol, fs._url, fs._port);
         this.hubUrl = url.slice(0, url.length - FileSystem_1.FileSystem.url_com.length);
         if (isOpenSession(fs._session_num)) {
@@ -52002,6 +52078,10 @@ var LOG_INTERVAL = 30000;
     };
     /** true while the hub does not answer : see defer */ HubConnection.prototype.isDeferring = function() {
         return this.deferring;
+    };
+    /** changes left and not answered yet, or a batch of changes the hub did not answer waits to be sent again */ HubConnection.prototype.hasUnsavedChanges = function() {
+        if (this.closed) return false;
+        return this.changesInFlight > 0 || this.unanswered !== null && this.unanswered.written > 0;
     };
     /** the models loaded back after a new session are answered with their state on the hub */ HubConnection.prototype.isResyncing = function() {
         return this.resyncing;
@@ -52037,7 +52117,7 @@ var LOG_INTERVAL = 30000;
      * @memberof HubConnection
      */ HubConnection.prototype.sendQueuedData = function(changes) {
         return __awaiter(this, void 0, void 0, function() {
-            var fs, written, protectFrom, session, opening, resent, alone, queued, batch, loads, body, attempt, responseText, error_1;
+            var fs, written, protectFrom, session, opening, resent, alone, queued, batch, loads, body, attempt, carriesChanges, responseText, error_1;
             return __generator(this, function(_a) {
                 switch(_a.label){
                     case 0:
@@ -52080,6 +52160,8 @@ var LOG_INTERVAL = 30000;
                             timeout: resent ? resent.timeout : FileSystem_1.FileSystem.send_timeout > 0 ? Math.max(FileSystem_1.FileSystem.send_timeout, this.sendTimeout) : 0,
                             tooLarge: alone
                         };
+                        carriesChanges = attempt.written > 0;
+                        if (carriesChanges) this.changesInFlight++;
                         _a.label = 1;
                     case 1:
                         _a.trys.push([
@@ -52100,6 +52182,7 @@ var LOG_INTERVAL = 30000;
                         ];
                     case 3:
                         error_1 = _a.sent();
+                        if (carriesChanges) this.changesInFlight--;
                         this.pendingLoads = loads + this.pendingLoads;
                         if (opening) fs._session_num = NO_SESSION;
                         this.onSendFailed(error_1, opening, session, attempt);
@@ -52107,6 +52190,7 @@ var LOG_INTERVAL = 30000;
                             2 /*return*/ 
                         ];
                     case 4:
+                        if (carriesChanges) this.changesInFlight--;
                         this.onHubAnswered();
                         this.applyResponse(responseText, protectFrom);
                         if (!opening) return [
@@ -52297,9 +52381,17 @@ var LOG_INTERVAL = 30000;
         if (opening) {
             fs._data_to_send = attempt.batch + fs._data_to_send;
             // typically the hub is not up yet
-            this.noteFailure(error, kind === 'rejected' ? "the hub refused the credentials of user ".concat(this.userid) : 'cannot open a session with the hub');
+            if (kind === 'rejected') {
+                // a wrong password: tried again later, not at once (it does not become right by retrying)
+                var delay = this.loginDelayNext();
+                this.noteFailure(error, "the hub refused the credentials of user ".concat(this.userid, ", next try in ").concat(seconds(delay)));
+                if (this.waitedTooLong()) return this.giveUp(4);
+                this.backOff(delay);
+                return;
+            }
+            this.noteFailure(error, 'cannot open a session with the hub');
             if (this.waitedTooLong()) return this.giveUp(4);
-            this.backOff();
+            this.backOff(retryAfter(error));
             return;
         }
         if (session !== fs._session_num) {
@@ -52431,7 +52523,7 @@ var LOG_INTERVAL = 30000;
     };
     HubConnection.prototype.reopenSession = function() {
         return __awaiter(this, void 0, void 0, function() {
-            var generation, answer, error_3, changedMeanwhile;
+            var generation, answer, error_3, delay, changedMeanwhile;
             return __generator(this, function(_a) {
                 switch(_a.label){
                     case 0:
@@ -52442,7 +52534,7 @@ var LOG_INTERVAL = 30000;
                     case 1:
                         if (!!this.closed) return [
                             3 /*break*/ ,
-                            7
+                            10
                         ];
                         _a.label = 2;
                     case 2:
@@ -52450,7 +52542,7 @@ var LOG_INTERVAL = 30000;
                             2,
                             4,
                             ,
-                            5
+                            8
                         ]);
                         return [
                             4 /*yield*/ ,
@@ -52462,33 +52554,56 @@ var LOG_INTERVAL = 30000;
                         this.fs.send_data_eval(answer);
                         if (isOpenSession(this.fs._session_num)) return [
                             3 /*break*/ ,
-                            7
+                            10
                         ];
                         this.fs._session_num = OPENING_SESSION;
                         this.noteFailure(new Error('no session in the answer'), 'cannot open a new session');
                         return [
                             3 /*break*/ ,
-                            5
+                            8
                         ];
                     case 4:
                         error_3 = _a.sent();
-                        this.noteFailure(error_3, classify(error_3) === 'rejected' ? "the hub refused the credentials of user ".concat(this.userid) : 'cannot open a new session with the hub');
-                        return [
+                        if (!(classify(error_3) === 'rejected')) return [
                             3 /*break*/ ,
-                            5
+                            6
                         ];
-                    case 5:
+                        delay = this.loginDelayNext();
+                        this.noteFailure(error_3, "the hub refused the credentials of user ".concat(this.userid, ", next try in ").concat(seconds(delay)));
                         return [
                             4 /*yield*/ ,
-                            (0, waitTimeout_1.waitTimeout)(this.backOff())
+                            (0, waitTimeout_1.waitTimeout)(this.backOff(delay))
                         ];
-                    case 6:
+                    case 5:
                         _a.sent();
                         return [
                             3 /*break*/ ,
                             1
                         ];
+                    case 6:
+                        this.noteFailure(error_3, 'cannot open a new session with the hub');
+                        return [
+                            4 /*yield*/ ,
+                            (0, waitTimeout_1.waitTimeout)(this.backOff(retryAfter(error_3)))
+                        ];
                     case 7:
+                        _a.sent();
+                        return [
+                            3 /*break*/ ,
+                            1
+                        ];
+                    case 8:
+                        return [
+                            4 /*yield*/ ,
+                            (0, waitTimeout_1.waitTimeout)(this.backOff())
+                        ];
+                    case 9:
+                        _a.sent();
+                        return [
+                            3 /*break*/ ,
+                            1
+                        ];
+                    case 10:
                         this.reopening = false;
                         if (this.closed) return [
                             2 /*return*/ 
@@ -52501,7 +52616,7 @@ var LOG_INTERVAL = 30000;
                             4 /*yield*/ ,
                             this.resync(generation)
                         ];
-                    case 8:
+                    case 11:
                         _a.sent();
                         return [
                             2 /*return*/ 
@@ -52689,6 +52804,7 @@ var LOG_INTERVAL = 30000;
         });
     };
     HubConnection.prototype.sessionOpened = function(changedMeanwhile) {
+        this.loginDelay = 0;
         this.sessionsOpened++;
         var waiters = this.sessionWaiters;
         this.sessionWaiters = [];
@@ -52724,10 +52840,16 @@ var LOG_INTERVAL = 30000;
         this.close();
         FileSystem_1.FileSystem.onConnectionError(code);
     };
-    /** grows the wait before the next attempt, returns it */ HubConnection.prototype.backOff = function() {
+    /** the wait after a refusal of the credentials: login_retry_delay, doubled at each one up to login_retry_max_delay */ HubConnection.prototype.loginDelayNext = function() {
+        var first = Math.max(500, FileSystem_1.FileSystem.login_retry_delay);
+        this.loginDelay = Math.min(Math.max(first, FileSystem_1.FileSystem.login_retry_max_delay), this.loginDelay ? this.loginDelay * 2 : first);
+        return this.loginDelay;
+    };
+    /** grows the wait before the next attempt (at least atLeast ms), returns it */ HubConnection.prototype.backOff = function(atLeast) {
+        if (atLeast === void 0) atLeast = 0;
         this.retryDelay = Math.min(Math.max(500, FileSystem_1.FileSystem.reconnect_max_delay), this.retryDelay ? this.retryDelay * 2 : 500);
         // spread the attempts of the programs reconnecting to the same hub
-        var delay = this.retryDelay * (0.8 + Math.random() * 0.4);
+        var delay = Math.max(atLeast, this.retryDelay) * (0.8 + Math.random() * 0.4);
         this.retryAt = Date.now() + delay;
         this.scheduleRetry();
         return delay;
@@ -52966,6 +53088,13 @@ function isOpenSession(session) {
     // the answer of the hub : a proxy that can't reach it answers its own 500
     if (status === 500 && /^An error occurred: 'internal error'/.test(data)) return 'hub_error';
     return 'http';
+}
+/** the wait in ms a busy hub or proxy asks for (503 Retry-After in seconds), 0 when none (at most 5 minutes) */ function retryAfter(error) {
+    var _a;
+    var headers = (_a = error === null || error === void 0 ? void 0 : error.response) === null || _a === void 0 ? void 0 : _a.headers;
+    var value = headers && (typeof headers.get === 'function' ? headers.get('retry-after') : headers['retry-after']);
+    var s = Number(value);
+    return Number.isFinite(s) && s > 0 ? Math.min(s, 300) * 1000 : 0;
 }
 function describe(error) {
     var _a;
@@ -58188,7 +58317,7 @@ module.exports = debounce;
 module.exports = XMLHttpRequest;
 
 },{}],"8tFdD":[function(require,module,exports,__globalThis) {
-module.exports = JSON.parse("{\"name\":\"spinal-core-connectorjs\",\"version\":\"2.5.30\",\"description\":\"Fog middleware that enables data virtualization and interoperability for the Internet of Things\",\"source\":\"src/index.ts\",\"types\":\"dist/index.d.ts\",\"main\":\"dist/index.js\",\"module\":\"dist/index.js\",\"browser\":{\"http\":false,\"https\":false},\"scripts\":{\"watch\":\"parcel watch --no-optimize\",\"clean\":\"rm -rf dist declarations .parcel-cache .env\",\"build\":\"npm run clean && tsc\",\"test\":\"node --test test/models.test.js test/hubConnection.test.js test/batches.test.js test/userManager.test.js\",\"docs\":\"rm -rf docs && typedoc --readme README.md src\"},\"author\":\"SpinalCom\",\"license\":\"SpinalCom Free Software License Agreement\",\"devDependencies\":{\"@types/lodash.debounce\":\"^4.0.9\",\"@types/node\":\"^17.0.19\",\"typedoc\":\"^0.22.13\",\"typedoc-plugin-rename-defaults\":\"^0.4.0\",\"typescript\":\"^4.7.4\"},\"dependencies\":{\"axios\":\"^1.7.8\",\"lodash.debounce\":\"^4.0.8\",\"xhr2\":\"^0.2.1\"}}");
+module.exports = JSON.parse("{\"name\":\"spinal-core-connectorjs\",\"version\":\"2.5.34\",\"description\":\"Fog middleware that enables data virtualization and interoperability for the Internet of Things\",\"source\":\"src/index.ts\",\"types\":\"dist/index.d.ts\",\"main\":\"dist/index.js\",\"module\":\"dist/index.js\",\"browser\":{\"http\":false,\"https\":false},\"scripts\":{\"watch\":\"parcel watch --no-optimize\",\"clean\":\"rm -rf dist declarations .parcel-cache .env\",\"build\":\"npm run clean && tsc\",\"test\":\"node --test test/models.test.js test/hubConnection.test.js test/batches.test.js test/userManager.test.js test/loginRetry.test.js\",\"docs\":\"rm -rf docs && typedoc --readme README.md src\"},\"author\":\"SpinalCom\",\"license\":\"SpinalCom Free Software License Agreement\",\"devDependencies\":{\"@types/lodash.debounce\":\"^4.0.9\",\"@types/node\":\"^17.0.19\",\"typedoc\":\"^0.22.13\",\"typedoc-plugin-rename-defaults\":\"^0.4.0\",\"typescript\":\"^4.7.4\"},\"dependencies\":{\"axios\":\"^1.7.8\",\"lodash.debounce\":\"^4.0.8\",\"xhr2\":\"^0.2.1\"}}");
 
 },{}],"cUePm":[function(require,module,exports,__globalThis) {
 "use strict";
@@ -58300,11 +58429,14 @@ var FileSystem_1 = require("f066dd94f216682d");
      * @param {(File | Buffer)} [file]
      * @memberof Path
      */ function Path(file, mimeType) {
-        var _this = _super.call(this) || this;
+        var _this = this;
+        var _a;
+        _this = _super.call(this) || this;
         _this.file = file;
         _this.mimeType = mimeType;
+        // a browser File / Blob has size (fileSize was only in old browsers: their files were announced empty), a Buffer length
         // @ts-ignore
-        var size = file === null || file === void 0 ? void 0 : file.fileSize;
+        var size = (_a = file === null || file === void 0 ? void 0 : file.size) !== null && _a !== void 0 ? _a : file === null || file === void 0 ? void 0 : file.fileSize;
         if (file && typeof Buffer !== 'undefined' && file instanceof Buffer) size = file.length;
         size = size || 0;
         _this.add_attr({
@@ -61590,7 +61722,17 @@ var _ModelProcessManager = ModelProcessManager_1.ModelProcessManager;
  * You should have received a copy of the license along
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
- */ var __awaiter = this && this.__awaiter || function(thisArg, _arguments, P, generator) {
+ */ var __assign = this && this.__assign || function() {
+    __assign = Object.assign || function(t) {
+        for(var s, i = 1, n = arguments.length; i < n; i++){
+            s = arguments[i];
+            for(var p in s)if (Object.prototype.hasOwnProperty.call(s, p)) t[p] = s[p];
+        }
+        return t;
+    };
+    return __assign.apply(this, arguments);
+};
+var __awaiter = this && this.__awaiter || function(thisArg, _arguments, P, generator) {
     function adopt(value) {
         return value instanceof P ? value : new P(function(resolve) {
             resolve(value);
@@ -61733,6 +61875,25 @@ var sendXhr_1 = require("b6041b766727624c");
     return Object.keys(params).map(function(k) {
         return "".concat(k, "=").concat(encodeURIComponent(String(params[k])));
     }).join('&');
+}
+/** the admin credentials of a command, for the POST body (adminId, adminPassword) and the old GET route (a, ap) */ function adminFields(admin) {
+    var _a;
+    if (!admin || admin.adminId == null || admin.adminId === '') return {
+        body: {},
+        get: {}
+    };
+    var id = String(admin.adminId);
+    var password = (_a = admin.adminPassword) !== null && _a !== void 0 ? _a : '';
+    return {
+        body: {
+            adminId: id,
+            adminPassword: password
+        },
+        get: {
+            a: id,
+            ap: password
+        }
+    };
 }
 /**
  * Account commands of the hub. The user names and passwords go in the body of a POST (/api/..., hubs 4.0 and
@@ -61889,21 +62050,27 @@ var sendXhr_1 = require("b6041b766727624c");
             });
         });
     };
-    SpinalUserManager.new_account = function(options, username, password, success_callback, error_callback) {
+    /**
+     * Creates the account `username`. The hubs from 4.2.16 (4.5.1, 4.6.1) need an admin for it: give `admin`
+     * ({ adminId, adminPassword }), after the callbacks so that the calls of before keep working (pass undefined for
+     * the callbacks you don't use). The answer: "<id> <home folder>"
+     */ SpinalUserManager.new_account = function(options, username, password, success_callback, error_callback, admin) {
         if (error_callback === void 0) error_callback = null;
         return __awaiter(this, void 0, void 0, function() {
+            var fields;
             return __generator(this, function(_a) {
+                fields = adminFields(admin);
                 return [
                     2 /*return*/ ,
                     SpinalUserManager._run('get_new_account', function() {
-                        return SpinalUserManager._command(options, 'new_account', {
+                        return SpinalUserManager._command(options, 'new_account', __assign({
                             username: username,
                             password: password
-                        }, 'get_new_account', {
+                        }, fields.body), 'get_new_account', __assign({
                             e: username,
                             p: password,
                             cp: password
-                        });
+                        }, fields.get));
                     }, success_callback, error_callback)
                 ];
             });
