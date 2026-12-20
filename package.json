@@ -19,8 +19,8 @@
     "rename:index.admin": "mv admin/admin.html admin/index.html",
     "clean:drive": "rm -rf drive",
     "clean:admin": "rm -rf admin",
-    "build:drive": "npm run clean:drive && parcel build src/drive.html --no-autoinstall --no-optimize --public-url '/html/drive/' --dist-dir drive/ --no-scope-hoist --no-content-hash && npm run post:build:drive",
-    "build:admin": "npm run clean:admin && parcel build src/admin.html --no-autoinstall --no-optimize --public-url '/html/admin/' --dist-dir admin/ --no-scope-hoist --no-content-hash && npm run post:build:admin",
+    "build:drive": "npm run clean:drive && parcel build src/drive.html --no-autoinstall --no-optimize --public-url '/html/drive/' --dist-dir drive/ --no-scope-hoist && npm run post:build:drive",
+    "build:admin": "npm run clean:admin && parcel build src/admin.html --no-autoinstall --no-optimize --public-url '/html/admin/' --dist-dir admin/ --no-scope-hoist && npm run post:build:admin",
     "build": "echo use npm run build:drive , npm run build:admin or npm run build:all",
     "build:all": "npm run build:drive && npm run build:admin"
   },

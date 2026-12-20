@@ -316,14 +316,14 @@ window.setImmediate = (cb)=>{
 
 },{"jquery":"dlwdd","8241507ecdf9ebf7":"b4HCA","angular":"4enzJ","spinal-core-connectorjs":"cQPh9","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"dlwdd":[function(require,module,exports,__globalThis) {
 /*!
- * jQuery JavaScript Library v3.8.0
+ * jQuery JavaScript Library v3.7.1
  * https://jquery.com/
  *
  * Copyright OpenJS Foundation and other contributors
  * Released under the MIT license
- * https://jquery.com/license/
+ * https://jquery.org/license
  *
- * Date: 2026-11-17T15:47Z
+ * Date: 2023-08-28T13:37Z
  */ (function(global, factory) {
     "use strict";
     if (typeof module.exports === "object") // For CommonJS and CommonJS-like environments where a proper `window`
@@ -399,7 +399,7 @@ window.setImmediate = (cb)=>{
             val = node[i] || node.getAttribute && node.getAttribute(i);
             if (val) script.setAttribute(i, val);
         }
-        if (doc.head.appendChild(script).parentNode) script.parentNode.removeChild(script);
+        doc.head.appendChild(script).parentNode.removeChild(script);
     }
     function toType(obj) {
         if (obj == null) return obj + "";
@@ -408,7 +408,7 @@ window.setImmediate = (cb)=>{
     }
     /* global Symbol */ // Defining this global in .eslintrc.json would create a danger of using the global
     // unguarded in another place, it seems safer to define global only for this module
-    var version = "3.8.0", rhtmlSuffix = /HTML$/i, // Define a local copy of jQuery
+    var version = "3.7.1", rhtmlSuffix = /HTML$/i, // Define a local copy of jQuery
     jQuery = function(selector, context) {
         // The jQuery object is actually just the init constructor 'enhanced'
         // Need init if jQuery is called (just allow error to be thrown if not included)
@@ -477,7 +477,12 @@ window.setImmediate = (cb)=>{
         },
         end: function() {
             return this.prevObject || this.constructor();
-        }
+        },
+        // For internal use only.
+        // Behaves like an Array's method, not like a jQuery method.
+        push: push,
+        sort: arr.sort,
+        splice: arr.splice
     };
     jQuery.extend = jQuery.fn.extend = function() {
         var options, name, src, copy, copyIsArray, clone, target = arguments[0] || {}, i = 1, length = arguments.length, deep = false;
@@ -670,13 +675,7 @@ window.setImmediate = (cb)=>{
     };
     // CSS string/identifier serialization
     // https://drafts.csswg.org/cssom/#common-serializing-idioms
-    // Support: Safari 27+
-    // When searching past the initial position, WebKit's regex interpreter can
-    // skip the first outer alternative. Put `^-$` first: it cannot match at
-    // a later position, so skipping it is harmless and control characters still
-    // use the capturing group.
-    // https://bugs.webkit.org/show_bug.cgi?id=321253
-    var rcssescape = /^-$|([\0-\x1f\x7f]|^-?\d)|[^\x80-\uFFFF\w-]/g;
+    var rcssescape = /([\0-\x1f\x7f]|^-?\d)|^-$|[^\x80-\uFFFF\w-]/g;
     function fcssescape(ch, asCodePoint) {
         if (asCodePoint) {
             // U+0000 NULL becomes U+FFFD REPLACEMENT CHARACTER
@@ -697,14 +696,9 @@ window.setImmediate = (cb)=>{
         expando = jQuery.expando, dirruns = 0, done = 0, classCache = createCache(), tokenCache = createCache(), compilerCache = createCache(), nonnativeSelectorCache = createCache(), sortOrder = function(a, b) {
             if (a === b) hasDuplicate = true;
             return 0;
-        }, // Regular expressions
-        booleans = "checked|selected|async|autofocus|autoplay|controls|defer|disabled|hidden|ismap|loop|multiple|open|readonly|required|scoped", // https://www.w3.org/TR/css-syntax-3/#escape-diagram
-        escape = "\\\\[\\da-fA-F]{1,6}" + whitespace + "?|" + "\\\\[^\\da-fA-F\\r\\n\\f]", // https://www.w3.org/TR/css-syntax-3/#ident-token-diagram
-        //
-        // Note: we are not 100% aligned with the spec here; the regex
-        // below e.g. accepts leading digits. We'll consider increasing
-        // the alignment in a future major version bump.
-        identifier = "(?:" + escape + "|[\\w-]|[^\\0-\\x7f])+", // Attribute selectors: https://www.w3.org/TR/selectors/#attribute-selectors
+        }, booleans = "checked|selected|async|autofocus|autoplay|controls|defer|disabled|hidden|ismap|loop|multiple|open|readonly|required|scoped", // Regular expressions
+        // https://www.w3.org/TR/css-syntax-3/#ident-token-diagram
+        identifier = "(?:\\\\[\\da-fA-F]{1,6}" + whitespace + "?|\\\\[^\\r\\n\\f]|[\\w-]|[^\0-\\x7f])+", // Attribute selectors: https://www.w3.org/TR/selectors/#attribute-selectors
         attributes = "\\[" + whitespace + "*(" + identifier + ")(?:" + whitespace + // Operator (capture 2)
         "*([*^$|!~]?=)" + whitespace + // "Attribute values must be CSS identifiers [capture 5] or strings [capture 3 or capture 4]"
         "*(?:'((?:\\\\.|[^\\\\'])*)'|\"((?:\\\\.|[^\\\\\"])*)\"|(" + identifier + "))|)" + whitespace + "*\\]", pseudos = ":(" + identifier + ")(?:\\((" + // To reduce the number of selectors needing tokenize in the preFilter, prefer arguments:
@@ -726,7 +720,7 @@ window.setImmediate = (cb)=>{
         }, rinputs = /^(?:input|select|textarea|button)$/i, rheader = /^h\d$/i, // Easily-parseable/retrievable ID or TAG or CLASS selectors
         rquickExpr = /^(?:#([\w-]+)|(\w+)|\.([\w-]+))$/, rsibling = /[+~]/, // CSS escapes
         // https://www.w3.org/TR/CSS21/syndata.html#escaped-characters
-        runescape = new RegExp("\\\\[\\da-fA-F]{1,6}" + whitespace + "?|\\\\([^\\da-fA-F\\r\\n\\f])", "g"), funescape = function(escape, nonHex) {
+        runescape = new RegExp("\\\\[\\da-fA-F]{1,6}" + whitespace + "?|\\\\([^\\r\\n\\f])", "g"), funescape = function(escape, nonHex) {
             var high = "0x" + escape.slice(1) - 0x10000;
             if (nonHex) // Strip the backslash prefix from a non-hex escape sequence
             return nonHex;
@@ -753,7 +747,7 @@ window.setImmediate = (cb)=>{
         function safeActiveElement() {
             try {
                 return document.activeElement;
-            } catch (_) {}
+            } catch (err) {}
         }
         // Optimize for push.apply( _, NodeList )
         try {
@@ -762,7 +756,7 @@ window.setImmediate = (cb)=>{
             // Detect silently failing push.apply
             // eslint-disable-next-line no-unused-expressions
             arr[preferredDoc.childNodes.length].nodeType;
-        } catch (_) {
+        } catch (e) {
             push = {
                 apply: function(target, els) {
                     pushNative.apply(target, slice.call(els));
@@ -849,7 +843,7 @@ window.setImmediate = (cb)=>{
                         try {
                             push.apply(results, newContext.querySelectorAll(newSelector));
                             return results;
-                        } catch (_) {
+                        } catch (qsaError) {
                             nonnativeSelectorCache(selector, true);
                         } finally{
                             if (nid === expando) context.removeAttribute("id");
@@ -890,7 +884,7 @@ window.setImmediate = (cb)=>{
             var el = document.createElement("fieldset");
             try {
                 return !!fn(el);
-            } catch (_) {
+            } catch (e) {
                 return false;
             } finally{
                 // Remove from its parent by default
@@ -1034,7 +1028,7 @@ window.setImmediate = (cb)=>{
                 try {
                     document.querySelector(":has(*,:jqfake)");
                     return false;
-                } catch (_) {
+                } catch (e) {
                     return true;
                 }
             });
@@ -1153,11 +1147,7 @@ window.setImmediate = (cb)=>{
 	---------------------------------------------------------------------- */ // Document order sorting
             sortOrder = function(a, b) {
                 // Flag for duplicate removal
-                // Support: IE 11+, Edge 17 - 18+
-                // IE/Edge sometimes throw a "Permission denied" error when strict-comparing
-                // two documents; shallow comparisons work.
-                // eslint-disable-next-line eqeqeq
-                if (a == b) {
+                if (a === b) {
                     hasDuplicate = true;
                     return 0;
                 }
@@ -1178,12 +1168,12 @@ window.setImmediate = (cb)=>{
                     // IE/Edge sometimes throw a "Permission denied" error when strict-comparing
                     // two documents; shallow comparisons work.
                     // eslint-disable-next-line eqeqeq
-                    if (a == document || a.ownerDocument == preferredDoc && find.contains(preferredDoc, a)) return -1;
+                    if (a === document || a.ownerDocument == preferredDoc && find.contains(preferredDoc, a)) return -1;
                     // Support: IE 11+, Edge 17 - 18+
                     // IE/Edge sometimes throw a "Permission denied" error when strict-comparing
                     // two documents; shallow comparisons work.
                     // eslint-disable-next-line eqeqeq
-                    if (b == document || b.ownerDocument == preferredDoc && find.contains(preferredDoc, b)) return 1;
+                    if (b === document || b.ownerDocument == preferredDoc && find.contains(preferredDoc, b)) return 1;
                     // Maintain original order
                     return sortInput ? indexOf.call(sortInput, a) - indexOf.call(sortInput, b) : 0;
                 }
@@ -1202,7 +1192,7 @@ window.setImmediate = (cb)=>{
                 if (ret || support.disconnectedMatch || // As well, disconnected nodes are said to be in a document
                 // fragment in IE 9
                 elem.document && elem.document.nodeType !== 11) return ret;
-            } catch (_) {
+            } catch (e) {
                 nonnativeSelectorCache(expr, true);
             }
             return find(expr, document, null, [
@@ -1628,7 +1618,7 @@ window.setImmediate = (cb)=>{
         })Expr.pseudos[i] = createButtonPseudo(i);
         // Easy API for creating new setFilters
         function setFilters() {}
-        setFilters.prototype = Expr.pseudos;
+        setFilters.prototype = Expr.filters = Expr.pseudos;
         Expr.setFilters = new setFilters();
         function tokenize(selector, parseOnly) {
             var matched, match, tokens, type, soFar, groups, preFilters, cached = tokenCache[selector + " "];
@@ -1980,6 +1970,9 @@ window.setImmediate = (cb)=>{
             return el.compareDocumentPosition(document.createElement("fieldset")) & 1;
         });
         jQuery.find = find;
+        // Deprecated
+        jQuery.expr[":"] = jQuery.expr.pseudos;
+        jQuery.unique = jQuery.uniqueSort;
         // These have always been private, but they used to be documented as part of
         // Sizzle so let's maintain them for now for backwards compatibility purposes.
         find.compile = compile;
@@ -1992,7 +1985,7 @@ window.setImmediate = (cb)=>{
         find.selectors = jQuery.expr;
         find.support = jQuery.support;
         find.uniqueSort = jQuery.uniqueSort;
-    })();
+    /* eslint-enable */ })();
     var dir = function(elem, dir, until) {
         var matched = [], truncate = until !== undefined;
         while((elem = elem[dir]) && elem.nodeType !== 9)if (elem.nodeType === 1) {
@@ -2887,7 +2880,7 @@ window.setImmediate = (cb)=>{
             if (typeof data === "string") {
                 try {
                     data = getData(data);
-                } catch (_) {}
+                } catch (e) {}
                 // Make sure we set the data so it isn't changed later
                 dataUser.set(elem, key, data);
             } else data = undefined;
@@ -2941,18 +2934,24 @@ window.setImmediate = (cb)=>{
                 dataUser.set(this, key);
             });
             return access(this, function(value) {
+                var data;
                 // The calling jQuery object (element matches) is not empty
                 // (and therefore has an element appears at this[ 0 ]) and the
                 // `value` parameter was not undefined. An empty jQuery object
                 // will result in `undefined` for elem = this[ 0 ] which will
                 // throw an exception if an attempt to read a data cache is made.
-                if (elem && value === undefined) // Attempt to get data from the `dataUser` cache.
-                // The key will always be camelCased in Data.
-                // Otherwise, attempt to "discover" the data in
-                // HTML5 custom data-* attrs.
-                // If this fails as well, data doesn't exist, and
-                // we get `undefined`.
-                return dataAttr(elem, key, dataUser.get(elem, key));
+                if (elem && value === undefined) {
+                    // Attempt to get data from the cache
+                    // The key will always be camelCased in Data
+                    data = dataUser.get(elem, key);
+                    if (data !== undefined) return data;
+                    // Attempt to "discover" the data in
+                    // HTML5 custom data-* attrs
+                    data = dataAttr(elem, key);
+                    if (data !== undefined) return data;
+                    // We tried really hard, but the data doesn't exist.
+                    return;
+                }
                 // Set the data...
                 this.each(function() {
                     // We always store the camelCased key
@@ -3254,8 +3253,7 @@ window.setImmediate = (cb)=>{
         // Support: IE <=9 - 11 only
         // Use typeof to avoid zero-argument method invocation on host objects (trac-15151)
         var ret;
-        if (typeof context.getElementsByTagName !== "undefined") // Use slice to snapshot the live collection from gEBTN
-        ret = arr.slice.call(context.getElementsByTagName(tag || "*"));
+        if (typeof context.getElementsByTagName !== "undefined") ret = context.getElementsByTagName(tag || "*");
         else if (typeof context.querySelectorAll !== "undefined") ret = context.querySelectorAll(tag || "*");
         else ret = [];
         if (tag === undefined || tag && nodeName(context, tag)) return jQuery.merge([
@@ -3647,27 +3645,12 @@ window.setImmediate = (cb)=>{
             namespace: false,
             handler: function(event) {
                 var result, saved = dataPriv.get(this, type);
-                // This controller function is invoked under multiple circumstances,
-                // differentiated by the stored value in `saved`:
-                // 1. For an outer synthetic `.trigger()`ed event (detected by
-                //    `event.isTrigger & 1` and non-array `saved`), it records arguments
-                //    as an array and fires an [inner] native event to prompt state
-                //    changes that should be observed by registered listeners (such as
-                //    checkbox toggling and focus updating), then clears the stored value.
-                // 2. For an [inner] native event (detected by `saved` being
-                //    an array), it triggers an inner synthetic event, records the
-                //    result, and preempts propagation to further jQuery listeners.
-                // 3. For an inner synthetic event (detected by `event.isTrigger & 1` and
-                //    array `saved`), it prevents double-propagation of surrogate events
-                //    but otherwise allows everything to proceed (particularly including
-                //    further listeners).
-                // Possible `saved` data shapes: `[...], `{ value }`, `false`.
                 if (event.isTrigger & 1 && this[type]) {
                     // Interrupt processing of the outer synthetic .trigger()ed event
-                    if (!saved.length) {
+                    if (!saved) {
                         // Store arguments for use when handling the inner native event
-                        // There will always be at least one argument (an event object),
-                        // so this array will not be confused with a leftover capture object.
+                        // There will always be at least one argument (an event object), so this array
+                        // will not be confused with a leftover capture object.
                         saved = slice.call(arguments);
                         dataPriv.set(this, type, saved);
                         // Trigger the native event and capture its result
@@ -3678,26 +3661,20 @@ window.setImmediate = (cb)=>{
                             // Cancel the outer synthetic event
                             event.stopImmediatePropagation();
                             event.preventDefault();
-                            // Support: Chrome 86+
-                            // In Chrome, if an element having a focusout handler is
-                            // blurred by clicking outside of it, it invokes the handler
-                            // synchronously. If that handler calls `.remove()` on
-                            // the element, the data is cleared, leaving `result`
-                            // undefined. We need to guard against this.
-                            return result && result.value;
+                            return result;
                         }
-                    // If this is an inner synthetic event for an event with a bubbling
-                    // surrogate (focus or blur), assume that the surrogate already
-                    // propagated from triggering the native event and prevent that
-                    // from happening again here.
+                    // If this is an inner synthetic event for an event with a bubbling surrogate
+                    // (focus or blur), assume that the surrogate already propagated from triggering
+                    // the native event and prevent that from happening again here.
+                    // This technically gets the ordering wrong w.r.t. to `.trigger()` (in which the
+                    // bubbling surrogate propagates *after* the non-bubbling base), but that seems
+                    // less bad than duplication.
                     } else if ((jQuery.event.special[type] || {}).delegateType) event.stopPropagation();
-                // If this is a native event triggered above, everything is now in order.
-                // Fire an inner synthetic event with the original arguments.
-                } else if (saved.length) {
+                // If this is a native event triggered above, everything is now in order
+                // Fire an inner synthetic event with the original arguments
+                } else if (saved) {
                     // ...and capture the result
-                    dataPriv.set(this, type, {
-                        value: jQuery.event.trigger(saved[0], saved.slice(1), this)
-                    });
+                    dataPriv.set(this, type, jQuery.event.trigger(saved[0], saved.slice(1), this));
                     // Abort handling of the native event by all jQuery handlers while allowing
                     // native handlers on the same element to run. On target, this is achieved
                     // by stopping immediate propagation just on the jQuery event. However,
@@ -4210,7 +4187,7 @@ window.setImmediate = (cb)=>{
                         }
                         elem = 0;
                     // If using innerHTML throws an exception, use the fallback method
-                    } catch (_) {}
+                    } catch (e) {}
                 }
                 if (elem) this.empty().append(value);
             }, null, value, arguments.length);
@@ -4271,12 +4248,6 @@ window.setImmediate = (cb)=>{
     };
     var rboxStyle = new RegExp(cssExpand.join("|"), "i");
     (function() {
-        var pixelPositionVal, boxSizingReliableVal, scrollboxSizeVal, pixelBoxStylesVal, reliableMarginLeftVal, reliableTrDimensionsVal, reliableColDimensionsVal, container = document.createElement("div"), div = document.createElement("div"), table = document.createElement("table");
-        // Finish early in limited (non-browser) environments
-        if (!div.style) return;
-        function roundPixelMeasures(measure) {
-            return Math.round(parseFloat(measure));
-        }
         // Executing both pixelPosition & boxSizingReliable tests require only one layout
         // so they're executed at the same time to save the second computation.
         function computeStyleTests() {
@@ -4286,14 +4257,7 @@ window.setImmediate = (cb)=>{
             div.style.cssText = "position:relative;display:block;box-sizing:border-box;overflow:scroll;margin:auto;border:1px;padding:1px;width:60%;top:1%";
             documentElement.appendChild(container).appendChild(div);
             var divStyle = window1.getComputedStyle(div);
-            // Support: Firefox <=48 - 61 only
-            // Inside hidden iframes computed style is null in old Firefox.
-            pixelPositionVal = divStyle && divStyle.top !== "1%";
-            // Don't run until window is visible (https://github.com/jquery/jquery-ui/issues/2176)
-            if (div.offsetWidth === 0) {
-                documentElement.removeChild(container).textContent = "";
-                return;
-            }
+            pixelPositionVal = divStyle.top !== "1%";
             // Support: Android 4.0 - 4.3 only, Firefox <=3 - 44
             reliableMarginLeftVal = roundPixelMeasures(divStyle.marginLeft) === 12;
             // Support: Android 4.0 - 4.3 only, Safari <=9.1 - 10.1, iOS <=7.0 - 9.3
@@ -4310,55 +4274,16 @@ window.setImmediate = (cb)=>{
             div.style.position = "absolute";
             scrollboxSizeVal = roundPixelMeasures(div.offsetWidth / 3) === 12;
             documentElement.removeChild(container);
-            // Nullify the table so it wouldn't be stored in the memory;
-            // it will also be a sign that checks were already performed.
+            // Nullify the div so it wouldn't be stored in the memory and
+            // it will also be a sign that checks already performed
             div = null;
         }
-        // Executing table tests requires only one layout, so they're executed
-        // at the same time to save the second computation.
-        function computeTableStyleTests() {
-            // This is a singleton, we need to execute it only once
-            if (!table) return;
-            var trStyle, col = document.createElement("col"), tr = document.createElement("tr"), td = document.createElement("td");
-            table.style.cssText = "position:absolute;left:-11111px;border-collapse:separate;border-spacing:0";
-            tr.style.cssText = "box-sizing:content-box;border:1px solid;height:1px";
-            td.style.cssText = "height:9px;width:9px;padding:0";
-            col.span = 2;
-            documentElement.appendChild(table).appendChild(col).parentNode.appendChild(tr).appendChild(td).parentNode.appendChild(td.cloneNode(true));
-            // Don't run until window is visible
-            if (table.offsetWidth === 0) {
-                documentElement.removeChild(table);
-                return;
-            }
-            trStyle = window1.getComputedStyle(tr);
-            // Support: Firefox 135+
-            // Firefox always reports computed width as if `span` was 1.
-            // Support: Safari 18.3+
-            // In Safari, computed width for columns is always 0.
-            // In both these browsers, using `offsetWidth` solves the issue.
-            // Support: IE 11+, Edge 15 - 18+
-            // In IE/Edge, `<col>` computed width is `"auto"` unless `width` is set
-            // explicitly via CSS so measurements there remain incorrect. Because of
-            // the lack of a proper workaround, we accept this limitation, treating
-            // IE/Edge as passing the test. Detect them by checking for
-            // `msMatchesSelector`; despite Edge 15+ implementing `matches`, all
-            // IE 9+ and Edge Legacy versions implement `msMatchesSelector` as well.
-            reliableColDimensionsVal = !!documentElement.msMatchesSelector || Math.round(parseFloat(window1.getComputedStyle(col).width)) === 18;
-            // Support: IE 9 - 11+, Edge 15 - 18+
-            // IE/Edge misreport `getComputedStyle` of table rows with width/height
-            // set in CSS while `offset*` properties report correct values.
-            // Behavior in IE 9 is more subtle than in newer versions & it passes
-            // some versions of this test; make sure not to make it pass there!
-            //
-            // Support: Firefox 70+
-            // Only Firefox includes border widths
-            // in computed dimensions for table rows. (gh-4529)
-            reliableTrDimensionsVal = Math.round(parseFloat(trStyle.height) + parseFloat(trStyle.borderTopWidth) + parseFloat(trStyle.borderBottomWidth)) === tr.offsetHeight;
-            documentElement.removeChild(table);
-            // Nullify the table so it wouldn't be stored in the memory;
-            // it will also be a sign that checks were already performed.
-            table = null;
+        function roundPixelMeasures(measure) {
+            return Math.round(parseFloat(measure));
         }
+        var pixelPositionVal, boxSizingReliableVal, scrollboxSizeVal, pixelBoxStylesVal, reliableTrDimensionsVal, reliableMarginLeftVal, container = document.createElement("div"), div = document.createElement("div");
+        // Finish early in limited (non-browser) environments
+        if (!div.style) return;
         // Support: IE <=9 - 11 only
         // Style of cloned element affects source element cloned (trac-8908)
         div.style.backgroundClip = "content-box";
@@ -4385,13 +4310,41 @@ window.setImmediate = (cb)=>{
                 computeStyleTests();
                 return scrollboxSizeVal;
             },
+            // Support: IE 9 - 11+, Edge 15 - 18+
+            // IE/Edge misreport `getComputedStyle` of table rows with width/height
+            // set in CSS while `offset*` properties report correct values.
+            // Behavior in IE 9 is more subtle than in newer versions & it passes
+            // some versions of this test; make sure not to make it pass there!
+            //
+            // Support: Firefox 70+
+            // Only Firefox includes border widths
+            // in computed dimensions. (gh-4529)
             reliableTrDimensions: function() {
-                computeTableStyleTests();
+                var table, tr, trChild, trStyle;
+                if (reliableTrDimensionsVal == null) {
+                    table = document.createElement("table");
+                    tr = document.createElement("tr");
+                    trChild = document.createElement("div");
+                    table.style.cssText = "position:absolute;left:-11111px;border-collapse:separate";
+                    tr.style.cssText = "box-sizing:content-box;border:1px solid";
+                    // Support: Chrome 86+
+                    // Height set through cssText does not get applied.
+                    // Computed height then comes back as 0.
+                    tr.style.height = "1px";
+                    trChild.style.height = "9px";
+                    // Support: Android 8 Chrome 86+
+                    // In our bodyBackground.html iframe,
+                    // display for all div elements is set to "inline",
+                    // which causes a problem only in Android 8 Chrome 86.
+                    // Ensuring the div is `display: block`
+                    // gets around this issue.
+                    trChild.style.display = "block";
+                    documentElement.appendChild(table).appendChild(tr).appendChild(trChild);
+                    trStyle = window1.getComputedStyle(tr);
+                    reliableTrDimensionsVal = parseInt(trStyle.height, 10) + parseInt(trStyle.borderTopWidth, 10) + parseInt(trStyle.borderBottomWidth, 10) === tr.offsetHeight;
+                    documentElement.removeChild(table);
+                }
                 return reliableTrDimensionsVal;
-            },
-            reliableColDimensions: function() {
-                computeTableStyleTests();
-                return reliableColDimensionsVal;
             }
         });
     })();
@@ -4406,10 +4359,6 @@ window.setImmediate = (cb)=>{
         //   .css('filter') (IE 9 only, trac-12537)
         //   .css('--customProperty) (gh-3144)
         if (computed) {
-            // A fallback to direct property access is needed as `computed`, being
-            // the output of `getComputedStyle`, contains camelCased keys and
-            // `getPropertyValue` requires kebab-case ones.
-            //
             // Support: IE <=9 - 11+
             // IE only supports `"float"` in `getPropertyValue`; in computed styles
             // it's only available as `"cssFloat"`. We no longer modify properties
@@ -4497,7 +4446,10 @@ window.setImmediate = (cb)=>{
         if (name in emptyStyle) return name;
         return vendorProps[name] = vendorPropName(name) || name;
     }
-    var cssShow = {
+    var // Swappable if display is none or starts with table
+    // except "table", "table-cell", or "table-caption"
+    // See here for display values: https://developer.mozilla.org/en-US/docs/CSS/display
+    rdisplayswap = /^(none|table(?!-c[ea]).+)/, cssShow = {
         position: "absolute",
         visibility: "hidden",
         display: "block"
@@ -4554,12 +4506,16 @@ window.setImmediate = (cb)=>{
             if (!extra) return val;
             val = "auto";
         }
-        if (// Fall back to offsetWidth/offsetHeight when value is "auto"
-        // This happens for inline elements with no explicit setting (gh-3571)
-        (val === "auto" || // Support: IE 9 - 11 only
+        // Support: IE 9 - 11 only
         // Use offsetWidth/offsetHeight for when box sizing is unreliable.
         // In those cases, the computed value can be trusted to be border-box.
-        !support.boxSizingReliable() && isBorderBox || !support.reliableColDimensions() && nodeName(elem, "col") || !support.reliableTrDimensions() && nodeName(elem, "tr") || // Support: Android <=4.1 - 4.3 only
+        if ((!support.boxSizingReliable() && isBorderBox || // Support: IE 10 - 11+, Edge 15 - 18+
+        // IE/Edge misreport `getComputedStyle` of table rows with width/height
+        // set in CSS while `offset*` properties report correct values.
+        // Interestingly, in some cases IE 9 doesn't suffer from this issue.
+        !support.reliableTrDimensions() && nodeName(elem, "tr") || // Fall back to offsetWidth/offsetHeight when value is "auto"
+        // This happens for inline elements with no explicit setting (gh-3571)
+        val === "auto" || // Support: Android <=4.1 - 4.3 only
         // Also use offsetWidth/offsetHeight for misreported inline dimensions (gh-3602)
         !parseFloat(val) && jQuery.css(elem, "display", false, styles) === "inline") && // Make sure the element is visible & connected
         elem.getClientRects().length) {
@@ -4693,9 +4649,15 @@ window.setImmediate = (cb)=>{
     ], function(_i, dimension) {
         jQuery.cssHooks[dimension] = {
             get: function(elem, computed, extra) {
-                if (computed) // Elements with `display: none` can have dimension info if
-                // we invisibly show them.
-                return jQuery.css(elem, "display") === "none" ? swap(elem, cssShow, function() {
+                if (computed) // Certain elements can have dimension info if we invisibly show them
+                // but it must have a current display style that would benefit
+                return rdisplayswap.test(jQuery.css(elem, "display")) && // Support: Safari 8+
+                // Table columns in Safari have non-zero offsetWidth & zero
+                // getBoundingClientRect().width unless display is changed.
+                // Support: IE <=11 only
+                // Running getBoundingClientRect on a disconnected node
+                // in IE throws an error.
+                (!elem.getClientRects().length || !elem.getBoundingClientRect().width) ? swap(elem, cssShow, function() {
                     return getWidthOrHeight(elem, dimension, extra);
                 }) : getWidthOrHeight(elem, dimension, extra);
             },
@@ -5147,7 +5109,7 @@ window.setImmediate = (cb)=>{
     });
     jQuery.speed = function(speed, easing, fn) {
         var opt = speed && typeof speed === "object" ? jQuery.extend({}, speed) : {
-            complete: fn || easing || isFunction(speed) && speed,
+            complete: fn || !fn && easing || isFunction(speed) && speed,
             duration: speed,
             easing: fn && easing || easing && !isFunction(easing) && easing
         };
@@ -5380,10 +5342,9 @@ window.setImmediate = (cb)=>{
     // Hooks for boolean attributes
     boolHook = {
         set: function(elem, value, name) {
-            var strValue = String(value);
             if (value === false) // Remove boolean attributes when set to false
             jQuery.removeAttr(elem, name);
-            else elem.setAttribute(name, name.toLowerCase() === "hidden" && strValue.toLowerCase() === "until-found" ? strValue : name);
+            else elem.setAttribute(name, name);
             return name;
         }
     };
@@ -5395,8 +5356,7 @@ window.setImmediate = (cb)=>{
                 // Avoid an infinite loop by temporarily removing this function from the getter
                 handle = attrHandle[lowercaseName];
                 attrHandle[lowercaseName] = ret;
-                ret = getter(elem, name, isXML);
-                ret = ret == null || lowercaseName === "hidden" && ret.toLowerCase() === "until-found" ? ret : lowercaseName;
+                ret = getter(elem, name, isXML) != null ? lowercaseName : null;
                 attrHandle[lowercaseName] = handle;
             }
             return ret;
@@ -5457,21 +5417,21 @@ window.setImmediate = (cb)=>{
     // when in an optgroup
     // eslint rule "no-unused-expressions" is disabled for this code
     // since it considers such accessions noop
-    /* eslint-disable no-unused-expressions */ if (!support.optSelected) jQuery.propHooks.selected = {
+    if (!support.optSelected) jQuery.propHooks.selected = {
         get: function(elem) {
-            var parent = elem.parentNode;
+            /* eslint no-unused-expressions: "off" */ var parent = elem.parentNode;
             if (parent && parent.parentNode) parent.parentNode.selectedIndex;
             return null;
         },
         set: function(elem) {
-            var parent = elem.parentNode;
+            /* eslint no-unused-expressions: "off" */ var parent = elem.parentNode;
             if (parent) {
                 parent.selectedIndex;
                 if (parent.parentNode) parent.parentNode.selectedIndex;
             }
         }
     };
-    /* eslint-enable no-unused-expressions */ jQuery.each([
+    jQuery.each([
         "tabIndex",
         "readOnly",
         "maxLength",
@@ -5693,7 +5653,7 @@ window.setImmediate = (cb)=>{
         // IE throws on parseFromString with invalid input.
         try {
             xml = new window1.DOMParser().parseFromString(data, "text/xml");
-        } catch (_) {}
+        } catch (e) {}
         parserErrorElem = xml && xml.getElementsByTagName("parsererror")[0];
         if (!xml || parserErrorElem) jQuery.error("Invalid XML: " + (parserErrorElem ? jQuery.map(parserErrorElem.childNodes, function(el) {
             return el.textContent;
@@ -6209,7 +6169,7 @@ window.setImmediate = (cb)=>{
                     // Anchor's host property isn't correctly set when s.url is relative
                     urlAnchor.href = urlAnchor.href;
                     s.crossDomain = originAnchor.protocol + "//" + originAnchor.host !== urlAnchor.protocol + "//" + urlAnchor.host;
-                } catch (_) {
+                } catch (e) {
                     // If there is an error parsing the URL, assume it is crossDomain,
                     // it can be rejected by the transport if it is invalid
                     s.crossDomain = true;
@@ -6302,15 +6262,7 @@ window.setImmediate = (cb)=>{
             }
             // Callback for when everything is done
             function done(status, nativeStatusText, responses, headers) {
-                var isSuccess, success, error, response, modified, statusText;
-                if (typeof status === "object") {
-                    // The new, object-based API
-                    nativeStatusText = status.statusText;
-                    responses = status.responses;
-                    headers = status.headers;
-                    status = status.status;
-                }
-                statusText = nativeStatusText;
+                var isSuccess, success, error, response, modified, statusText = nativeStatusText;
                 // Ignore repeat invocations
                 if (completed) return;
                 completed = true;
@@ -6495,7 +6447,7 @@ window.setImmediate = (cb)=>{
     jQuery.ajaxSettings.xhr = function() {
         try {
             return new window1.XMLHttpRequest();
-        } catch (_) {}
+        } catch (e) {}
     };
     var xhrSuccessStatus = {
         // File protocol always yields status code 0, assume 200
@@ -6536,24 +6488,16 @@ window.setImmediate = (cb)=>{
                                 // On a manual native abort, IE9 throws
                                 // errors on any property access that is not readyState
                                 if (typeof xhr.status !== "number") complete(0, "error");
-                                else complete({
-                                    // File: protocol always yields status 0; see trac-8605, trac-14207
-                                    status: xhr.status,
-                                    statusText: xhr.statusText
-                                });
-                            } else complete({
-                                status: xhrSuccessStatus[xhr.status] || xhr.status,
-                                statusText: xhr.statusText,
-                                // Support: IE <=9 only
-                                // IE9 has no XHR2 but throws on binary (trac-11426)
-                                // For XHR2 non-text, let the caller handle it (gh-2498)
-                                responses: (xhr.responseType || "text") !== "text" || typeof xhr.responseText !== "string" ? {
-                                    binary: xhr.response
-                                } : {
-                                    text: xhr.responseText
-                                },
-                                headers: xhr.getAllResponseHeaders()
-                            });
+                                else complete(// File: protocol always yields status 0; see trac-8605, trac-14207
+                                xhr.status, xhr.statusText);
+                            } else complete(xhrSuccessStatus[xhr.status] || xhr.status, xhr.statusText, // Support: IE <=9 only
+                            // IE9 has no XHR2 but throws on binary (trac-11426)
+                            // For XHR2 non-text, let the caller handle it (gh-2498)
+                            (xhr.responseType || "text") !== "text" || typeof xhr.responseText !== "string" ? {
+                                binary: xhr.response
+                            } : {
+                                text: xhr.responseText
+                            }, xhr.getAllResponseHeaders());
                         }
                     };
                 };
@@ -7042,14 +6986,6 @@ window.setImmediate = (cb)=>{
     jQuery.trim = function(text) {
         return text == null ? "" : (text + "").replace(rtrim, "$1");
     };
-    jQuery.expr[":"] = jQuery.expr.filters = jQuery.expr.pseudos;
-    jQuery.unique = jQuery.uniqueSort;
-    // Those methods behave like an Array's methods, not like jQuery ones.
-    jQuery.fn.extend({
-        push: push,
-        sort: arr.sort,
-        splice: arr.splice
-    });
     // Register as a named AMD module, since jQuery can be concatenated with other
     // files that may use define, but not via a proper concatenation script that
     // understands anonymous AMD modules. A named AMD is safest and most robust
@@ -46101,6 +46037,7 @@ var e_1, _a;
 exports.__esModule = true;
 var Spinalcore_1 = require("69a05bf85fead622");
 __exportStar(require("eb36d2584efb35cd"), exports);
+__exportStar(require("b9d93f33a4587d10"), exports);
 __exportStar(require("3668e2cca4c03db2"), exports);
 __exportStar(require("9f4bf6d54b4e7ddf"), exports);
 __exportStar(require("ff2a32cc04663254"), exports);
@@ -46113,6 +46050,7 @@ __exportStar(require("7f4388a80bbf5e73"), exports);
 __exportStar(require("155fb077cfb3a329"), exports);
 __exportStar(require("17040a36c1943954"), exports);
 __exportStar(require("7e3d61c67e445b7e"), exports);
+__exportStar(require("ee482c41350f08b5"), exports);
 __exportStar(require("4ae7dea222bf971f"), exports);
 __exportStar(require("885cc2abb299c4e1"), exports);
 __exportStar(require("5ec741358eef1f6b"), exports);
@@ -46134,6 +46072,7 @@ __exportStar(require("7d9b2897888cf59e"), exports);
 __exportStar(require("173d575203d95a6c"), exports);
 __exportStar(require("854940f92e1adc6d"), exports);
 __exportStar(require("7d4f25aab0e8e45b"), exports);
+__exportStar(require("e995c0a3a4d7c3e3"), exports);
 __exportStar(require("f986ebb0e57ca9b1"), exports);
 __exportStar(require("c52fd7fc5310daa"), exports);
 __exportStar(require("a33b3f9cafba222f"), exports);
@@ -46201,7 +46140,7 @@ try {
     }
 }
 
-},{"69a05bf85fead622":"itDPD","eb36d2584efb35cd":"kFjGC","3668e2cca4c03db2":"8y0QF","9f4bf6d54b4e7ddf":"34RUB","ff2a32cc04663254":"jfqW1","1d0469ef3b207782":"hC3M6","82ab631e5d44d23b":"cW4L1","ccca5e334b14be65":"1wtqz","538b89400a3b3c9a":"Qyq63","54c9928526a1bc6a":"ceQVt","7f4388a80bbf5e73":"gD5dv","155fb077cfb3a329":"a5lFr","17040a36c1943954":"kQCOl","7e3d61c67e445b7e":"4TVjG","4ae7dea222bf971f":"uHeva","885cc2abb299c4e1":"eJlqH","5ec741358eef1f6b":"aWIZM","26a5f08bbf171030":"dZoGM","62e47c4716d1f543":"k3OUS","dff3c80f2c5efc48":"3nkgt","7cc52b2bfc073a82":"2qPIs","2cd877ada1ce276a":"a2Kwe","16a407b9d63b3548":"99sCc","b31c9879bb0f39b2":"fMq5S","349804bb199207da":"lbJZ4","3f7f916473348e61":"cPzrG","b4141e321d911711":"i0Dwv","22d8922c8ceda9cb":"9QoGp","ef83b278460f88f3":"5ALKP","e2f5546ca8e679eb":"94Jz3","1fd465424b68e651":"2JYYE","7d9b2897888cf59e":"az69z","173d575203d95a6c":"7YomB","854940f92e1adc6d":"jYpfE","7d4f25aab0e8e45b":"6nvGL","f986ebb0e57ca9b1":"19ML0","c52fd7fc5310daa":"i0sbh","a33b3f9cafba222f":"DFPCD","d97eefe3935acb50":"8wrYL","d28a2030070a4e69":"c5Fwm","6c04910d3e0b7b24":"cQOMj","d359f4642fb74a1c":"9cMgi","7eef1d884dae5191":"bZhEF","cc81310dd6de5404":"2EAD3","e59159715bbe20b":"f1bpx","2f04a1a85fdbf75e":"ijNBD","a09be4dc50038993":"hgGQ6","94ce7fc9eb206d61":"jzWzn","9d84bde37eb190a7":"8pXEr","4c48e1d64e4a89fe":"9qLvO","2706cc19109c01e1":"cUePm","3fa43e67274022a":"jkpEW","ac2676bf5e53fddd":"15RgQ"}],"itDPD":[function(require,module,exports,__globalThis) {
+},{"69a05bf85fead622":"itDPD","eb36d2584efb35cd":"kFjGC","b9d93f33a4587d10":"e6n9p","3668e2cca4c03db2":"8y0QF","9f4bf6d54b4e7ddf":"34RUB","ff2a32cc04663254":"jfqW1","1d0469ef3b207782":"hC3M6","82ab631e5d44d23b":"cW4L1","ccca5e334b14be65":"1wtqz","538b89400a3b3c9a":"Qyq63","54c9928526a1bc6a":"ceQVt","7f4388a80bbf5e73":"gD5dv","155fb077cfb3a329":"a5lFr","17040a36c1943954":"kQCOl","7e3d61c67e445b7e":"4TVjG","ee482c41350f08b5":"8cEVS","4ae7dea222bf971f":"uHeva","885cc2abb299c4e1":"eJlqH","5ec741358eef1f6b":"aWIZM","26a5f08bbf171030":"dZoGM","62e47c4716d1f543":"k3OUS","dff3c80f2c5efc48":"3nkgt","7cc52b2bfc073a82":"2qPIs","2cd877ada1ce276a":"a2Kwe","16a407b9d63b3548":"99sCc","b31c9879bb0f39b2":"fMq5S","349804bb199207da":"lbJZ4","3f7f916473348e61":"cPzrG","b4141e321d911711":"i0Dwv","22d8922c8ceda9cb":"9QoGp","ef83b278460f88f3":"5ALKP","e2f5546ca8e679eb":"94Jz3","1fd465424b68e651":"2JYYE","7d9b2897888cf59e":"az69z","173d575203d95a6c":"7YomB","854940f92e1adc6d":"jYpfE","7d4f25aab0e8e45b":"6nvGL","e995c0a3a4d7c3e3":"h6j5F","f986ebb0e57ca9b1":"19ML0","c52fd7fc5310daa":"i0sbh","a33b3f9cafba222f":"DFPCD","d97eefe3935acb50":"8wrYL","d28a2030070a4e69":"c5Fwm","6c04910d3e0b7b24":"cQOMj","d359f4642fb74a1c":"9cMgi","7eef1d884dae5191":"bZhEF","cc81310dd6de5404":"2EAD3","e59159715bbe20b":"f1bpx","2f04a1a85fdbf75e":"ijNBD","a09be4dc50038993":"hgGQ6","94ce7fc9eb206d61":"jzWzn","9d84bde37eb190a7":"8pXEr","4c48e1d64e4a89fe":"9qLvO","2706cc19109c01e1":"cUePm","3fa43e67274022a":"jkpEW","ac2676bf5e53fddd":"15RgQ"}],"itDPD":[function(require,module,exports,__globalThis) {
 "use strict";
 /*
  * Copyright 2022 SpinalCom - www.spinalcom.com
@@ -46709,7 +46648,17 @@ var process = require("2f8db4aa671c7bed");
  * You should have received a copy of the license along
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
- */ var __awaiter = this && this.__awaiter || function(thisArg, _arguments, P, generator) {
+ */ var __assign = this && this.__assign || function() {
+    __assign = Object.assign || function(t) {
+        for(var s, i = 1, n = arguments.length; i < n; i++){
+            s = arguments[i];
+            for(var p in s)if (Object.prototype.hasOwnProperty.call(s, p)) t[p] = s[p];
+        }
+        return t;
+    };
+    return __assign.apply(this, arguments);
+};
+var __awaiter = this && this.__awaiter || function(thisArg, _arguments, P, generator) {
     function adopt(value) {
         return value instanceof P ? value : new P(function(resolve) {
             resolve(value);
@@ -46867,10 +46816,12 @@ var __read = this && this.__read || function(o, n) {
 exports.__esModule = true;
 exports.FileSystem = void 0;
 var ModelProcessManager_1 = require("671fce544aa49b19");
+var ModelArrays_1 = require("265980e407c0542");
 var NewAlertMsg_1 = require("8f71ad1af3f41435");
 var getUrlPath_1 = require("d4eae3a18f2a5011");
-var waitTimeout_1 = require("50a38cdf92a3a6fb");
 var Directory_1 = require("32ce6675f9c6729d");
+var HubConnection_1 = require("5f917bf3b0eeb228");
+var ModelTable_1 = require("5f1a1f0e951e2432");
 var axios_1 = require("72d5d6a18650333b");
 var SpinalEventEmitter_1 = require("920f1c330a16c90d");
 var debounce = require("e0605bcedba4cde3");
@@ -46903,6 +46854,8 @@ var EventConnectorJS;
          */ this._accessToken = null;
         // default values
         this._data_to_send = '';
+        // share_model of models without an id yet : written with the batch that creates them (_write_waiting_shares)
+        this._waiting_shares = [];
         this._session_num = -2;
         this._protocol = protocol ? protocol : 'http:';
         this._url = url;
@@ -46915,20 +46868,119 @@ var EventConnectorJS;
         this._num_inst = FileSystem._nb_insts++;
         // register this in FileSystem instances
         FileSystem._insts[this._num_inst] = this;
+        FileSystem._watch_close();
         // first, we need a session id fom the server
         if (!sessionId) {
             if (userid != null) this.send("U ".concat(userid, " ").concat(password, " "));
             this.send("S ".concat(this._num_inst, " "));
         } else FileSystem._insts[this._num_inst]._session_num = sessionId;
-        this._axiosInst = axios_1["default"].create({
+        this._axiosInst = axios_1["default"].create(__assign({
             headers: {
                 authorization: this._accessToken
             },
             maxBodyLength: Infinity,
             maxContentLength: Infinity
-        });
+        }, FileSystem._get_keep_alive_agents()));
+        // the credentials open a new session when the hub restarts
+        this._hub = new HubConnection_1.HubConnection(this, userid, password);
         this.make_channel_loop();
     }
+    /**
+     * the page is not on the origin of the hub (a cordova app, an absolute url_com) : a header would need a CORS
+     * preflight, which the hubs before 4.2.14 refuse, the connector goes in the URL
+     * @static
+     * @return {*}  {boolean}
+     * @memberof FileSystem
+     */ FileSystem._connector_in_url = function() {
+        return FileSystem.CONNECTOR_TYPE === 'Browser' && (FileSystem.is_cordova || !/^\/(?!\/)/.test(FileSystem.url_com));
+    };
+    /**
+     * Build (once) the Node http/https keep-alive agents. In the browser axios
+     * ignores these, so we return nothing there.
+     * @private
+     * @static
+     * @return {{ httpAgent?: any; httpsAgent?: any }}
+     * @memberof FileSystem
+     */ FileSystem._get_keep_alive_agents = function() {
+        if (FileSystem.CONNECTOR_TYPE !== 'Node') return {};
+        if (!FileSystem._httpAgent) {
+            // the long-poll holds one socket for ~30s, so keep the pool generous to
+            // avoid head-of-line blocking between the channel GET and write POSTs.
+            var agentOpts = {
+                keepAlive: true,
+                keepAliveMsecs: 30000,
+                maxSockets: 64,
+                maxFreeSockets: 16,
+                // an idle connection is closed before the hub closes it (after 3 minutes) : a request sent on it as
+                // the hub closes it gets no answer (socket hang up)
+                timeout: 60000
+            };
+            var http = require("b4c5faf3fde9dde9");
+            var https = require("d39418b904ef340");
+            // empty in a bundle for the browser (the "browser" field of package.json),
+            // where a page may define window.global
+            if (typeof http.Agent !== 'function') return {};
+            FileSystem._httpAgent = new http.Agent(agentOpts);
+            FileSystem._httpsAgent = new https.Agent(agentOpts);
+        }
+        return {
+            httpAgent: FileSystem._httpAgent,
+            httpsAgent: FileSystem._httpsAgent
+        };
+    };
+    /**
+     * the state of the connection to the hub
+     * @return {*}  {IConnectionStatus}
+     * @memberof FileSystem
+     */ FileSystem.prototype.getConnectionStatus = function() {
+        return this._hub.getStatus();
+    };
+    /**
+     * stops the connection : no request leaves anymore
+     * @memberof FileSystem
+     */ FileSystem.prototype.close = function() {
+        this._hub.close();
+        delete FileSystem._insts[this._num_inst];
+    };
+    /**
+     * true while a change is not saved on the hub yet : a changed model not sent, a batch of changes the hub
+     * has not answered (it waits to be sent again while the hub does not answer), a file being uploaded.
+     * False when no connection is open : nothing can be sent anymore
+     * @static
+     * @return {*}  {boolean}
+     * @memberof FileSystem
+     */ FileSystem.hasPendingChanges = function() {
+        var open = false;
+        for(var k in FileSystem._insts){
+            open = true;
+            var hub = FileSystem._insts[k]._hub;
+            if (hub && hub.hasUnsavedChanges()) return true;
+        }
+        if (!open) return false;
+        return FileSystem._objects_to_send.size > 0 || FileSystem._uploads_in_flight > 0 || Object.keys(FileSystem._files_to_upload).length > 0;
+    };
+    /** in a browser, once : the tab asks before closing while changes are not saved (confirm_close) */ FileSystem._watch_close = function() {
+        if (FileSystem._close_watched || FileSystem.CONNECTOR_TYPE !== 'Browser') return;
+        if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+        FileSystem._close_watched = true;
+        window.addEventListener('beforeunload', FileSystem._on_before_unload);
+    };
+    /**
+     * the beforeunload handler : asks the browser to confirm while changes are not saved, and sends what
+     * waits for the debounce right away, so that it may be saved while the browser asks
+     * @static
+     * @param {{ preventDefault?: () => void; returnValue?: any }} event
+     * @return {*}  {boolean} true when the browser is asked to confirm
+     * @memberof FileSystem
+     */ FileSystem._on_before_unload = function(event) {
+        if (!FileSystem.confirm_close || !FileSystem.hasPendingChanges()) return false;
+        FileSystem._have_model_changed_debounced.flush();
+        FileSystem._send_data_to_hub_debounced.flush();
+        if (event && typeof event.preventDefault === 'function') event.preventDefault();
+        // older browsers ask only when it is set ; every browser shows its own message
+        if (event) event.returnValue = '';
+        return true;
+    };
     FileSystem.prototype.load = function(path, callback) {
         var _this = this;
         if (typeof callback === 'undefined') return new Promise(function(resolve, reject) {
@@ -47055,7 +47107,8 @@ var EventConnectorJS;
         var _this = this;
         if (typeof callback === 'undefined') {
             if (!ptr) return Promise.reject('Error Load ptr');
-            if (typeof FileSystem._objects[ptr] !== 'undefined') return Promise.resolve(FileSystem._objects[ptr]);
+            var loaded = FileSystem._models.get(ptr);
+            if (typeof loaded !== 'undefined') return Promise.resolve(loaded);
             return new Promise(function(resolve, reject) {
                 FileSystem._send_chan();
                 _this.send("l ".concat(FileSystem._nb_callbacks, " ").concat(ptr, " "));
@@ -47069,8 +47122,8 @@ var EventConnectorJS;
         if (!ptr) setImmediate(function() {
             return callback(undefined);
         });
-        else if (typeof FileSystem._objects[ptr] !== 'undefined') setImmediate(function() {
-            return callback(FileSystem._objects[ptr]);
+        else if (typeof FileSystem._models.get(ptr) !== 'undefined') setImmediate(function() {
+            return callback(FileSystem._models.get(ptr));
         });
         else {
             FileSystem._send_chan();
@@ -47102,8 +47155,59 @@ var EventConnectorJS;
      * @param {string} targetName
      * @memberof FileSystem
      */ FileSystem.prototype.share_model = function(ptr, file_name, share_type, targetName) {
+        // the changes are written when the request leaves : a model just attached has no id yet
+        if (typeof ptr !== 'number' && ptr._server_id == null) {
+            this._waiting_shares.push({
+                model: ptr,
+                share_type: share_type,
+                targetName: targetName,
+                file_name: file_name
+            });
+            FileSystem._send_data_to_hub_debounced();
+            return;
+        }
         FileSystem._send_chan();
-        this.send("h ".concat(typeof ptr === 'number' ? ptr : ptr._server_id, " ").concat(share_type, " ").concat(encodeURI(targetName), " ").concat(encodeURI(file_name), " "));
+        this.send(share_command(typeof ptr === 'number' ? ptr : ptr._server_id, share_type, targetName, file_name));
+    };
+    /**
+     * the shares of models that had no id : the batch creates them (if its changes didn't), the h commands go
+     * after it, with the commands queued
+     * @private
+     * @param {IFsData} [changes] the changes written for the batch
+     * @return {*}  {(IFsData | undefined)} the changes, with the models created for the shares
+     * @memberof FileSystem
+     */ FileSystem.prototype._has_waiting_shares = function() {
+        return this._waiting_shares.length > 0;
+    };
+    FileSystem.prototype._write_waiting_shares = function(changes) {
+        var e_1, _a;
+        if (this._waiting_shares.length === 0) return changes;
+        var out = changes || {
+            cre: '',
+            mod: '',
+            later: [],
+            taken: [],
+            registered: []
+        };
+        try {
+            for(var _b = __values(this._waiting_shares), _d = _b.next(); !_d.done; _d = _b.next()){
+                var share = _d.value;
+                FileSystem.set_server_id_if_necessary(out, share.model);
+                this._data_to_send += share_command(share.model._server_id, share.share_type, share.targetName, share.file_name);
+            }
+        } catch (e_1_1) {
+            e_1 = {
+                error: e_1_1
+            };
+        } finally{
+            try {
+                if (_d && !_d.done && (_a = _b["return"])) _a.call(_b);
+            } finally{
+                if (e_1) throw e_1.error;
+            }
+        }
+        this._waiting_shares = [];
+        return out;
     };
     /**
      * explicitly send a command
@@ -47111,7 +47215,10 @@ var EventConnectorJS;
      * @param {string} data
      * @memberof FileSystem
      */ FileSystem.prototype.send = function(data) {
-        this._data_to_send += data;
+        // while the hub does not answer, what is asked waits behind the last state
+        // of the models changed meanwhile (see HubConnection.defer)
+        if (this._hub && this._hub.isDeferring()) this._hub.defer(data);
+        else this._data_to_send += data;
         FileSystem._send_data_to_hub_debounced();
     };
     /**
@@ -47122,9 +47229,10 @@ var EventConnectorJS;
      * @memberof FileSystem
      */ FileSystem._send_data_to_hub_func = function() {
         return __awaiter(this, void 0, void 0, function() {
-            var map_prom, k, error_3;
-            return __generator(this, function(_a) {
-                switch(_a.label){
+            var takers, resyncing, k, hub, changes, takers_1, takers_1_1, inst, map_prom, k, inst, error_3;
+            var e_2, _a;
+            return __generator(this, function(_b) {
+                switch(_b.label){
                     case 0:
                         if (FileSystem._sending_data === true) {
                             FileSystem._send_data_to_hub_debounced();
@@ -47132,11 +47240,40 @@ var EventConnectorJS;
                                 2 /*return*/ 
                             ];
                         }
+                        takers = [];
+                        resyncing = false;
+                        for(k in FileSystem._insts){
+                            hub = FileSystem._insts[k]._hub;
+                            if (hub && hub.acceptsChanges()) {
+                                takers.push(FileSystem._insts[k]);
+                                resyncing = resyncing || hub.isResyncing();
+                            }
+                        }
+                        changes = takers.length > 0 && FileSystem._objects_to_send.size > 0 ? FileSystem._get_chan_data(resyncing ? Infinity : FileSystem.max_batch_size) : undefined;
+                        try {
+                            for(takers_1 = __values(takers), takers_1_1 = takers_1.next(); !takers_1_1.done; takers_1_1 = takers_1.next()){
+                                inst = takers_1_1.value;
+                                changes = inst._write_waiting_shares(changes);
+                            }
+                        } catch (e_2_1) {
+                            e_2 = {
+                                error: e_2_1
+                            };
+                        } finally{
+                            try {
+                                if (takers_1_1 && !takers_1_1.done && (_a = takers_1["return"])) _a.call(takers_1);
+                            } finally{
+                                if (e_2) throw e_2.error;
+                            }
+                        }
                         map_prom = [];
-                        for(k in FileSystem._insts)map_prom.push(FileSystem._insts[k]._send_data_to_hub_instance());
-                        _a.label = 1;
+                        for(k in FileSystem._insts){
+                            inst = FileSystem._insts[k];
+                            map_prom.push(inst._send_data_to_hub_instance(takers.indexOf(inst) >= 0 ? changes : undefined));
+                        }
+                        _b.label = 1;
                     case 1:
-                        _a.trys.push([
+                        _b.trys.push([
                             1,
                             3,
                             ,
@@ -47147,21 +47284,22 @@ var EventConnectorJS;
                             Promise.all(map_prom)
                         ];
                     case 2:
-                        _a.sent();
+                        _b.sent();
                         return [
                             3 /*break*/ ,
                             4
                         ];
                     case 3:
-                        error_3 = _a.sent();
+                        error_3 = _b.sent();
                         console.log(error_3);
+                        FileSystem._sending_data = false;
                         return [
                             2 /*return*/ ,
                             FileSystem.onConnectionError(4)
                         ];
                     case 4:
                         FileSystem._sending_data = false;
-                        if (FileSystem._objects_to_send.size !== 0) this._send_chan();
+                        if (FileSystem._objects_to_send.size !== 0 && !FileSystem._hubs_deferring()) this._send_chan();
                         else SpinalEventEmitter_1.SpinalEventEmitter.getInstance().emit(EventConnectorJS.SEND_RESPONSE_END);
                         return [
                             2 /*return*/ 
@@ -47173,161 +47311,52 @@ var EventConnectorJS;
     /**
      * send the data to the server
      * @private
+     * @param {IFsData} [changes] the changed models written for this request
      * @return {*}
      * @memberof FileSystem
-     */ FileSystem.prototype._send_data_to_hub_instance = function() {
-        var _a, _b;
-        return __awaiter(this, void 0, void 0, function() {
-            var tmp_data, path, response, error_4;
-            return __generator(this, function(_d) {
-                switch(_d.label){
-                    case 0:
-                        if (this._data_to_send.length === 0 || this._session_num === -1) return [
-                            2 /*return*/ 
-                        ];
-                        FileSystem._sending_data = true;
-                        if (this._session_num === -2) this._session_num = -1;
-                        else this._data_to_send = "s ".concat(this._session_num, " ").concat(this._data_to_send);
-                        tmp_data = this._data_to_send + 'E ';
-                        this._data_to_send = '';
-                        path = (0, getUrlPath_1.getUrlPath)(this._protocol, this._url, this._port);
-                        if (FileSystem._disp) console.log('sent ->', tmp_data);
-                        _d.label = 1;
-                    case 1:
-                        _d.trys.push([
-                            1,
-                            3,
-                            ,
-                            4
-                        ]);
-                        return [
-                            4 /*yield*/ ,
-                            this._axiosInst.post(path, tmp_data, {
-                                headers: {
-                                    'Content-Type': 'text/plain',
-                                    authorization: this._accessToken
-                                }
-                            })
-                        ];
-                    case 2:
-                        response = _d.sent();
-                        this.send_data_eval(response.data);
-                        return [
-                            3 /*break*/ ,
-                            4
-                        ];
-                    case 3:
-                        error_4 = _d.sent();
-                        if (error_4.response && (error_4.response.status === 0 || error_4.response.status >= 400 && error_4.response.status < 600)) {
-                            console.error('Error sending data to the server, status=', (_a = error_4.response) === null || _a === void 0 ? void 0 : _a.status, 'data=', (_b = error_4.response) === null || _b === void 0 ? void 0 : _b.data);
-                            FileSystem.onConnectionError(4);
-                        } else console.error('Error sending data to the server', error_4);
-                        return [
-                            3 /*break*/ ,
-                            4
-                        ];
-                    case 4:
-                        return [
-                            2 /*return*/ 
-                        ];
-                }
-            });
-        });
+     */ FileSystem.prototype._send_data_to_hub_instance = function(changes) {
+        return this._hub.sendQueuedData(changes);
     };
-    FileSystem.prototype.send_data_eval = function(responseText) {
-        var e_1, _a, e_2, _b;
+    /**
+     * apply an answer of the hub to the models
+     * @param {string} responseText
+     * @param {() => void} [afterEval] called once the models are updated,
+     * before the load callbacks run
+     * @memberof FileSystem
+     */ FileSystem.prototype.send_data_eval = function(responseText, afterEval) {
         if (FileSystem._disp) console.log('resp ->', responseText);
+        this._eval_hub_answer(responseText, true, afterEval);
+    };
+    FileSystem.prototype.make_channel_eval = function(responseText) {
+        if (FileSystem._disp) console.log('chan ->', responseText);
+        this._eval_hub_answer(responseText, false);
+    };
+    /**
+     * evaluate the javascript the hub answers with. A model the hub sends again,
+     * to a new session after it restarted, keeps its instance : the graph, the
+     * caches and the binds of the program reference it.
+     * @private
+     * @memberof FileSystem
+     */ FileSystem.prototype._eval_hub_answer = function(responseText, withCallbacks, afterEval) {
+        var e_3, _a, e_4, _b;
+        if (!responseText) return;
         var _c = []; // callbacks
         var created = [];
+        var fresh = []; // the models this answer creates
         var _w = function(sid, className) {
-            var e_3, _a;
+            var e_5, _a;
+            var known = FileSystem._models.get(sid);
+            if (known !== undefined && FileSystem._is_instance_of(known, className)) return;
             var _obj = FileSystem._create_model_by_name(className);
             if (sid != null && _obj != null) {
                 _obj._server_id = sid;
-                FileSystem._objects[sid] = _obj;
+                FileSystem._models.set(sid, _obj);
+                fresh.push(_obj);
                 try {
                     for(var _b = __values(FileSystem._type_callbacks), _d = _b.next(); !_d.done; _d = _b.next()){
                         var _e = __read(_d.value, 2), type = _e[0], cb = _e[1];
                         var mod_R = ModelProcessManager_1.ModelProcessManager.spinal[type] || ModelProcessManager_1.ModelProcessManager._def[type];
-                        if (_obj instanceof mod_R) created.push({
-                            cb: cb,
-                            _obj: _obj
-                        });
-                    }
-                } catch (e_3_1) {
-                    e_3 = {
-                        error: e_3_1
-                    };
-                } finally{
-                    try {
-                        if (_d && !_d.done && (_a = _b["return"])) _a.call(_b);
-                    } finally{
-                        if (e_3) throw e_3.error;
-                    }
-                }
-            }
-        };
-        FileSystem._sig_server = false;
-        eval(responseText);
-        FileSystem._sig_server = true;
-        try {
-            for(var created_1 = __values(created), created_1_1 = created_1.next(); !created_1_1.done; created_1_1 = created_1.next()){
-                var _d = created_1_1.value, cb = _d.cb, _obj = _d._obj;
-                cb(_obj);
-            }
-        } catch (e_1_1) {
-            e_1 = {
-                error: e_1_1
-            };
-        } finally{
-            try {
-                if (created_1_1 && !created_1_1.done && (_a = created_1["return"])) _a.call(created_1);
-            } finally{
-                if (e_1) throw e_1.error;
-            }
-        }
-        var _loop_1 = function(nbCb, servId, error) {
-            if (servId != 0 && typeof FileSystem._objects[servId] === 'undefined') var interval_1 = setInterval(function() {
-                if (typeof FileSystem._objects[servId] !== 'undefined') {
-                    clearInterval(interval_1);
-                    FileSystem._callbacks[nbCb](FileSystem._objects[servId], error);
-                }
-            }, 200);
-            else FileSystem._callbacks[nbCb](FileSystem._objects[servId], error);
-        };
-        try {
-            for(var _c_1 = __values(_c), _c_1_1 = _c_1.next(); !_c_1_1.done; _c_1_1 = _c_1.next()){
-                var _e = __read(_c_1_1.value, 3), nbCb = _e[0], servId = _e[1], error = _e[2];
-                _loop_1(nbCb, servId, error);
-            }
-        } catch (e_2_1) {
-            e_2 = {
-                error: e_2_1
-            };
-        } finally{
-            try {
-                if (_c_1_1 && !_c_1_1.done && (_b = _c_1["return"])) _b.call(_c_1);
-            } finally{
-                if (e_2) throw e_2.error;
-            }
-        }
-    };
-    FileSystem.prototype.make_channel_eval = function(responseText) {
-        var e_4, _a;
-        if (FileSystem._disp) console.log('chan ->', responseText);
-        var created = [];
-        var _w = function(sid, obj) {
-            var e_5, _a;
-            var _obj = FileSystem._create_model_by_name(obj);
-            if (sid != null && _obj != null) {
-                _obj._server_id = sid;
-                FileSystem._objects[sid] = _obj;
-                try {
-                    for(var _b = __values(FileSystem._type_callbacks), _d = _b.next(); !_d.done; _d = _b.next()){
-                        var _e = __read(_d.value, 2), type = _e[0], cb = _e[1];
-                        // @ts-ignore
-                        var mod_R = ModelProcessManager_1.ModelProcessManager._def[type] || ModelProcessManager_1.ModelProcessManager.spinal[type];
-                        if (_obj instanceof mod_R) created.push({
+                        if (mod_R && _obj instanceof mod_R) created.push({
                             cb: cb,
                             _obj: _obj
                         });
@@ -47346,12 +47375,67 @@ var EventConnectorJS;
             }
         };
         FileSystem._sig_server = false;
-        eval(responseText);
-        FileSystem._sig_server = true;
         try {
-            for(var created_2 = __values(created), created_2_1 = created_2.next(); !created_2_1.done; created_2_1 = created_2.next()){
-                var _b = created_2_1.value, cb = _b.cb, _obj = _b._obj;
-                cb(_obj);
+            eval(responseText);
+        } catch (error) {
+            console.error('[hub] error while applying an answer of the hub', error);
+        } finally{
+            // otherwise no local change would be sent anymore
+            FileSystem._sig_server = true;
+        }
+        // before the callbacks : the program holds none of their arrays yet
+        for(var i = 0; i < fresh.length; i++)ModelArrays_1.ModelArrays.compact(fresh[i]);
+        if (afterEval) FileSystem._safely(afterEval);
+        var _loop_1 = function(cb, _obj) {
+            FileSystem._safely(function() {
+                return cb(_obj);
+            });
+        };
+        try {
+            for(var created_1 = __values(created), created_1_1 = created_1.next(); !created_1_1.done; created_1_1 = created_1.next()){
+                var _d = created_1_1.value, cb = _d.cb, _obj = _d._obj;
+                _loop_1(cb, _obj);
+            }
+        } catch (e_3_1) {
+            e_3 = {
+                error: e_3_1
+            };
+        } finally{
+            try {
+                if (created_1_1 && !created_1_1.done && (_a = created_1["return"])) _a.call(created_1);
+            } finally{
+                if (e_3) throw e_3.error;
+            }
+        }
+        if (!withCallbacks) return;
+        var _loop_2 = function(nbCb, servId, error) {
+            var callback = FileSystem._callbacks[nbCb];
+            if (typeof callback !== 'function') return "continue";
+            if (servId != 0 && typeof FileSystem._models.get(servId) === 'undefined') {
+                // the model comes with a push of the channel not applied yet ; give
+                // up after a while, so that the awaiting load does not hang forever
+                var startedAt_1 = Date.now();
+                var interval_1 = setInterval(function() {
+                    if (typeof FileSystem._models.get(servId) !== 'undefined') {
+                        clearInterval(interval_1);
+                        FileSystem._safely(function() {
+                            return callback(FileSystem._models.get(servId), error);
+                        });
+                    } else if (Date.now() - startedAt_1 > FileSystem._callback_wait_timeout) {
+                        clearInterval(interval_1);
+                        FileSystem._safely(function() {
+                            return callback(undefined, true);
+                        });
+                    }
+                }, 200);
+            } else FileSystem._safely(function() {
+                return callback(FileSystem._models.get(servId), error);
+            });
+        };
+        try {
+            for(var _c_1 = __values(_c), _c_1_1 = _c_1.next(); !_c_1_1.done; _c_1_1 = _c_1.next()){
+                var _e = __read(_c_1_1.value, 3), nbCb = _e[0], servId = _e[1], error = _e[2];
+                _loop_2(nbCb, servId, error);
             }
         } catch (e_4_1) {
             e_4 = {
@@ -47359,10 +47443,22 @@ var EventConnectorJS;
             };
         } finally{
             try {
-                if (created_2_1 && !created_2_1.done && (_a = created_2["return"])) _a.call(created_2);
+                if (_c_1_1 && !_c_1_1.done && (_b = _c_1["return"])) _b.call(_c_1);
             } finally{
                 if (e_4) throw e_4.error;
             }
+        }
+    };
+    FileSystem._is_instance_of = function(model, className) {
+        var ctor = ModelProcessManager_1.ModelProcessManager._def[className] || ModelProcessManager_1.ModelProcessManager.spinal[className];
+        if (ctor !== undefined && model.constructor === ctor) return true;
+        return ModelProcessManager_1.ModelProcessManager.get_object_class(model) === className;
+    };
+    /** an error in a callback of the program must not stop the connection */ FileSystem._safely = function(fn) {
+        try {
+            fn();
+        } catch (error) {
+            console.error('[hub] error in a callback', error);
         }
     };
     FileSystem.prototype.make_channel_loop = function() {
@@ -47391,6 +47487,12 @@ var EventConnectorJS;
                         ];
                     case 3:
                         data = _a.sent();
+                        // a timed-out channel poll yields no data ; skip the eval and re-open the
+                        // channel instead of eval(undefined)-ing on every reconnect cycle.
+                        if (!data) return [
+                            3 /*break*/ ,
+                            2
+                        ];
                         FileSystem._in_mk_chan_eval = true;
                         if (!(FileSystem._sending_data === true)) return [
                             3 /*break*/ ,
@@ -47420,66 +47522,7 @@ var EventConnectorJS;
         });
     };
     FileSystem.prototype._send_make_channel = function() {
-        return __awaiter(this, void 0, void 0, function() {
-            var startDate, res, error_5;
-            return __generator(this, function(_a) {
-                switch(_a.label){
-                    case 0:
-                        startDate = Date.now();
-                        _a.label = 1;
-                    case 1:
-                        if (Date.now() - startDate > FileSystem._timeout_reconnect) {
-                            FileSystem.onConnectionError(2);
-                            return [
-                                2 /*return*/ 
-                            ];
-                        }
-                        _a.label = 2;
-                    case 2:
-                        _a.trys.push([
-                            2,
-                            4,
-                            ,
-                            6
-                        ]);
-                        return [
-                            4 /*yield*/ ,
-                            this._axiosInst.get((0, getUrlPath_1.getUrlPath)(this._protocol, this._url, this._port, '?s=' + this._session_num))
-                        ];
-                    case 3:
-                        res = _a.sent();
-                        return [
-                            2 /*return*/ ,
-                            res.data
-                        ];
-                    case 4:
-                        error_5 = _a.sent();
-                        if (!error_5.response) console.error('Error sending data to the server', error_5);
-                        else if (error_5.response.status === 401 || error_5.response.status >= 500 && error_5.response.status < 600) throw FileSystem.onConnectionError(3);
-                        console.log('Trying to reconnect.');
-                        FileSystem.onConnectionError(1);
-                        return [
-                            4 /*yield*/ ,
-                            (0, waitTimeout_1.waitTimeout)(1000)
-                        ];
-                    case 5:
-                        _a.sent();
-                        return [
-                            3 /*break*/ ,
-                            6
-                        ];
-                    case 6:
-                        return [
-                            3 /*break*/ ,
-                            1
-                        ];
-                    case 7:
-                        return [
-                            2 /*return*/ 
-                        ];
-                }
-            });
-        });
+        return this._hub.pollChannel();
     };
     FileSystem._model_changed_func = function() {
         return __awaiter(this, void 0, void 0, function() {
@@ -47516,6 +47559,11 @@ var EventConnectorJS;
     // Called in the server response
     // leave empty
     };
+    FileSystem._onConnectionStateChange = function(status) {
+        if (FileSystem.CONNECTOR_TYPE !== 'Browser' && !FileSystem.is_cordova) return;
+        if (status.state === 'disconnected' || status.state === 'reconnecting') FileSystem._onConnectionError(1);
+        else if (status.state === 'connected' || status.state === 'resyncing') FileSystem._onConnectionError(0);
+    };
     /**
      * default callback on make_channel error after the timeout disconnected reached
      * This method can be surcharged.
@@ -47533,8 +47581,9 @@ var EventConnectorJS;
         var msg = '';
         if (error_code === 0) {
             // Error resolved
-            if (FileSystem.CONNECTOR_TYPE === 'Browser' || FileSystem.is_cordova) FileSystem.popup.hide();
-            else console.log('Reconnected to the server.');
+            if (FileSystem.CONNECTOR_TYPE === 'Browser' || FileSystem.is_cordova) {
+                if (FileSystem.popup) FileSystem.popup.hide();
+            } else console.log('Reconnected to the server.');
         } else if (error_code === 1) {
             // 1st disconnection
             if (FileSystem.CONNECTOR_TYPE === 'Browser' || FileSystem.is_cordova) msg = 'Disconnected from the server, trying to reconnect...';
@@ -47580,6 +47629,15 @@ var EventConnectorJS;
         for(var k in FileSystem._insts)return FileSystem._insts[k];
     };
     /**
+     * calls callback for every model of the hub in memory, with its server id.
+     * Unlike a walk of FileSystem._objects, works with more than 2^23 models
+     * @static
+     * @param {(model: Model, serverId: number) => void} callback
+     * @memberof FileSystem
+     */ FileSystem.forEachModel = function(callback) {
+        FileSystem._models.forEach(callback);
+    };
+    /**
      * @static
      * @param {IFsData} out
      * @param {Model} obj
@@ -47589,6 +47647,7 @@ var EventConnectorJS;
             // registering
             obj._server_id = FileSystem._get_new_tmp_server_id();
             FileSystem._tmp_objects[obj._server_id] = obj;
+            if (out.registered) out.registered.push(obj);
             // new object
             var ncl = ModelProcessManager_1.ModelProcessManager.get_object_class(obj);
             if (obj._underlying_fs_type != null) {
@@ -47601,12 +47660,30 @@ var EventConnectorJS;
         }
     };
     /**
+     * set_server_id_if_necessary, when the batch has room left for a new model (out.budget) : false otherwise,
+     * nothing is written and the container of obj waits for a next batch (out.later)
+     * @static
+     * @param {IFsData} out
+     * @param {Model} obj
+     * @return {*}  {boolean} obj has an id
+     * @memberof FileSystem
+     */ FileSystem._register = function(out, obj) {
+        if (obj._server_id != null) return true;
+        if (out.budget !== undefined && out.cre.length + out.mod.length >= out.budget) return false;
+        FileSystem.set_server_id_if_necessary(out, obj);
+        return true;
+    };
+    /**
      * send changes of m to instances.
      * @static
      * @param {Model} m
      * @memberof FileSystem
      */ FileSystem.signal_change = function(m) {
         if (FileSystem._sig_server) {
+            for(var k in FileSystem._insts){
+                var hub = FileSystem._insts[k]._hub;
+                if (hub) hub.onLocalChange(m);
+            }
             FileSystem._objects_to_send.set(m.model_id, m);
             this._have_model_changed_debounced();
         }
@@ -47619,12 +47696,12 @@ var EventConnectorJS;
      * @memberof FileSystem
      */ FileSystem._tmp_id_to_real = function(tmp_id, res) {
         return __awaiter(this, void 0, void 0, function() {
-            var tmp, ptr, p, fs, path, contentType, error_6;
+            var tmp, ptr, p, fs, path, contentType, error_4;
             return __generator(this, function(_a) {
                 switch(_a.label){
                     case 0:
                         tmp = FileSystem._tmp_objects[tmp_id];
-                        FileSystem._objects[res] = tmp;
+                        FileSystem._models.set(res, tmp);
                         tmp._server_id = res;
                         delete FileSystem._tmp_objects[tmp_id];
                         ptr = FileSystem._ptr_to_update[tmp_id];
@@ -47632,22 +47709,23 @@ var EventConnectorJS;
                             delete FileSystem._ptr_to_update[tmp_id];
                             ptr.data.value = res;
                         }
-                        FileSystem.signal_change(FileSystem._objects[res]);
+                        FileSystem.signal_change(tmp);
                         if (!(FileSystem._files_to_upload[tmp_id] != null && tmp.file != null)) return [
                             3 /*break*/ ,
-                            4
+                            5
                         ];
                         p = FileSystem._files_to_upload[tmp_id];
                         delete FileSystem._files_to_upload[tmp_id];
                         fs = FileSystem.get_inst();
                         path = (0, getUrlPath_1.getUrlPath)(fs._protocol, fs._url, fs._port, "?s=".concat(fs._session_num, "&p=").concat(p._server_id));
+                        FileSystem._uploads_in_flight++;
                         _a.label = 1;
                     case 1:
                         _a.trys.push([
                             1,
                             3,
-                            ,
-                            4
+                            4,
+                            5
                         ]);
                         contentType = p.mimeType ? p.mimeType : 'application/octet-stream';
                         return [
@@ -47664,16 +47742,21 @@ var EventConnectorJS;
                         tmp.remaining.set(0);
                         return [
                             3 /*break*/ ,
-                            4
+                            5
                         ];
                     case 3:
-                        error_6 = _a.sent();
-                        console.error('Error sending file', error_6.response);
+                        error_4 = _a.sent();
+                        console.error('Error sending file', error_4.response);
                         return [
                             3 /*break*/ ,
-                            4
+                            5
                         ];
                     case 4:
+                        FileSystem._uploads_in_flight--;
+                        return [
+                            7 /*endfinally*/ 
+                        ];
+                    case 5:
                         return [
                             2 /*return*/ 
                         ];
@@ -47712,34 +47795,61 @@ var EventConnectorJS;
         return FileSystem._cur_tmp_server_id;
     };
     /**
-     * send changes
+     * send changes. They are written when the request leaves (_send_data_to_hub_func), the changed models
+     * stay in _objects_to_send until then : a model changed a thousand times meanwhile is sent once, with its
+     * last state
      * @private
      * @static
      * @memberof FileSystem
      */ FileSystem._send_chan = function() {
-        var out = FileSystem._get_chan_data();
-        for(var f in FileSystem._insts)FileSystem._insts[f].send(out);
+        FileSystem._send_data_to_hub_debounced();
     };
     /**
-     * get data of objects to send
+     * true when the connection of every instance waits for the hub
      * @private
      * @static
-     * @return {*}  {string}
+     * @return {*}  {boolean}
      * @memberof FileSystem
-     */ FileSystem._get_chan_data = function() {
-        var e_6, _a;
+     */ FileSystem._hubs_deferring = function() {
+        var instances = 0;
+        for(var k in FileSystem._insts){
+            var hub = FileSystem._insts[k]._hub;
+            if (!hub || !hub.isDeferring()) return false;
+            instances++;
+        }
+        return instances > 0;
+    };
+    /**
+     * writes the changed models, until the batch reaches budget
+     * @private
+     * @static
+     * @param {number} budget
+     * @return {*}  {IFsData}
+     * @memberof FileSystem
+     */ FileSystem._get_chan_data = function(budget) {
+        var e_6, _a, e_7, _b;
         var out = {
             cre: '',
-            mod: ''
+            mod: '',
+            budget: budget,
+            later: [],
+            taken: [],
+            registered: []
         };
         var nb_model = 0;
         try {
-            for(var _b = __values(FileSystem._objects_to_send), _d = _b.next(); !_d.done; _d = _b.next()){
-                var _e = __read(_d.value, 2), id = _e[0], model = _e[1];
+            for(var _d = __values(FileSystem._objects_to_send), _e = _d.next(); !_e.done; _e = _d.next()){
+                var _f = __read(_e.value, 2), id = _f[0], model = _f[1];
+                if (nb_model >= FileSystem.send_model_limit || out.cre.length + out.mod.length >= budget) break;
                 nb_model++;
-                if (nb_model > FileSystem.send_model_limit) break;
-                model._get_fs_data(out);
                 FileSystem._objects_to_send["delete"](id);
+                out.taken.push(model);
+                try {
+                    model._get_fs_data(out);
+                } catch (error) {
+                    // the others are sent : a model that can't be written stopped every change after it
+                    console.error("[hub] a ".concat(ModelProcessManager_1.ModelProcessManager.get_object_class(model), " cannot be sent to the hub, its change is dropped"), error);
+                }
             }
         } catch (e_6_1) {
             e_6 = {
@@ -47747,12 +47857,29 @@ var EventConnectorJS;
             };
         } finally{
             try {
-                if (_d && !_d.done && (_a = _b["return"])) _a.call(_b);
+                if (_e && !_e.done && (_a = _d["return"])) _a.call(_d);
             } finally{
                 if (e_6) throw e_6.error;
             }
         }
-        return out.cre + out.mod;
+        try {
+            // after the loop, which would take them again
+            for(var _g = __values(out.later), _h = _g.next(); !_h.done; _h = _g.next()){
+                var model = _h.value;
+                FileSystem._objects_to_send.set(model.model_id, model);
+            }
+        } catch (e_7_1) {
+            e_7 = {
+                error: e_7_1
+            };
+        } finally{
+            try {
+                if (_h && !_h.done && (_b = _g["return"])) _b.call(_g);
+            } finally{
+                if (e_7) throw e_7.error;
+            }
+        }
+        return out;
     };
     /**
      * @private
@@ -47818,11 +47945,86 @@ var EventConnectorJS;
      * @memberof FileSystem
      */ FileSystem._userid = 644;
     /**
+     * with auto_reconnect off, ms without an answer of the hub before giving up
      * @static
      * @type {number}
      * @default 30000
      * @memberof FileSystem
      */ FileSystem._timeout_reconnect = 30000;
+    /**
+     * when the hub restarts or stops answering, keep the connection : retry, and
+     * open a new session when the hub forgot the previous one. When false, the
+     * connection gives up (see onConnectionError) like before.
+     * @static
+     * @type {boolean}
+     * @default true
+     * @memberof FileSystem
+     */ FileSystem.auto_reconnect = true;
+    /**
+     * ms a long poll may stay unanswered before the hub is considered
+     * unreachable, the hub answers them every 30s
+     * @static
+     * @type {number}
+     * @default 120000
+     * @memberof FileSystem
+     */ FileSystem.poll_timeout = 120000;
+    /**
+     * ms a request sending data may stay unanswered, 0 to wait forever
+     * @static
+     * @type {number}
+     * @default 600000
+     * @memberof FileSystem
+     */ FileSystem.send_timeout = 600000;
+    /**
+     * longest wait, in ms, between two attempts to reach the hub
+     * @static
+     * @type {number}
+     * @default 10000
+     * @memberof FileSystem
+     */ FileSystem.reconnect_max_delay = 10000;
+    /**
+     * wait, in ms, before trying again after the hub refused the credentials (a wrong password does not become right
+     * by retrying at once: the hub may be fixed meanwhile). Doubles at each refusal up to login_retry_max_delay
+     * @static
+     * @type {number}
+     * @default 30000
+     * @memberof FileSystem
+     */ FileSystem.login_retry_delay = 30000;
+    /**
+     * longest wait, in ms, between two attempts after the hub refused the credentials
+     * @static
+     * @type {number}
+     * @default 900000 (15 minutes)
+     * @memberof FileSystem
+     */ FileSystem.login_retry_max_delay = 900000;
+    /**
+     * number of models loaded back per request once a new session is open
+     * @static
+     * @type {number}
+     * @default 1000
+     * @memberof FileSystem
+     */ FileSystem.resync_batch_size = 1000;
+    /**
+     * ms : the models a program changed during the last replay_window before the
+     * hub restarted are sent again, a restarting hub drops the changes it
+     * acknowledged during its last seconds. 0 disables it.
+     * @static
+     * @type {number}
+     * @default 10000
+     * @memberof FileSystem
+     */ FileSystem.replay_window = 10000;
+    /**
+     * in a browser, the tab asks before it closes (or reloads, or leaves the page) while a change is not saved
+     * on the hub yet : a changed model not sent, a batch of changes not answered, a file being uploaded. The
+     * browser shows its own message. false : never ask
+     * @static
+     * @type {boolean}
+     * @default true
+     * @memberof FileSystem
+     */ FileSystem.confirm_close = true;
+    // files sent to the hub (PUT) and not answered yet
+    FileSystem._uploads_in_flight = 0;
+    FileSystem._close_watched = false;
     /**
      * @static
      * @type {boolean}
@@ -47882,11 +48084,20 @@ var EventConnectorJS;
      * @memberof FileSystem
      */ FileSystem._tmp_objects = {};
     /**
-     * _server_id -> object
+     * _server_id -> model, for the code of the connector. Holds more than 2^23
+     * models, which an object or a Map can't
+     * @static
+     * @type {ModelTable}
+     * @memberof FileSystem
+     */ FileSystem._models = new ModelTable_1.ModelTable();
+    /**
+     * _server_id -> object : FileSystem._models seen as an object, for the
+     * programs and the answers of the hub. Object.keys and for...in on it can't
+     * go past 2^23 models, use FileSystem.forEachModel
      * @static
      * @type {{ [key: number]: Model }}
      * @memberof FileSystem
-     */ FileSystem._objects = {};
+     */ FileSystem._objects = FileSystem._models.asObject();
     /**
      * @static
      * @type {string}
@@ -47919,17 +48130,68 @@ var EventConnectorJS;
      */ FileSystem._send_data_to_hub_debounced = debounce(FileSystem._send_data_to_hub_func, 20, {
         leading: false
     });
-    FileSystem.send_model_limit = 250;
     /**
-     * to be refedifined to change the handleing for connections error
+     * number of changed models a request sends at most ; the size (max_batch_size) usually comes first
+     * @static
+     * @default Infinity
+     * @memberof FileSystem
+     */ FileSystem.send_model_limit = Infinity;
+    /**
+     * length (in characters, the commands are ascii) a request sending data aims at. Once reached, the
+     * changed models left wait for the next request, and so do the new models of a container : created first,
+     * the container is written once they all have their id. A bigger request takes longer to send, to run and
+     * to answer, and a proxy may refuse it (nginx accepts 1 MB by default) ; a single value or list bigger
+     * than that is sent whole.
+     * @static
+     * @default 1000000
+     * @memberof FileSystem
+     */ FileSystem.max_batch_size = 1000000;
+    /**
+     * the connector, given to the hub with each request sending data : the hub (4.2.14 and later) logs the ones
+     * older than it expects. In the X-Spinal-Connector header, or in the URL (connector parameter) when the hub is
+     * on another origin than the page (see _connector_in_url)
+     * @static
+     * @memberof FileSystem
+     */ FileSystem.CONNECTOR = "spinal-core-connectorjs/".concat(connectorVersion());
+    /**
+     * max time (ms) send_data_eval waits for a referenced server_id to
+     * materialise before giving up, so a never-arriving object can neither leak
+     * its polling timer nor hang the awaiting callback forever.
+     * @static
+     * @memberof FileSystem
+     */ FileSystem._callback_wait_timeout = 30000;
+    /**
+     * to be redefined to change the handling of a connection that gave up :
+     * called only when the connection cannot be kept anymore (auto_reconnect off,
+     * or no credentials to open a new session), the default handler exits the
+     * process in Node. An outage the connection recovers from goes to
+     * onConnectionStateChange.
      * @static
      * @memberof FileSystem
      */ FileSystem.onConnectionError = FileSystem._onConnectionError;
+    /**
+     * to be redefined to follow the connection to the hub : called on every
+     * change of state (connecting, connected, disconnected, reconnecting,
+     * resyncing, closed). The default handler shows the popup in a browser and
+     * does nothing in Node, the connection logs its events itself.
+     * @static
+     * @memberof FileSystem
+     */ FileSystem.onConnectionStateChange = FileSystem._onConnectionStateChange;
     return FileSystem;
 }();
 exports.FileSystem = FileSystem;
+/** the version in the package.json of the connector */ function connectorVersion() {
+    try {
+        return require("20e084383c8d5ee0").version;
+    } catch (error) {
+        return 'unknown';
+    }
+}
+function share_command(server_id, share_type, targetName, file_name) {
+    return "h ".concat(server_id, " ").concat(share_type, " ").concat(encodeURI(targetName), " ").concat(encodeURI(file_name), " ");
+}
 
-},{"2f8db4aa671c7bed":"euskh","671fce544aa49b19":"2JYYE","8f71ad1af3f41435":"lmrG8","d4eae3a18f2a5011":"8pXEr","50a38cdf92a3a6fb":"jkpEW","32ce6675f9c6729d":"8y0QF","72d5d6a18650333b":"kooH4","920f1c330a16c90d":"15RgQ","e0605bcedba4cde3":"irvaP","bed202fa9186b4fb":"lREoh"}],"euskh":[function(require,module,exports,__globalThis) {
+},{"2f8db4aa671c7bed":"euskh","671fce544aa49b19":"2JYYE","265980e407c0542":"h6j5F","8f71ad1af3f41435":"lmrG8","d4eae3a18f2a5011":"8pXEr","32ce6675f9c6729d":"8y0QF","5f917bf3b0eeb228":"dFYJT","5f1a1f0e951e2432":"e6n9p","72d5d6a18650333b":"kooH4","920f1c330a16c90d":"15RgQ","e0605bcedba4cde3":"irvaP","b4c5faf3fde9dde9":"eoH60","d39418b904ef340":"eoH60","bed202fa9186b4fb":"lREoh","20e084383c8d5ee0":"8tFdD"}],"euskh":[function(require,module,exports,__globalThis) {
 // shim for using process in browser
 var process = module.exports = {};
 // cached from whatever global is present so that test runners that stub it
@@ -48659,6 +48921,7 @@ var FileSystem_1 = require("9205aad65f4f3204");
 var ModelProcessManager_1 = require("e96e776bca313422");
 var BindProcess_1 = require("99cf30e7c01d7910");
 var Process_1 = require("acbae055374328ae");
+var ModelArrays_1 = require("d3a0308c581bfdd");
 /**
  * Bese representation of a Object
  * @export
@@ -48670,25 +48933,27 @@ var Process_1 = require("acbae055374328ae");
      * @memberof Model
      */ function Model(attr) {
         /**
-         * registered attribute names (in declaration order)
+         * registered attribute names (in declaration order). Shared with the models
+         * having the same names : replaced on a change, never changed (ModelArrays)
          * @type {string[]}
          * @memberof Model
-         */ this._attribute_names = [];
+         */ this._attribute_names = ModelArrays_1.ModelArrays.NO_NAMES;
         /**
          * id of the model
          * @type {number}
          * @memberof Model
          */ this.model_id = ModelProcessManager_1.ModelProcessManager._cur_mid++;
         /**
-         * synchronized processes
+         * synchronized processes. Shared while there are none (ModelArrays)
          * @type {Process[]}
          * @memberof Model
-         */ this._processes = [];
+         */ this._processes = ModelArrays_1.ModelArrays.NO_PROCESSES;
         /**
-         * parent models (depending on this)
+         * parent models (depending on this). Shared with the brothers having only the
+         * same parent : replaced on a change, never changed (ModelArrays)
          * @type {Model[]}
          * @memberof Model
-         */ this._parents = [];
+         */ this._parents = ModelArrays_1.ModelArrays.NO_PARENTS;
         /**
          * "date" of previous change. We start at + 2 because
          * we consider that an initialisation is a modification.
@@ -48730,7 +48995,7 @@ var Process_1 = require("acbae055374328ae");
      * @memberof Model
      */ Model.prototype.bind = function(f, onchange_construction) {
         if (f instanceof Process_1.Process) {
-            this._processes.push(f);
+            this._processes = ModelArrays_1.ModelArrays.withProcess(this._processes, f);
             f._models.push(this);
             if (onchange_construction) {
                 ModelProcessManager_1.ModelProcessManager._n_processes.set(f.process_id, f);
@@ -48745,8 +49010,13 @@ var Process_1 = require("acbae055374328ae");
      */ Model.prototype.unbind = function(f) {
         var e_1, _a;
         if (f instanceof Process_1.Process) {
-            this._processes.splice(this._processes.indexOf(f), 1);
-            f._models.splice(f._models.indexOf(this), 1);
+            // guard the indices : indexOf can return -1 for a process that was never
+            // bound to this model, and splice(-1, 1) would silently drop the *last*
+            // (unrelated) process instead of doing nothing.
+            var pi = this._processes.indexOf(f);
+            if (pi >= 0) this._processes.splice(pi, 1);
+            var mi = f._models.indexOf(this);
+            if (mi >= 0) f._models.splice(mi, 1);
         } else try {
             for(var _b = __values(this._processes), _c = _b.next(); !_c.done; _c = _b.next()){
                 var process_1 = _c.value;
@@ -48878,9 +49148,15 @@ var Process_1 = require("acbae055374328ae");
             if (typeof instanceOfModel === 'function') this[name] = instanceOfModel;
             else {
                 if (this[name] != null) console.error("attribute ".concat(name, " already exists in ").concat(ModelProcessManager_1.ModelProcessManager.get_object_class(this)));
+                Model._check_attribute_name(name);
                 var model = ModelProcessManager_1.ModelProcessManager.conv(instanceOfModel);
-                if (model._parents.indexOf(this) < 0) model._parents.push(this);
-                this._attribute_names.push(name);
+                if (model._parents.indexOf(this) < 0) {
+                    var names = this._attribute_names;
+                    // the previous attribute : the brother sharing its [this]
+                    var brother = names.length > 0 ? this[names[names.length - 1]] : undefined;
+                    model._parents = ModelArrays_1.ModelArrays.withParent(model._parents, this, brother);
+                }
+                this._attribute_names = ModelArrays_1.ModelArrays.withName(this._attribute_names, name);
                 this[name] = model;
                 if (signal_change) this._signal_change();
             }
@@ -48897,18 +49173,29 @@ var Process_1 = require("acbae055374328ae");
      * @param {string} name
      * @param {boolean} [signal_change=true]
      * @memberof Model
-     */ Model.prototype.rem_attr = function(name, signal_change) {
+     */ /**
+     * throws for a name the hub can't store : it is written as is in the commands (C id name:id,...) and in the
+     * answers of the hub ("name":FSo[id]). A space made the whole request malformed, a comma or a colon gave
+     * other attributes
+     * @private
+     * @static
+     * @param {string | number} name
+     * @memberof Model
+     */ Model._check_attribute_name = function(name) {
+        if (/[\s,:"\\]/.test(String(name))) throw new Error("attribute name ".concat(JSON.stringify(name), " can't be stored on the hub : no space, comma, colon, quote or backslash"));
+    };
+    Model.prototype.rem_attr = function(name, signal_change) {
         if (signal_change === void 0) signal_change = true;
         var item = this[name];
         if (item instanceof Model) {
             var i = item._parents.indexOf(this);
             if (i >= 0) {
-                item._parents.splice(i, 1);
+                item._parents = ModelArrays_1.ModelArrays.withoutParent(item._parents, i);
                 if (item._parents.length === 0) item.destructor();
             }
             delete this[name];
             i = this._attribute_names.indexOf(name);
-            if (i >= 0) this._attribute_names.splice(i, 1);
+            if (i >= 0) this._attribute_names = ModelArrays_1.ModelArrays.withoutName(this._attribute_names, i);
             if (signal_change) this._signal_change();
         }
     };
@@ -49094,14 +49381,32 @@ var Process_1 = require("acbae055374328ae");
      * @return {*}  {string}
      * @memberof Model
      */ Model.prototype._get_fs_data = function(out) {
-        var _this = this;
+        var e_8, _a;
         FileSystem_1.FileSystem.set_server_id_if_necessary(out, this);
-        var data = this._attribute_names.map(function(attrName) {
-            var obj = _this[attrName];
-            FileSystem_1.FileSystem.set_server_id_if_necessary(out, obj);
-            return attrName + ':' + obj._server_id;
-        }).join(',');
-        out.mod += "C ".concat(this._server_id, " ").concat(data, " ");
+        var data = [];
+        try {
+            for(var _b = __values(this._attribute_names), _c = _b.next(); !_c.done; _c = _b.next()){
+                var attrName = _c.value;
+                var obj = this[attrName];
+                if (!FileSystem_1.FileSystem._register(out, obj)) {
+                    // the batch is full : the attributes are written in the next one
+                    out.later.push(this);
+                    return;
+                }
+                data.push(attrName + ':' + obj._server_id);
+            }
+        } catch (e_8_1) {
+            e_8 = {
+                error: e_8_1
+            };
+        } finally{
+            try {
+                if (_c && !_c.done && (_a = _b["return"])) _a.call(_b);
+            } finally{
+                if (e_8) throw e_8.error;
+            }
+        }
+        out.mod += "C ".concat(this._server_id, " ").concat(data.join(','), " ");
     };
     /**
      * may be redefined.
@@ -49112,7 +49417,7 @@ var Process_1 = require("acbae055374328ae");
      * @return {*}  {boolean}
      * @memberof Model
      */ Model.prototype._set = function(value) {
-        var e_8, _a, e_9, _b;
+        var e_9, _a, e_10, _b;
         var change = 0;
         var used = {};
         try {
@@ -49121,15 +49426,15 @@ var Process_1 = require("acbae055374328ae");
                 var attrName = _d.value;
                 used[attrName] = true;
             }
-        } catch (e_8_1) {
-            e_8 = {
-                error: e_8_1
+        } catch (e_9_1) {
+            e_9 = {
+                error: e_9_1
             };
         } finally{
             try {
                 if (_d && !_d.done && (_a = _c["return"])) _a.call(_c);
             } finally{
-                if (e_8) throw e_8.error;
+                if (e_9) throw e_9.error;
             }
         }
         try {
@@ -49140,15 +49445,15 @@ var Process_1 = require("acbae055374328ae");
                     this.rem_attr(key, false);
                 }
             }
-        } catch (e_9_1) {
-            e_9 = {
-                error: e_9_1
+        } catch (e_10_1) {
+            e_10 = {
+                error: e_10_1
             };
         } finally{
             try {
                 if (_f && !_f.done && (_b = _e["return"])) _b.call(_e);
             } finally{
-                if (e_9) throw e_9.error;
+                if (e_10) throw e_10.error;
             }
         }
         // mod / add
@@ -49174,7 +49479,7 @@ var Process_1 = require("acbae055374328ae");
      * @return {*}  {ReturnType<typeof setTimeout>}
      * @memberof Model
      */ Model.prototype._signal_change = function(change_level) {
-        var e_10, _a;
+        var e_11, _a;
         if (change_level === void 0) change_level = 2;
         if (change_level === 2 && this._server_id != null) FileSystem_1.FileSystem.signal_change(this);
         // register this as a modified model
@@ -49187,15 +49492,15 @@ var Process_1 = require("acbae055374328ae");
                     var parent_1 = _c.value;
                     parent_1._signal_change(1);
                 }
-            } catch (e_10_1) {
-                e_10 = {
-                    error: e_10_1
+            } catch (e_11_1) {
+                e_11 = {
+                    error: e_11_1
                 };
             } finally{
                 try {
                     if (_c && !_c.done && (_a = _b["return"])) _a.call(_b);
                 } finally{
-                    if (e_10) throw e_10.error;
+                    if (e_11) throw e_11.error;
                 }
             }
         }
@@ -49208,7 +49513,7 @@ var Process_1 = require("acbae055374328ae");
      * @param {IStateMap} map
      * @memberof Model
      */ Model.prototype._set_state = function(str, map) {
-        var e_11, _a, e_12, _b;
+        var e_12, _a, e_13, _b;
         var used = {}; // used attributes. Permits to know what to destroy
         if (str.length) try {
             for(var _c = __values(str.split(',')), _d = _c.next(); !_d.done; _d = _c.next()){
@@ -49225,15 +49530,15 @@ var Process_1 = require("acbae055374328ae");
                 else if (!model._set_state_if_same_type(k_id, map)) // else, we already have an attribute and map has not been already explored
                 this.mod_attr(attr, ModelProcessManager_1.ModelProcessManager._new_model_from_state(k_id, map));
             }
-        } catch (e_11_1) {
-            e_11 = {
-                error: e_11_1
+        } catch (e_12_1) {
+            e_12 = {
+                error: e_12_1
             };
         } finally{
             try {
                 if (_d && !_d.done && (_a = _c["return"])) _a.call(_c);
             } finally{
-                if (e_11) throw e_11.error;
+                if (e_12) throw e_12.error;
             }
         }
         try {
@@ -49241,15 +49546,15 @@ var Process_1 = require("acbae055374328ae");
                 var attrName = _g.value;
                 if (!used[attrName]) this.rem_attr(attrName);
             }
-        } catch (e_12_1) {
-            e_12 = {
-                error: e_12_1
+        } catch (e_13_1) {
+            e_13 = {
+                error: e_13_1
             };
         } finally{
             try {
                 if (_g && !_g.done && (_b = _f["return"])) _b.call(_f);
             } finally{
-                if (e_12) throw e_12.error;
+                if (e_13) throw e_13.error;
             }
         }
     };
@@ -49261,7 +49566,7 @@ var Process_1 = require("acbae055374328ae");
      * @param {(model: Model) => boolean} func_to_check
      * @memberof Model
      */ Model.prototype._get_parents_that_check_rec = function(res, visited, func_to_check) {
-        var e_13, _a;
+        var e_14, _a;
         if (visited[this.model_id] == null) {
             visited[this.model_id] = true;
             if (func_to_check(this)) res.push(this);
@@ -49270,15 +49575,15 @@ var Process_1 = require("acbae055374328ae");
                     var parent_2 = _c.value;
                     parent_2._get_parents_that_check_rec(res, visited, func_to_check);
                 }
-            } catch (e_13_1) {
-                e_13 = {
-                    error: e_13_1
+            } catch (e_14_1) {
+                e_14 = {
+                    error: e_14_1
                 };
             } finally{
                 try {
                     if (_c && !_c.done && (_a = _b["return"])) _a.call(_b);
                 } finally{
-                    if (e_13) throw e_13.error;
+                    if (e_14) throw e_14.error;
                 }
             }
         }
@@ -49308,7 +49613,7 @@ var Process_1 = require("acbae055374328ae");
      * @return {*}  {IFlatModelMap}
      * @memberof Model
      */ Model.prototype._get_flat_model_map = function(map, date) {
-        var e_14, _a;
+        var e_15, _a;
         map[this.model_id] = this;
         try {
             for(var _b = __values(this._attribute_names), _c = _b.next(); !_c.done; _c = _b.next()){
@@ -49318,15 +49623,15 @@ var Process_1 = require("acbae055374328ae");
                     if (obj._date_last_modification > date) obj._get_flat_model_map(map, date);
                 }
             }
-        } catch (e_14_1) {
-            e_14 = {
-                error: e_14_1
+        } catch (e_15_1) {
+            e_15 = {
+                error: e_15_1
             };
         } finally{
             try {
                 if (_c && !_c.done && (_a = _b["return"])) _a.call(_b);
             } finally{
-                if (e_14) throw e_14.error;
+                if (e_15) throw e_15.error;
             }
         }
         return map;
@@ -49336,7 +49641,7 @@ var Process_1 = require("acbae055374328ae");
 }();
 exports.Model = Model;
 
-},{"9205aad65f4f3204":"kFjGC","e96e776bca313422":"2JYYE","99cf30e7c01d7910":"bZhEF","acbae055374328ae":"f1bpx"}],"bZhEF":[function(require,module,exports,__globalThis) {
+},{"9205aad65f4f3204":"kFjGC","e96e776bca313422":"2JYYE","99cf30e7c01d7910":"bZhEF","acbae055374328ae":"f1bpx","d3a0308c581bfdd":"h6j5F"}],"bZhEF":[function(require,module,exports,__globalThis) {
 "use strict";
 /*
  * Copyright 2022 SpinalCom - www.spinalcom.com
@@ -49532,6 +49837,179 @@ exports.isIterable = void 0;
 }
 exports.isIterable = isIterable;
 
+},{}],"h6j5F":[function(require,module,exports,__globalThis) {
+"use strict";
+/*
+ * Copyright 2026 SpinalCom - www.spinalcom.com
+ *
+ * This file is part of SpinalCore.
+ *
+ * Please read all of the following terms and conditions
+ * of the Software license Agreement ("Agreement")
+ * carefully.
+ *
+ * This Agreement is a legally binding contract between
+ * the Licensee (as defined below) and SpinalCom that
+ * sets forth the terms and conditions that govern your
+ * use of the Program. By installing and/or using the
+ * Program, you agree to abide by all the terms and
+ * conditions stated or referenced herein.
+ *
+ * If you do not agree to abide by these terms and
+ * conditions, do not demonstrate your acceptance and do
+ * not install or use the Program.
+ * You should have received a copy of the license along
+ * with this file. If not, see
+ * <http://resources.spinalcom.com/licenses.pdf>.
+ */ exports.__esModule = true;
+exports.ModelArrays = void 0;
+var NO_NAMES = Object.freeze([]);
+var root = {
+    names: NO_NAMES,
+    next: undefined
+};
+// shared array of names -> its layout
+var layouts = new Map([
+    [
+        NO_NAMES,
+        root
+    ]
+]);
+/**
+ * The arrays of a model the others share. Most models of a graph have the same
+ * attribute names as many others (a node, its info, a relation...), the same
+ * parent as their brothers, and no process : an array costs 32 bytes empty, and
+ * V8 gives it 17 slots at its first push (184 bytes for one item).
+ *
+ * The shared arrays are frozen : the connector gives a model that changes
+ * another array (Model.add_attr, rem_attr, bind, Lst.push...), it never changes
+ * a shared one. A program reading _attribute_names or _parents gets the array of
+ * the moment, the next change replaces it.
+ * @export
+ * @class ModelArrays
+ */ var ModelArrays = /** @class */ function() {
+    function ModelArrays() {}
+    /**
+     * the attribute names of a model with one more name
+     * @static
+     * @param {string[]} names
+     * @param {string} name
+     * @return {*}  {string[]}
+     * @memberof ModelArrays
+     */ ModelArrays.withName = function(names, name) {
+        var layout = layouts.get(names);
+        if (layout === undefined) {
+            // an array of its own
+            names.push(name);
+            return names;
+        }
+        var next = layout.next === undefined ? undefined : layout.next.get(name);
+        if (next === undefined) {
+            var longer = names.concat([
+                name
+            ]);
+            if (longer.length > ModelArrays.max_shared_names || layouts.size >= ModelArrays.max_layouts) return longer;
+            next = {
+                names: Object.freeze(longer),
+                next: undefined
+            };
+            if (layout.next === undefined) layout.next = new Map();
+            layout.next.set(name, next);
+            layouts.set(next.names, next);
+        }
+        return next.names;
+    };
+    /**
+     * the attribute names of a model without the one at index
+     * @static
+     * @param {string[]} names
+     * @param {number} index
+     * @return {*}  {string[]}
+     * @memberof ModelArrays
+     */ ModelArrays.withoutName = function(names, index) {
+        if (!layouts.has(names)) {
+            names.splice(index, 1);
+            return names;
+        }
+        var fewer = NO_NAMES;
+        for(var i = 0; i < names.length; i++)if (i !== index) fewer = ModelArrays.withName(fewer, names[i]);
+        return fewer;
+    };
+    /**
+     * the parents of a model with one more parent. A model added next to brother
+     * (the previous attribute or item of parent) shares its array when it holds
+     * only parent
+     * @static
+     * @param {Model[]} parents
+     * @param {Model} parent
+     * @param {Model} [brother]
+     * @return {*}  {Model[]}
+     * @memberof ModelArrays
+     */ ModelArrays.withParent = function(parents, parent, brother) {
+        if (parents.length === 0) {
+            var shared = brother != null ? brother._parents : undefined;
+            if (shared !== undefined && shared.length === 1 && shared[0] === parent && Object.isFrozen(shared)) return shared;
+            return Object.freeze([
+                parent
+            ]);
+        }
+        if (Object.isFrozen(parents)) return parents.concat([
+            parent
+        ]);
+        parents.push(parent);
+        return parents;
+    };
+    /**
+     * the parents of a model without the one at index
+     * @static
+     * @param {Model[]} parents
+     * @param {number} index
+     * @return {*}  {Model[]}
+     * @memberof ModelArrays
+     */ ModelArrays.withoutParent = function(parents, index) {
+        if (!Object.isFrozen(parents)) {
+            parents.splice(index, 1);
+            return parents;
+        }
+        if (parents.length === 1) return ModelArrays.NO_PARENTS;
+        var fewer = parents.slice();
+        fewer.splice(index, 1);
+        return fewer;
+    };
+    /**
+     * the processes of a model with one more process
+     * @static
+     * @param {Process[]} processes
+     * @param {Process} process
+     * @return {*}  {Process[]}
+     * @memberof ModelArrays
+     */ ModelArrays.withProcess = function(processes, process) {
+        if (processes === ModelArrays.NO_PROCESSES) return [
+            process
+        ];
+        processes.push(process);
+        return processes;
+    };
+    /**
+     * a model of an answer of the hub keeps only what its own arrays hold
+     * (attribute names past max_shared_names, several parents)
+     * @static
+     * @param {Model} model
+     * @memberof ModelArrays
+     */ ModelArrays.compact = function(model) {
+        if (model._parents.length > 0 && !Object.isFrozen(model._parents)) model._parents = model._parents.slice();
+        var names = model._attribute_names;
+        if (names.length > 0 && !layouts.has(names)) model._attribute_names = names.slice();
+    };
+    /** names beyond which a model (a map, a set) gets an array of its own */ ModelArrays.max_shared_names = 32;
+    /** layouts of names known at most, the next ones are not shared */ ModelArrays.max_layouts = 16384;
+    ModelArrays.NO_NAMES = NO_NAMES;
+    ModelArrays.NO_PARENTS = Object.freeze([]);
+    ModelArrays.NO_PROCESSES = Object.freeze([]);
+    return ModelArrays;
+}();
+exports.ModelArrays = ModelArrays;
+
 },{}],"jYpfE":[function(require,module,exports,__globalThis) {
 "use strict";
 /*
@@ -49676,6 +50154,7 @@ exports.Lst = void 0;
 var FileSystem_1 = require("41088eeed2af29a4");
 var ModelProcessManager_1 = require("a1b96b111af3b8fb");
 var Model_1 = require("541237a0c42e838");
+var ModelArrays_1 = require("255717868e444530");
 /**
  * Bese representation of an Array
  * @export
@@ -49770,7 +50249,8 @@ var Model_1 = require("541237a0c42e838");
         if (b) {
             if (!(value instanceof b)) value = new b(value);
         } else value = ModelProcessManager_1.ModelProcessManager.conv(value);
-        if (value._parents.indexOf(this) === -1) value._parents.push(this);
+        if (value._parents.indexOf(this) === -1) // the previous item : the brother sharing its [this]
+        value._parents = ModelArrays_1.ModelArrays.withParent(value._parents, this, this[this.length - 1]);
         this[this.length++] = value;
         this._signal_change();
     };
@@ -49799,7 +50279,7 @@ var Model_1 = require("541237a0c42e838");
         if (b != null) {
             if (!(value instanceof b)) value = new b(value);
         } else value = ModelProcessManager_1.ModelProcessManager.conv(value);
-        if (value._parents.indexOf(this) < 0) value._parents.push(this);
+        if (value._parents.indexOf(this) < 0) value._parents = ModelArrays_1.ModelArrays.withParent(value._parents, this, this[0]);
         if (this.length) for(var i = this.length - 1; i >= 0; i--)this[i + 1] = this[i];
         this[0] = value;
         this.length += 1;
@@ -49810,8 +50290,11 @@ var Model_1 = require("541237a0c42e838");
      * @return {*}  {T}
      * @memberof Lst
      */ Lst.prototype.shift = function() {
+        if (this.length === 0) return undefined;
         var res = this[0];
-        this.slice(0, 1);
+        // NB: slice() returns a *copy* and does not mutate ; splice() is what
+        // actually removes the first element and shifts the rest down.
+        this.splice(0, 1);
         return res;
     };
     /**
@@ -50069,7 +50552,11 @@ var Model_1 = require("541237a0c42e838");
         var res = [];
         for(var i = 0; i < this.length; i++){
             var obj = this[i];
-            FileSystem_1.FileSystem.set_server_id_if_necessary(out, obj);
+            if (!FileSystem_1.FileSystem._register(out, obj)) {
+                // the batch is full : the items that fit are created, the list is written in a next batch
+                out.later.push(this);
+                return;
+            }
             res.push(obj._server_id);
         }
         out.mod += "C ".concat(this._server_id, " ").concat(res.join(','), " ");
@@ -50159,7 +50646,7 @@ var Model_1 = require("541237a0c42e838");
 }(Model_1.Model);
 exports.Lst = Lst;
 
-},{"41088eeed2af29a4":"kFjGC","a1b96b111af3b8fb":"2JYYE","541237a0c42e838":"6nvGL"}],"i0sbh":[function(require,module,exports,__globalThis) {
+},{"41088eeed2af29a4":"kFjGC","a1b96b111af3b8fb":"2JYYE","541237a0c42e838":"6nvGL","255717868e444530":"h6j5F"}],"i0sbh":[function(require,module,exports,__globalThis) {
 "use strict";
 var __extends = this && this.__extends || function() {
     var extendStatics = function(d, b) {
@@ -50289,7 +50776,7 @@ var Obj_1 = require("b7c9d18ba2d38298");
      * @memberof Str
      */ Str.prototype._get_fs_data = function(out) {
         FileSystem_1.FileSystem.set_server_id_if_necessary(out, this);
-        out.mod += "C ".concat(this._server_id, " ").concat(encodeURI(this._data), " ");
+        out.mod += "C ".concat(this._server_id, " ").concat(encodeValue(this._data), " ");
     };
     /**
      * @protected
@@ -50320,6 +50807,29 @@ var Obj_1 = require("b7c9d18ba2d38298");
     return Str;
 }(Obj_1.Obj);
 exports.Str = Str;
+/**
+ * encodeURI, which throws on half of a surrogate pair (an emoji cut in two) : the half is sent as U+FFFD.
+ * A throw here stopped every change after it, for good
+ */ function encodeValue(str) {
+    try {
+        return encodeURI(str);
+    } catch (error) {
+        var chars = [];
+        for(var i = 0; i < str.length; i++){
+            var c = str.charCodeAt(i);
+            if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {
+                var next = str.charCodeAt(i + 1);
+                if (next >= 0xdc00 && next <= 0xdfff) {
+                    chars.push(str.charAt(i), str.charAt(i + 1));
+                    i++;
+                    continue;
+                }
+            }
+            chars.push(c >= 0xd800 && c <= 0xdfff ? '\ufffd' : str.charAt(i));
+        }
+        return encodeURI(chars.join(''));
+    }
+}
 
 },{"cdd31d1d3bfce060":"kFjGC","e2894a49d073688b":"6nvGL","b7c9d18ba2d38298":"19ML0"}],"cQOMj":[function(require,module,exports,__globalThis) {
 "use strict";
@@ -50784,45 +51294,7 @@ function getUrlPath(protocol, url, port, searchQuery) {
 }
 exports.getUrlPath = getUrlPath;
 
-},{"824ae9a4f6ebb8d7":"kFjGC"}],"jkpEW":[function(require,module,exports,__globalThis) {
-"use strict";
-/*
- * Copyright 2024 SpinalCom - www.spinalcom.com
- *
- * This file is part of SpinalCore.
- *
- * Please read all of the following terms and conditions
- * of the Software license Agreement ("Agreement")
- * carefully.
- *
- * This Agreement is a legally binding contract between
- * the Licensee (as defined below) and SpinalCom that
- * sets forth the terms and conditions that govern your
- * use of the Program. By installing and/or using the
- * Program, you agree to abide by all the terms and
- * conditions stated or referenced herein.
- *
- * If you do not agree to abide by these terms and
- * conditions, do not demonstrate your acceptance and do
- * not install or use the Program.
- * You should have received a copy of the license along
- * with this file. If not, see
- * <http://resources.spinalcom.com/licenses.pdf>.
- */ exports.__esModule = true;
-exports.waitTimeout = void 0;
-/**
- * Wait for a timeout
- * @export
- * @param {number} ms
- * @return {*}  {Promise<void>}
- */ function waitTimeout(ms) {
-    return new Promise(function(resolve) {
-        setTimeout(resolve, ms);
-    });
-}
-exports.waitTimeout = waitTimeout;
-
-},{}],"8y0QF":[function(require,module,exports,__globalThis) {
+},{"824ae9a4f6ebb8d7":"kFjGC"}],"8y0QF":[function(require,module,exports,__globalThis) {
 "use strict";
 /*
  * Copyright 2022 SpinalCom - www.spinalcom.com
@@ -51171,7 +51643,11 @@ var FileSystem_1 = require("ca3519ac90450311");
      */ Ptr.prototype._get_fs_data = function(out) {
         FileSystem_1.FileSystem.set_server_id_if_necessary(out, this);
         if (this.data.model != null) {
-            FileSystem_1.FileSystem.set_server_id_if_necessary(out, this.data.model);
+            if (!FileSystem_1.FileSystem._register(out, this.data.model)) {
+                // the batch is full : the pointer is written in the next one
+                out.later.push(this);
+                return;
+            }
             out.mod += "C ".concat(this._server_id, " ").concat(this.data.model._server_id, " ");
             this.data.value = this.data.model._server_id;
             if (this.data.model._server_id & 3) FileSystem_1.FileSystem._ptr_to_update[this.data.model._server_id] = this;
@@ -51310,7 +51786,1640 @@ var Ptr_1 = require("a8bc85c5cd5ccd1b");
 }(File_1.File);
 exports.TiffFile = TiffFile;
 
-},{"ded87fd745be2804":"34RUB","a8bc85c5cd5ccd1b":"cW4L1"}],"kooH4":[function(require,module,exports,__globalThis) {
+},{"ded87fd745be2804":"34RUB","a8bc85c5cd5ccd1b":"cW4L1"}],"dFYJT":[function(require,module,exports,__globalThis) {
+"use strict";
+/*
+ * Copyright 2026 SpinalCom - www.spinalcom.com
+ *
+ * This file is part of SpinalCore.
+ *
+ * Please read all of the following terms and conditions
+ * of the Software license Agreement ("Agreement")
+ * carefully.
+ *
+ * This Agreement is a legally binding contract between
+ * the Licensee (as defined below) and SpinalCom that
+ * sets forth the terms and conditions that govern your
+ * use of the Program. By installing and/or using the
+ * Program, you agree to abide by all the terms and
+ * conditions stated or referenced herein.
+ *
+ * If you do not agree to abide by these terms and
+ * conditions, do not demonstrate your acceptance and do
+ * not install or use the Program.
+ * You should have received a copy of the license along
+ * with this file. If not, see
+ * <http://resources.spinalcom.com/licenses.pdf>.
+ */ var __assign = this && this.__assign || function() {
+    __assign = Object.assign || function(t) {
+        for(var s, i = 1, n = arguments.length; i < n; i++){
+            s = arguments[i];
+            for(var p in s)if (Object.prototype.hasOwnProperty.call(s, p)) t[p] = s[p];
+        }
+        return t;
+    };
+    return __assign.apply(this, arguments);
+};
+var __awaiter = this && this.__awaiter || function(thisArg, _arguments, P, generator) {
+    function adopt(value) {
+        return value instanceof P ? value : new P(function(resolve) {
+            resolve(value);
+        });
+    }
+    return new (P || (P = Promise))(function(resolve, reject) {
+        function fulfilled(value) {
+            try {
+                step(generator.next(value));
+            } catch (e) {
+                reject(e);
+            }
+        }
+        function rejected(value) {
+            try {
+                step(generator["throw"](value));
+            } catch (e) {
+                reject(e);
+            }
+        }
+        function step(result) {
+            result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected);
+        }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+var __generator = this && this.__generator || function(thisArg, body) {
+    var _ = {
+        label: 0,
+        sent: function() {
+            if (t[0] & 1) throw t[1];
+            return t[1];
+        },
+        trys: [],
+        ops: []
+    }, f, y, t, g;
+    return g = {
+        next: verb(0),
+        "throw": verb(1),
+        "return": verb(2)
+    }, typeof Symbol === "function" && (g[Symbol.iterator] = function() {
+        return this;
+    }), g;
+    function verb(n) {
+        return function(v) {
+            return step([
+                n,
+                v
+            ]);
+        };
+    }
+    function step(op) {
+        if (f) throw new TypeError("Generator is already executing.");
+        while(_)try {
+            if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
+            if (y = 0, t) op = [
+                op[0] & 2,
+                t.value
+            ];
+            switch(op[0]){
+                case 0:
+                case 1:
+                    t = op;
+                    break;
+                case 4:
+                    _.label++;
+                    return {
+                        value: op[1],
+                        done: false
+                    };
+                case 5:
+                    _.label++;
+                    y = op[1];
+                    op = [
+                        0
+                    ];
+                    continue;
+                case 7:
+                    op = _.ops.pop();
+                    _.trys.pop();
+                    continue;
+                default:
+                    if (!(t = _.trys, t = t.length > 0 && t[t.length - 1]) && (op[0] === 6 || op[0] === 2)) {
+                        _ = 0;
+                        continue;
+                    }
+                    if (op[0] === 3 && (!t || op[1] > t[0] && op[1] < t[3])) {
+                        _.label = op[1];
+                        break;
+                    }
+                    if (op[0] === 6 && _.label < t[1]) {
+                        _.label = t[1];
+                        t = op;
+                        break;
+                    }
+                    if (t && _.label < t[2]) {
+                        _.label = t[2];
+                        _.ops.push(op);
+                        break;
+                    }
+                    if (t[2]) _.ops.pop();
+                    _.trys.pop();
+                    continue;
+            }
+            op = body.call(thisArg, _);
+        } catch (e) {
+            op = [
+                6,
+                e
+            ];
+            y = 0;
+        } finally{
+            f = t = 0;
+        }
+        if (op[0] & 5) throw op[1];
+        return {
+            value: op[0] ? op[1] : void 0,
+            done: true
+        };
+    }
+};
+var __values = this && this.__values || function(o) {
+    var s = typeof Symbol === "function" && Symbol.iterator, m = s && o[s], i = 0;
+    if (m) return m.call(o);
+    if (o && typeof o.length === "number") return {
+        next: function() {
+            if (o && i >= o.length) o = void 0;
+            return {
+                value: o && o[i++],
+                done: !o
+            };
+        }
+    };
+    throw new TypeError(s ? "Object is not iterable." : "Symbol.iterator is not defined.");
+};
+var __read = this && this.__read || function(o, n) {
+    var m = typeof Symbol === "function" && o[Symbol.iterator];
+    if (!m) return o;
+    var i = m.call(o), r, ar = [], e;
+    try {
+        while((n === void 0 || n-- > 0) && !(r = i.next()).done)ar.push(r.value);
+    } catch (error) {
+        e = {
+            error: error
+        };
+    } finally{
+        try {
+            if (r && !r.done && (m = i["return"])) m.call(i);
+        } finally{
+            if (e) throw e.error;
+        }
+    }
+    return ar;
+};
+exports.__esModule = true;
+exports.HubConnection = void 0;
+var getUrlPath_1 = require("d25a3a17478ffa36");
+var waitTimeout_1 = require("a04a86b2b3c92e22");
+var FileSystem_1 = require("7d277babe8963063");
+// values of FileSystem._session_num before the hub gave a session
+var NO_SESSION = -2;
+var OPENING_SESSION = -1;
+// http errors in a row before the session is considered lost
+var MAX_HTTP_ERRORS = 3;
+// a long outage logs once every LOG_INTERVAL ms
+var LOG_INTERVAL = 30000;
+/**
+ * The life of the connection of a FileSystem to the hub : sending the queued
+ * commands, the long poll of the changes, and what happens when the hub stops
+ * answering or restarts.
+ *
+ * The hub keeps its sessions in memory : once restarted, it no longer knows
+ * the session of the program. Instead of giving up, the connection then opens
+ * a new session, sends what changed meanwhile, and loads back the models in
+ * memory, keeping their instances, so that the hub sends their changes again.
+ * While the hub does not answer, what could not be sent is kept and sent once
+ * it answers again.
+ *
+ * Settings : FileSystem.auto_reconnect, poll_timeout, send_timeout,
+ * reconnect_max_delay, resync_batch_size, replay_window.
+ * @export
+ * @class HubConnection
+ */ var HubConnection = /** @class */ function() {
+    /**
+     * @param {FileSystem} fs
+     * @param {(string | number)} [userid] with password, opens the new sessions
+     * @param {string} [password]
+     */ function HubConnection(fs, userid, password) {
+        this.fs = fs;
+        this.userid = userid;
+        this.password = password;
+        this.state = 'connecting';
+        this.since = Date.now();
+        this.disconnections = 0;
+        this.sessionsOpened = 0;
+        this.lastError = null;
+        this.lastResync = null;
+        // current wait between two attempts, 0 while the hub answers
+        this.retryDelay = 0;
+        /** the wait after the last refusal of the credentials (0: none since the last session opened) */ this.loginDelay = 0;
+        // no data is sent before this date
+        this.retryAt = 0;
+        this.retryTimer = null;
+        // first failure of the current outage, 0 when there is none
+        this.failingSince = 0;
+        // when the program lost the hub, 0 while it has it
+        this.lostAt = 0;
+        this.lastFailureLog = 0;
+        this.unanswered = null;
+        // ms a request sending data waits for the answer, more than FileSystem.send_timeout once the hub answered
+        // later than that
+        this.sendTimeout = 0;
+        this.sessionWaiters = [];
+        // bumped by every new session, it stops the resync of an older one
+        this.generation = 0;
+        this.reopening = false;
+        this.resyncing = false;
+        this.closed = false;
+        this.inFlight = new Set();
+        // last answer of the hub, and the last one of the session it dropped
+        this.answeredAt = 0;
+        this.droppedSessionAnsweredAt = 0;
+        // the models changed locally, oldest first, with the date of their change
+        this.recentChanges = new Map();
+        // the models changed locally while resyncing, with the tick of their change
+        this.localChanges = new Map();
+        this.tick = 0;
+        // the loads of the resync : they end the next batch, after every change made
+        // before it leaves, so that the state the hub answers with includes them
+        this.pendingLoads = '';
+        // while the hub does not answer, the changed models stay in
+        // FileSystem._objects_to_send (only their last state will be sent) and what
+        // the program asks waits here, to be sent after them
+        this.deferring = false;
+        this.deferred = '';
+        // requests carrying changes that left and are not answered yet
+        this.changesInFlight = 0;
+        var url = (0, getUrlPath_1.getUrlPath)(fs._protocol, fs._url, fs._port);
+        this.hubUrl = url.slice(0, url.length - FileSystem_1.FileSystem.url_com.length);
+        if (isOpenSession(fs._session_num)) {
+            this.state = 'connected';
+            this.sessionsOpened = 1;
+        }
+    }
+    HubConnection.prototype.getStatus = function() {
+        return {
+            state: this.state,
+            since: this.since,
+            hub: this.hubUrl,
+            disconnections: this.disconnections,
+            sessionsOpened: this.sessionsOpened,
+            lastError: this.lastError,
+            lastResync: this.lastResync
+        };
+    };
+    /** true while the hub does not answer : see defer */ HubConnection.prototype.isDeferring = function() {
+        return this.deferring;
+    };
+    /** changes left and not answered yet, or a batch of changes the hub did not answer waits to be sent again */ HubConnection.prototype.hasUnsavedChanges = function() {
+        if (this.closed) return false;
+        return this.changesInFlight > 0 || this.unanswered !== null && this.unanswered.written > 0;
+    };
+    /** the models loaded back after a new session are answered with their state on the hub */ HubConnection.prototype.isResyncing = function() {
+        return this.resyncing;
+    };
+    /**
+     * the changed models can be written for the next request : it can leave now and nothing waits for an
+     * answer before them (FileSystem._send_data_to_hub_func)
+     */ HubConnection.prototype.acceptsChanges = function() {
+        return !this.closed && !this.deferring && this.unanswered === null && isOpenSession(this.fs._session_num) && Date.now() >= this.retryAt;
+    };
+    /**
+     * Keeps a command issued while the hub does not answer. It is sent after the
+     * last state of the models changed meanwhile, so that a load answered by the
+     * hub has the local changes made before it.
+     */ HubConnection.prototype.defer = function(data) {
+        this.deferred += data;
+    };
+    /** no request leaves anymore and the long poll never resolves */ HubConnection.prototype.close = function() {
+        if (this.closed) return;
+        this.closed = true;
+        if (this.retryTimer) clearTimeout(this.retryTimer);
+        this.inFlight.forEach(function(controller) {
+            return controller.abort();
+        });
+        this.setState('closed');
+    };
+    /**
+     * Sends the queued commands and the changes written for this request, and keeps them when the hub does
+     * not take them.
+     * @param {IFsData} [changes] the changed models, written by FileSystem._send_data_to_hub_func when
+     * acceptsChanges() allowed it
+     * @return {*}  {Promise<void>}
+     * @memberof HubConnection
+     */ HubConnection.prototype.sendQueuedData = function(changes) {
+        return __awaiter(this, void 0, void 0, function() {
+            var fs, written, protectFrom, session, opening, resent, alone, queued, batch, loads, body, attempt, carriesChanges, responseText, error_1;
+            return __generator(this, function(_a) {
+                switch(_a.label){
+                    case 0:
+                        fs = this.fs;
+                        if (this.closed) return [
+                            2 /*return*/ 
+                        ];
+                        written = changes ? changes.cre + changes.mod : '';
+                        if (!this.unanswered && written.length === 0 && fs._data_to_send.length === 0 && this.pendingLoads.length === 0) return [
+                            2 /*return*/ 
+                        ];
+                        // a session is being opened, the data leaves with it
+                        if (fs._session_num === OPENING_SESSION) return [
+                            2 /*return*/ 
+                        ];
+                        // the hub did not answer the last attempt, the data waits for the next one
+                        if (Date.now() < this.retryAt) return [
+                            2 /*return*/ ,
+                            this.scheduleRetry()
+                        ];
+                        protectFrom = this.resyncing ? this.tick : undefined;
+                        FileSystem_1.FileSystem._sending_data = true;
+                        session = fs._session_num;
+                        opening = session === NO_SESSION;
+                        resent = this.unanswered;
+                        this.unanswered = null;
+                        alone = resent !== null && resent.tooLarge;
+                        queued = alone ? resent.batch : fs._data_to_send;
+                        fs._data_to_send = fs._data_to_send.slice(queued.length);
+                        batch = written + queued;
+                        loads = opening || alone ? '' : this.pendingLoads;
+                        if (!opening && !alone) this.pendingLoads = '';
+                        body = opening ? "".concat(batch, "E ") : "s ".concat(session, " ").concat(batch).concat(loads, "E ");
+                        if (opening) fs._session_num = OPENING_SESSION;
+                        if (FileSystem_1.FileSystem._disp) console.log('sent ->', body);
+                        attempt = {
+                            batch: batch,
+                            written: resent ? resent.written : written.length,
+                            registered: (resent ? resent.registered : []).concat(changes ? changes.registered : []),
+                            timeout: resent ? resent.timeout : FileSystem_1.FileSystem.send_timeout > 0 ? Math.max(FileSystem_1.FileSystem.send_timeout, this.sendTimeout) : 0,
+                            tooLarge: alone
+                        };
+                        carriesChanges = attempt.written > 0;
+                        if (carriesChanges) this.changesInFlight++;
+                        _a.label = 1;
+                    case 1:
+                        _a.trys.push([
+                            1,
+                            3,
+                            ,
+                            4
+                        ]);
+                        return [
+                            4 /*yield*/ ,
+                            this.request('post', '', body, attempt.timeout)
+                        ];
+                    case 2:
+                        responseText = _a.sent();
+                        return [
+                            3 /*break*/ ,
+                            4
+                        ];
+                    case 3:
+                        error_1 = _a.sent();
+                        if (carriesChanges) this.changesInFlight--;
+                        this.pendingLoads = loads + this.pendingLoads;
+                        if (opening) fs._session_num = NO_SESSION;
+                        this.onSendFailed(error_1, opening, session, attempt);
+                        return [
+                            2 /*return*/ 
+                        ];
+                    case 4:
+                        if (carriesChanges) this.changesInFlight--;
+                        this.onHubAnswered();
+                        this.applyResponse(responseText, protectFrom);
+                        if (!opening) return [
+                            2 /*return*/ 
+                        ];
+                        if (!isOpenSession(fs._session_num)) {
+                            fs._session_num = NO_SESSION;
+                            fs._data_to_send = batch + fs._data_to_send;
+                            this.noteFailure(new Error('no session in the answer'), 'cannot open a session with the hub');
+                            this.backOff();
+                            return [
+                                2 /*return*/ 
+                            ];
+                        }
+                        if (this.lastError) console.log("[hub] connected to ".concat(this.hubUrl, ", ").concat(seconds(Date.now() - this.since), " after the first attempt"));
+                        this.sessionOpened();
+                        this.setState('connected');
+                        return [
+                            2 /*return*/ 
+                        ];
+                }
+            });
+        });
+    };
+    /**
+     * Resolves with the next push of the hub, retrying for as long as needed.
+     * @return {*}  {Promise<string>}
+     * @memberof HubConnection
+     */ HubConnection.prototype.pollChannel = function() {
+        return __awaiter(this, void 0, void 0, function() {
+            var httpErrors, session, data, error_2, kind;
+            return __generator(this, function(_a) {
+                switch(_a.label){
+                    case 0:
+                        httpErrors = 0;
+                        _a.label = 1;
+                    case 1:
+                        return [
+                            4 /*yield*/ ,
+                            this.sessionOpen()
+                        ];
+                    case 2:
+                        _a.sent();
+                        session = this.fs._session_num;
+                        _a.label = 3;
+                    case 3:
+                        _a.trys.push([
+                            3,
+                            5,
+                            ,
+                            7
+                        ]);
+                        return [
+                            4 /*yield*/ ,
+                            this.request('get', "?s=".concat(session), undefined, FileSystem_1.FileSystem.poll_timeout)
+                        ];
+                    case 4:
+                        data = _a.sent();
+                        this.onHubAnswered();
+                        return [
+                            2 /*return*/ ,
+                            data
+                        ];
+                    case 5:
+                        error_2 = _a.sent();
+                        // the session was replaced while waiting, poll with the new one
+                        if (session !== this.fs._session_num) return [
+                            3 /*break*/ ,
+                            1
+                        ];
+                        kind = classify(error_2);
+                        if (kind === 'rejected' || kind !== 'unreachable' && ++httpErrors >= MAX_HTTP_ERRORS) {
+                            httpErrors = 0;
+                            this.onSessionRejected(session, error_2);
+                            return [
+                                3 /*break*/ ,
+                                1
+                            ];
+                        }
+                        this.onUnreachable(error_2);
+                        return [
+                            4 /*yield*/ ,
+                            (0, waitTimeout_1.waitTimeout)(this.backOff())
+                        ];
+                    case 6:
+                        _a.sent();
+                        return [
+                            3 /*break*/ ,
+                            7
+                        ];
+                    case 7:
+                        return [
+                            3 /*break*/ ,
+                            1
+                        ];
+                    case 8:
+                        return [
+                            2 /*return*/ 
+                        ];
+                }
+            });
+        });
+    };
+    /** called by FileSystem.signal_change for every local change */ HubConnection.prototype.onLocalChange = function(model) {
+        var e_1, _a;
+        if (FileSystem_1.FileSystem.replay_window > 0) {
+            // moved to the end : the map stays sorted by date
+            this.recentChanges["delete"](model);
+            this.recentChanges.set(model, Date.now());
+            // counted from the last answer of the hub : while it does not answer, the
+            // changes made just before it stopped are kept for the replay
+            var keepFrom = this.answeredAt - FileSystem_1.FileSystem.replay_window;
+            try {
+                for(var _b = __values(this.recentChanges), _c = _b.next(); !_c.done; _c = _b.next()){
+                    var _d = __read(_c.value, 2), oldest = _d[0], at = _d[1];
+                    if (at >= keepFrom) break;
+                    this.recentChanges["delete"](oldest);
+                }
+            } catch (e_1_1) {
+                e_1 = {
+                    error: e_1_1
+                };
+            } finally{
+                try {
+                    if (_c && !_c.done && (_a = _b["return"])) _a.call(_b);
+                } finally{
+                    if (e_1) throw e_1.error;
+                }
+            }
+        }
+        if (this.resyncing) this.localChanges.set(model, ++this.tick);
+    };
+    HubConnection.prototype.applyResponse = function(responseText, protectFrom) {
+        var e_2, _a;
+        // the models changed locally after the batch left : the answer brings
+        // their state from before the change, they get their local state back
+        var changed = protectFrom === undefined ? [] : this.changedSince(protectFrom);
+        var states = changed.map(snapshot);
+        this.fs.send_data_eval(responseText, function() {
+            changed.forEach(function(model, i) {
+                return safely(function() {
+                    return restoreState(model, states[i]);
+                }, 'restoring a local change');
+            });
+        });
+        // the hub had the changes made before the batch left when it answered
+        if (protectFrom !== undefined) try {
+            for(var _b = __values(this.localChanges), _c = _b.next(); !_c.done; _c = _b.next()){
+                var _d = __read(_c.value, 2), model = _d[0], tick = _d[1];
+                if (tick <= protectFrom) this.localChanges["delete"](model);
+            }
+        } catch (e_2_1) {
+            e_2 = {
+                error: e_2_1
+            };
+        } finally{
+            try {
+                if (_c && !_c.done && (_a = _b["return"])) _a.call(_b);
+            } finally{
+                if (e_2) throw e_2.error;
+            }
+        }
+    };
+    HubConnection.prototype.changedSince = function(tick) {
+        var e_3, _a;
+        var changed = [];
+        try {
+            for(var _b = __values(this.localChanges), _c = _b.next(); !_c.done; _c = _b.next()){
+                var _d = __read(_c.value, 2), model = _d[0], at = _d[1];
+                if (at > tick) changed.push(model);
+            }
+        } catch (e_3_1) {
+            e_3 = {
+                error: e_3_1
+            };
+        } finally{
+            try {
+                if (_c && !_c.done && (_a = _b["return"])) _a.call(_b);
+            } finally{
+                if (e_3) throw e_3.error;
+            }
+        }
+        return changed;
+    };
+    HubConnection.prototype.onSendFailed = function(error, opening, session, attempt) {
+        var fs = this.fs;
+        var kind = classify(error);
+        if (opening) {
+            fs._data_to_send = attempt.batch + fs._data_to_send;
+            // typically the hub is not up yet
+            if (kind === 'rejected') {
+                // a wrong password: tried again later, not at once (it does not become right by retrying)
+                var delay = this.loginDelayNext();
+                this.noteFailure(error, "the hub refused the credentials of user ".concat(this.userid, ", next try in ").concat(seconds(delay)));
+                if (this.waitedTooLong()) return this.giveUp(4);
+                this.backOff(delay);
+                return;
+            }
+            this.noteFailure(error, 'cannot open a session with the hub');
+            if (this.waitedTooLong()) return this.giveUp(4);
+            this.backOff(retryAfter(error));
+            return;
+        }
+        if (session !== fs._session_num) {
+            // the session of the batch was replaced, the batch leaves with the new one
+            this.keepUnanswered(attempt);
+            FileSystem_1.FileSystem._send_data_to_hub_debounced();
+            return;
+        }
+        if (kind !== 'unreachable' && !FileSystem_1.FileSystem.auto_reconnect) return this.giveUp(4);
+        if (kind === 'malformed' || kind === 'hub_error') {
+            // the hub answers but will never take this batch : sent again and again, it blocked every change after
+            // it, and opened a new session every 3 attempts
+            var what = kind === 'malformed' ? 'the hub refused a malformed request' : 'a command of a request failed on the hub';
+            if (attempt.written > 0 && attempt.written < attempt.batch.length) {
+                // the commands of the program (a load with a wrong id...) are dropped, the changes it made are sent again
+                // alone : they are refused too if the fault is theirs
+                this.dropCommands(attempt.batch.slice(attempt.written), error, what);
+                this.keepUnanswered(__assign(__assign({}, attempt), {
+                    batch: attempt.batch.slice(0, attempt.written)
+                }));
+            } else this.dropBatch(attempt, error, what);
+            this.onHubAnswered();
+            return;
+        }
+        this.keepUnanswered(attempt);
+        if (kind === 'rejected') {
+            this.onSessionRejected(session, error);
+            return;
+        }
+        if (kind === 'too_large') {
+            // the hub did not get it : sent again alone, until the limit of the proxy is raised
+            attempt.tooLarge = true;
+            this.noteFailure(error, "a proxy refused a request of ".concat(kb(attempt.batch.length), " as too large (raise its limit, nginx client_max_body_size, or lower FileSystem.max_batch_size)"));
+            this.backOff();
+            return;
+        }
+        // no answer, a timeout, or an error of a proxy : the hub did not process the batch, or there is no way to
+        // know : it is sent again. A load is answered again and a write carries the whole state of its model, so a
+        // batch processed twice does no harm.
+        // after a timeout the hub may still be running it : the next attempt waits longer, a batch slower than the
+        // timeout was run again and again
+        if (isTimeout(error) && attempt.timeout > 0) {
+            attempt.timeout *= 2;
+            this.sendTimeout = Math.max(this.sendTimeout, attempt.timeout);
+        }
+        this.onUnreachable(error);
+        this.backOff();
+    };
+    /** the batch waits in front of what is queued */ HubConnection.prototype.keepUnanswered = function(attempt) {
+        this.fs._data_to_send = attempt.batch + this.fs._data_to_send;
+        this.unanswered = attempt;
+    };
+    /**
+     * The hub refused the batch, or a command of it failed : its changes are lost (sent again, it would be
+     * refused again), its loads fail, and its new models are created again the next time a change refers to
+     * them (their temporary id would mean nothing to the hub).
+     */ HubConnection.prototype.dropBatch = function(attempt, error, what) {
+        var e_4, _a;
+        console.error("[hub] ".concat(what, " (").concat(describe(error), ") : ").concat(kb(attempt.batch.length), " of commands dropped, the next ones are sent"));
+        failLoads(attempt.batch);
+        try {
+            for(var _b = __values(attempt.registered), _c = _b.next(); !_c.done; _c = _b.next()){
+                var model = _c.value;
+                forget(model);
+            }
+        } catch (e_4_1) {
+            e_4 = {
+                error: e_4_1
+            };
+        } finally{
+            try {
+                if (_c && !_c.done && (_a = _b["return"])) _a.call(_b);
+            } finally{
+                if (e_4) throw e_4.error;
+            }
+        }
+    };
+    /** dropBatch, for the commands of the program in a refused batch : the changes are sent again alone */ HubConnection.prototype.dropCommands = function(commands, error, what) {
+        console.error("[hub] ".concat(what, " (").concat(describe(error), ") : the commands of the program in it are dropped (").concat(kb(commands.length), "), its changes are sent again"));
+        failLoads(commands);
+    };
+    HubConnection.prototype.onUnreachable = function(error) {
+        this.noteFailure(error, "cannot reach the hub at ".concat(this.hubUrl));
+        if (this.waitedTooLong()) return this.giveUp(2);
+        if (this.state === 'connected' || this.state === 'resyncing') {
+            this.disconnections++;
+            this.lostAt = this.lostAt || this.failingSince;
+            this.setState('disconnected');
+        }
+    };
+    HubConnection.prototype.onHubAnswered = function() {
+        this.answeredAt = Date.now();
+        this.retryDelay = 0;
+        this.retryAt = 0;
+        this.failingSince = 0;
+        if (this.state === 'disconnected') {
+            console.log("[hub] the hub answers again, ".concat(seconds(Date.now() - this.lostAt), " after it stopped answering, same session"));
+            if (!this.resyncing) this.lostAt = 0;
+            this.setState(this.resyncing ? 'resyncing' : 'connected');
+        }
+        // what was queued while the hub did not answer leaves now ; a new session
+        // sends it once opened (sessionOpened)
+        if (isOpenSession(this.fs._session_num)) this.undefer();
+        if (this.unanswered || this.fs._data_to_send.length > 0 || this.pendingLoads.length > 0 || FileSystem_1.FileSystem._objects_to_send.size > 0 || this.fs._has_waiting_shares()) FileSystem_1.FileSystem._send_data_to_hub_debounced();
+    };
+    HubConnection.prototype.onSessionRejected = function(session, error) {
+        if (this.closed || this.reopening || session !== this.fs._session_num) return;
+        this.lastError = {
+            at: Date.now(),
+            message: "the hub rejected the session: ".concat(describe(error))
+        };
+        // a connection opened with a session id has no credentials to open another
+        if (!FileSystem_1.FileSystem.auto_reconnect || this.userid == null || this.userid === '') {
+            console.error("[hub] the hub no longer knows the session (".concat(describe(error), ")"));
+            return this.giveUp(3);
+        }
+        console.warn("[hub] the hub no longer knows the session (".concat(describe(error), "), it probably restarted. Opening a new session, the program keeps running."));
+        if (this.state === 'connected' || this.state === 'resyncing') this.disconnections++;
+        this.lostAt = this.lostAt || Date.now();
+        this.droppedSessionAnsweredAt = this.answeredAt;
+        this.deferring = true;
+        // holds the requests until the new session is open, and drops the ones of
+        // the old session that are still waiting : their data is sent again
+        this.fs._session_num = OPENING_SESSION;
+        this.inFlight.forEach(function(controller) {
+            return controller.abort();
+        });
+        this.reopenSession();
+    };
+    HubConnection.prototype.reopenSession = function() {
+        return __awaiter(this, void 0, void 0, function() {
+            var generation, answer, error_3, delay, changedMeanwhile;
+            return __generator(this, function(_a) {
+                switch(_a.label){
+                    case 0:
+                        this.reopening = true;
+                        generation = ++this.generation;
+                        this.setState('reconnecting');
+                        _a.label = 1;
+                    case 1:
+                        if (!!this.closed) return [
+                            3 /*break*/ ,
+                            10
+                        ];
+                        _a.label = 2;
+                    case 2:
+                        _a.trys.push([
+                            2,
+                            4,
+                            ,
+                            8
+                        ]);
+                        return [
+                            4 /*yield*/ ,
+                            this.request('post', '', "U ".concat(this.userid, " ").concat(this.password, " S ").concat(this.fs._num_inst, " E "), FileSystem_1.FileSystem.send_timeout)
+                        ];
+                    case 3:
+                        answer = _a.sent();
+                        this.onHubAnswered();
+                        this.fs.send_data_eval(answer);
+                        if (isOpenSession(this.fs._session_num)) return [
+                            3 /*break*/ ,
+                            10
+                        ];
+                        this.fs._session_num = OPENING_SESSION;
+                        this.noteFailure(new Error('no session in the answer'), 'cannot open a new session');
+                        return [
+                            3 /*break*/ ,
+                            8
+                        ];
+                    case 4:
+                        error_3 = _a.sent();
+                        if (!(classify(error_3) === 'rejected')) return [
+                            3 /*break*/ ,
+                            6
+                        ];
+                        delay = this.loginDelayNext();
+                        this.noteFailure(error_3, "the hub refused the credentials of user ".concat(this.userid, ", next try in ").concat(seconds(delay)));
+                        return [
+                            4 /*yield*/ ,
+                            (0, waitTimeout_1.waitTimeout)(this.backOff(delay))
+                        ];
+                    case 5:
+                        _a.sent();
+                        return [
+                            3 /*break*/ ,
+                            1
+                        ];
+                    case 6:
+                        this.noteFailure(error_3, 'cannot open a new session with the hub');
+                        return [
+                            4 /*yield*/ ,
+                            (0, waitTimeout_1.waitTimeout)(this.backOff(retryAfter(error_3)))
+                        ];
+                    case 7:
+                        _a.sent();
+                        return [
+                            3 /*break*/ ,
+                            1
+                        ];
+                    case 8:
+                        return [
+                            4 /*yield*/ ,
+                            (0, waitTimeout_1.waitTimeout)(this.backOff())
+                        ];
+                    case 9:
+                        _a.sent();
+                        return [
+                            3 /*break*/ ,
+                            1
+                        ];
+                    case 10:
+                        this.reopening = false;
+                        if (this.closed) return [
+                            2 /*return*/ 
+                        ];
+                        console.log("[hub] new session opened, ".concat(seconds(Date.now() - this.lostAt), " after losing the hub"));
+                        changedMeanwhile = FileSystem_1.FileSystem._objects_to_send.size;
+                        this.replayRecentChanges();
+                        this.sessionOpened(changedMeanwhile);
+                        return [
+                            4 /*yield*/ ,
+                            this.resync(generation)
+                        ];
+                    case 11:
+                        _a.sent();
+                        return [
+                            2 /*return*/ 
+                        ];
+                }
+            });
+        });
+    };
+    /**
+     * A restarting hub drops the changes it received during its last seconds,
+     * although it acknowledged them. Sends again the state of the models this
+     * program changed shortly before the hub stopped answering : a write carries
+     * the whole state of its model, and the memory has the changes the other
+     * programs made until then. Only the changes of this program : sending again
+     * a state it got from the hub could undo a change made since the restart.
+     */ HubConnection.prototype.replayRecentChanges = function() {
+        var e_5, _a;
+        if (FileSystem_1.FileSystem.replay_window <= 0) return;
+        // from the last answer of the dropped session, however long the outage was
+        var since = (this.droppedSessionAnsweredAt || Date.now()) - FileSystem_1.FileSystem.replay_window;
+        var replayed = 0;
+        try {
+            for(var _b = __values(this.recentChanges), _c = _b.next(); !_c.done; _c = _b.next()){
+                var _d = __read(_c.value, 2), model = _d[0], at = _d[1];
+                if (at < since) continue;
+                FileSystem_1.FileSystem._objects_to_send.set(model.model_id, model);
+                replayed++;
+            }
+        } catch (e_5_1) {
+            e_5 = {
+                error: e_5_1
+            };
+        } finally{
+            try {
+                if (_c && !_c.done && (_a = _b["return"])) _a.call(_b);
+            } finally{
+                if (e_5) throw e_5.error;
+            }
+        }
+        if (replayed > 0) console.log("[hub] sending again ".concat(replayed, " models changed shortly before the hub restarted"));
+    };
+    /**
+     * A new session knows none of the models in memory, the hub sends their
+     * changes only to the sessions that loaded them. Loads them back : the hub
+     * answers with their current state, applied to the instances already in
+     * memory, and sends their changes again from then on.
+     */ HubConnection.prototype.resync = function(generation) {
+        return __awaiter(this, void 0, void 0, function() {
+            var startedAt, roots, missing, loggedAt, _loop_1, this_1, i, state_1, types, _a, _b, _c, type, type, gone;
+            var e_6, _d;
+            return __generator(this, function(_e) {
+                switch(_e.label){
+                    case 0:
+                        startedAt = Date.now();
+                        this.resyncing = true;
+                        this.setState('resyncing');
+                        roots = collectRoots();
+                        console.log("[hub] loading back ".concat(roots.length, " models to follow their changes again..."));
+                        missing = [];
+                        loggedAt = startedAt;
+                        _loop_1 = function(i) {
+                            var batch, found;
+                            return __generator(this, function(_f) {
+                                switch(_f.label){
+                                    case 0:
+                                        // a newer session replaced this one, it runs its own resync
+                                        if (generation !== this_1.generation || this_1.closed) return [
+                                            2 /*return*/ ,
+                                            {
+                                                value: void 0
+                                            }
+                                        ];
+                                        batch = roots.slice(i, i + FileSystem_1.FileSystem.resync_batch_size);
+                                        return [
+                                            4 /*yield*/ ,
+                                            this_1.loadBack(batch)
+                                        ];
+                                    case 1:
+                                        found = _f.sent();
+                                        found.forEach(function(ok, k) {
+                                            return ok || missing.push(batch[k]);
+                                        });
+                                        if (Date.now() - loggedAt > 10000) {
+                                            loggedAt = Date.now();
+                                            console.log("[hub] loaded back ".concat(i + batch.length, "/").concat(roots.length, " models"));
+                                        }
+                                        return [
+                                            2 /*return*/ 
+                                        ];
+                                }
+                            });
+                        };
+                        this_1 = this;
+                        i = 0;
+                        _e.label = 1;
+                    case 1:
+                        if (!(i < roots.length)) return [
+                            3 /*break*/ ,
+                            4
+                        ];
+                        return [
+                            5 /*yield**/ ,
+                            _loop_1(i)
+                        ];
+                    case 2:
+                        state_1 = _e.sent();
+                        if (typeof state_1 === "object") return [
+                            2 /*return*/ ,
+                            state_1.value
+                        ];
+                        _e.label = 3;
+                    case 3:
+                        i += FileSystem_1.FileSystem.resync_batch_size;
+                        return [
+                            3 /*break*/ ,
+                            1
+                        ];
+                    case 4:
+                        if (generation !== this.generation || this.closed) return [
+                            2 /*return*/ 
+                        ];
+                        types = {};
+                        try {
+                            for(_a = __values(FileSystem_1.FileSystem._type_callbacks), _b = _a.next(); !_b.done; _b = _a.next()){
+                                _c = __read(_b.value, 1), type = _c[0];
+                                types[type] = true;
+                            }
+                        } catch (e_6_1) {
+                            e_6 = {
+                                error: e_6_1
+                            };
+                        } finally{
+                            try {
+                                if (_b && !_b.done && (_d = _a["return"])) _d.call(_a);
+                            } finally{
+                                if (e_6) throw e_6.error;
+                            }
+                        }
+                        for(type in types)this.pendingLoads += "R 0 ".concat(type, " ");
+                        if (this.pendingLoads.length > 0) FileSystem_1.FileSystem._send_data_to_hub_debounced();
+                        this.resyncing = false;
+                        this.localChanges.clear();
+                        this.lastResync = {
+                            at: Date.now(),
+                            durationMs: Date.now() - startedAt,
+                            reloaded: roots.length,
+                            missing: missing.length
+                        };
+                        if (this.state === 'resyncing') this.setState('connected');
+                        gone = missing.length ? ", ".concat(missing.length, " no longer exist on the hub (").concat(missing.slice(0, 5).join(', ')).concat(missing.length > 5 ? ', ...' : '', ")") : '';
+                        console.log("[hub] back in sync, ".concat(seconds(Date.now() - this.lostAt), " after losing the hub: ").concat(roots.length, " models loaded back in ").concat(seconds(Date.now() - startedAt)).concat(gone));
+                        this.lostAt = 0;
+                        return [
+                            2 /*return*/ 
+                        ];
+                }
+            });
+        });
+    };
+    /** resolves, for each id, with false when the hub does not know it anymore */ HubConnection.prototype.loadBack = function(ids) {
+        var commands = '';
+        var loaded = ids.map(function(id) {
+            return new Promise(function(resolve) {
+                var nb = FileSystem_1.FileSystem._nb_callbacks++;
+                FileSystem_1.FileSystem._callbacks[nb] = function(model, isError) {
+                    delete FileSystem_1.FileSystem._callbacks[nb];
+                    resolve(!isError && model != null);
+                };
+                commands += "l ".concat(nb, " ").concat(id, " ");
+            });
+        });
+        this.pendingLoads += commands;
+        FileSystem_1.FileSystem._send_data_to_hub_debounced();
+        return Promise.all(loaded);
+    };
+    HubConnection.prototype.sessionOpen = function() {
+        var _this = this;
+        // parks the long poll for good
+        if (this.closed) return new Promise(function() {
+            return undefined;
+        });
+        if (isOpenSession(this.fs._session_num)) return Promise.resolve();
+        return new Promise(function(resolve) {
+            return _this.sessionWaiters.push(resolve);
+        });
+    };
+    HubConnection.prototype.sessionOpened = function(changedMeanwhile) {
+        this.loginDelay = 0;
+        this.sessionsOpened++;
+        var waiters = this.sessionWaiters;
+        this.sessionWaiters = [];
+        waiters.forEach(function(resolve) {
+            return resolve();
+        });
+        // what was queued while no session was open leaves with this one
+        this.undefer(changedMeanwhile);
+        FileSystem_1.FileSystem._send_data_to_hub_debounced();
+    };
+    /**
+     * The hub answers again : queues the last state of the models changed
+     * meanwhile, then what the program asked meanwhile.
+     */ HubConnection.prototype.undefer = function(changed) {
+        if (changed === void 0) changed = FileSystem_1.FileSystem._objects_to_send.size;
+        if (!this.deferring) return;
+        this.deferring = false;
+        if (changed > 0) console.log("[hub] sending the last state of ".concat(changed, " models changed while the hub did not answer"));
+        // the changes are written when the request leaves, once the answer is applied : written here, before the
+        // answer to the batch that created a model, a change to it had its temporary id
+        this.fs._data_to_send += this.deferred;
+        this.deferred = '';
+        FileSystem_1.FileSystem._send_data_to_hub_debounced();
+    };
+    /** with auto_reconnect off, the connection gives up after _timeout_reconnect */ HubConnection.prototype.waitedTooLong = function() {
+        return !FileSystem_1.FileSystem.auto_reconnect && this.failingSince > 0 && Date.now() - this.failingSince > FileSystem_1.FileSystem._timeout_reconnect;
+    };
+    /**
+     * The behaviour without reconnection : FileSystem.onConnectionError, whose
+     * default handler exits the process in Node and asks to reload the page in
+     * a browser.
+     */ HubConnection.prototype.giveUp = function(code) {
+        this.close();
+        FileSystem_1.FileSystem.onConnectionError(code);
+    };
+    /** the wait after a refusal of the credentials: login_retry_delay, doubled at each one up to login_retry_max_delay */ HubConnection.prototype.loginDelayNext = function() {
+        var first = Math.max(500, FileSystem_1.FileSystem.login_retry_delay);
+        this.loginDelay = Math.min(Math.max(first, FileSystem_1.FileSystem.login_retry_max_delay), this.loginDelay ? this.loginDelay * 2 : first);
+        return this.loginDelay;
+    };
+    /** grows the wait before the next attempt (at least atLeast ms), returns it */ HubConnection.prototype.backOff = function(atLeast) {
+        if (atLeast === void 0) atLeast = 0;
+        this.retryDelay = Math.min(Math.max(500, FileSystem_1.FileSystem.reconnect_max_delay), this.retryDelay ? this.retryDelay * 2 : 500);
+        // spread the attempts of the programs reconnecting to the same hub
+        var delay = Math.max(atLeast, this.retryDelay) * (0.8 + Math.random() * 0.4);
+        this.retryAt = Date.now() + delay;
+        this.scheduleRetry();
+        return delay;
+    };
+    HubConnection.prototype.scheduleRetry = function() {
+        var _this = this;
+        if (this.retryTimer || this.closed) return;
+        this.retryTimer = setTimeout(function() {
+            _this.retryTimer = null;
+            FileSystem_1.FileSystem._send_data_to_hub_debounced();
+        }, Math.max(0, this.retryAt - Date.now()));
+    };
+    /** records a failure, logs the first one of an outage then every LOG_INTERVAL */ HubConnection.prototype.noteFailure = function(error, what) {
+        // the requests close() aborts are no failure
+        if (this.closed) return;
+        this.deferring = true;
+        var now = Date.now();
+        this.lastError = {
+            at: now,
+            message: "".concat(what, ": ").concat(describe(error))
+        };
+        var first = this.failingSince === 0;
+        if (first) this.failingSince = now;
+        if (!first && now - this.lastFailureLog < LOG_INTERVAL) return;
+        this.lastFailureLog = now;
+        var since = first ? '' : " for ".concat(seconds(now - this.failingSince));
+        var next = FileSystem_1.FileSystem.auto_reconnect ? ', retrying. The program keeps running with what it has in memory.' : '';
+        console.error("[hub] ".concat(what, " (").concat(describe(error), ")").concat(since).concat(next));
+    };
+    HubConnection.prototype.setState = function(state) {
+        var _this = this;
+        if (this.state === state) return;
+        this.state = state;
+        this.since = Date.now();
+        var status = this.getStatus();
+        safely(function() {
+            return FileSystem_1.FileSystem.onConnectionStateChange(status, _this.fs);
+        }, 'FileSystem.onConnectionStateChange');
+    };
+    HubConnection.prototype.request = function(method, query, body, timeout) {
+        return __awaiter(this, void 0, void 0, function() {
+            var fs, controller, inUrl, url, config, response, _a;
+            return __generator(this, function(_b) {
+                switch(_b.label){
+                    case 0:
+                        fs = this.fs;
+                        controller = typeof AbortController !== 'undefined' ? new AbortController() : undefined;
+                        if (controller) this.inFlight.add(controller);
+                        _b.label = 1;
+                    case 1:
+                        _b.trys.push([
+                            1,
+                            ,
+                            6,
+                            7
+                        ]);
+                        inUrl = method === 'post' && FileSystem_1.FileSystem._connector_in_url();
+                        url = (0, getUrlPath_1.getUrlPath)(fs._protocol, fs._url, fs._port, inUrl ? "".concat(query).concat(query ? '&' : '?', "connector=").concat(encodeURIComponent(FileSystem_1.FileSystem.CONNECTOR)) : query);
+                        config = {
+                            timeout: timeout,
+                            signal: controller === null || controller === void 0 ? void 0 : controller.signal,
+                            // the hub answers with javascript, never parse it as json
+                            responseType: 'text'
+                        };
+                        if (!(method === 'post')) return [
+                            3 /*break*/ ,
+                            3
+                        ];
+                        return [
+                            4 /*yield*/ ,
+                            fs._axiosInst.post(url, body, __assign(__assign({}, config), {
+                                headers: __assign({
+                                    'Content-Type': 'text/plain',
+                                    authorization: fs._accessToken
+                                }, inUrl ? {} : {
+                                    'X-Spinal-Connector': FileSystem_1.FileSystem.CONNECTOR
+                                })
+                            }))
+                        ];
+                    case 2:
+                        _a = _b.sent();
+                        return [
+                            3 /*break*/ ,
+                            5
+                        ];
+                    case 3:
+                        return [
+                            4 /*yield*/ ,
+                            fs._axiosInst.get(url, config)
+                        ];
+                    case 4:
+                        _a = _b.sent();
+                        _b.label = 5;
+                    case 5:
+                        response = _a;
+                        return [
+                            2 /*return*/ ,
+                            typeof response.data === 'string' ? response.data : ''
+                        ];
+                    case 6:
+                        if (controller) this.inFlight["delete"](controller);
+                        return [
+                            7 /*endfinally*/ 
+                        ];
+                    case 7:
+                        return [
+                            2 /*return*/ 
+                        ];
+                }
+            });
+        });
+    };
+    return HubConnection;
+}();
+exports.HubConnection = HubConnection;
+/** the local state of a model, holding its sub models by reference */ function snapshot(model) {
+    var e_7, _a;
+    // Val, Str, Bool and the typed arrays
+    if ('_data' in model) {
+        var value = model.get();
+        return {
+            kind: 'value',
+            value: ArrayBuffer.isView(value) ? value.slice() : value
+        };
+    }
+    if (typeof model.set_or_push === 'function') {
+        var items = [];
+        for(var i = 0; i < model.length; i++)items.push(model[i]);
+        return {
+            kind: 'items',
+            items: items
+        };
+    }
+    if (model.data && 'value' in model.data) return {
+        kind: 'pointer',
+        value: model.data.value,
+        model: model.data.model
+    };
+    var attributes = {};
+    try {
+        for(var _b = __values(model._attribute_names), _c = _b.next(); !_c.done; _c = _b.next()){
+            var name_1 = _c.value;
+            attributes[name_1] = model[name_1];
+        }
+    } catch (e_7_1) {
+        e_7 = {
+            error: e_7_1
+        };
+    } finally{
+        try {
+            if (_c && !_c.done && (_a = _b["return"])) _a.call(_b);
+        } finally{
+            if (e_7) throw e_7.error;
+        }
+    }
+    return {
+        kind: 'attributes',
+        attributes: attributes
+    };
+}
+/**
+ * Puts a local state back, with the sub models it held. Done with the changes
+ * signaled, so that it is sent to the hub again.
+ */ function restoreState(model, state) {
+    switch(state.kind){
+        case 'value':
+            model.set(state.value);
+            break;
+        case 'items':
+            state.items.forEach(function(item, i) {
+                return model.set_or_push(i, item);
+            });
+            model.trim(state.items.length);
+            break;
+        case 'pointer':
+            model.set(state.model != null ? state.model : state.value);
+            break;
+        case 'attributes':
+            model.set_attr(state.attributes);
+            break;
+    }
+}
+/**
+ * The models in memory no other model of the hub holds : the ones loaded by a
+ * pointer or by a path. Loading them back sends everything they hold.
+ */ function collectRoots() {
+    var roots = [];
+    FileSystem_1.FileSystem.forEachModel(function(model) {
+        if (model == null) return;
+        var sid = model._server_id;
+        if (typeof sid !== 'number' || FileSystem_1.FileSystem._models.get(sid) !== model) return;
+        if (!hasParentOnHub(model)) roots.push(sid);
+    });
+    return roots;
+}
+function hasParentOnHub(model) {
+    var e_8, _a;
+    try {
+        for(var _b = __values(model._parents || []), _c = _b.next(); !_c.done; _c = _b.next()){
+            var parent_1 = _c.value;
+            if (parent_1 && typeof parent_1._server_id === 'number' && FileSystem_1.FileSystem._models.get(parent_1._server_id) === parent_1) return true;
+        }
+    } catch (e_8_1) {
+        e_8 = {
+            error: e_8_1
+        };
+    } finally{
+        try {
+            if (_c && !_c.done && (_a = _b["return"])) _a.call(_b);
+        } finally{
+            if (e_8) throw e_8.error;
+        }
+    }
+    return false;
+}
+function isOpenSession(session) {
+    return session != null && session !== NO_SESSION && session !== OPENING_SESSION;
+}
+/**
+ * - unreachable : no answer (refused, reset, timeout...)
+ * - rejected    : the hub does not know the session or the credentials
+ * - malformed   : the hub refused the request as malformed (400), it ran none of it
+ * - too_large   : a proxy refused the request as too large (413)
+ * - hub_error   : a command of the request failed on the hub (500), the ones before it ran
+ * - http        : any other error status (a proxy that can't reach the hub...)
+ */ function classify(error) {
+    var _a;
+    var status = (_a = error === null || error === void 0 ? void 0 : error.response) === null || _a === void 0 ? void 0 : _a.status;
+    if (!status) return 'unreachable';
+    var data = String(error.response.data);
+    if (status === 401 || status === 403) return 'rejected';
+    // the hub answers the long poll of an unknown session with a 500 wrapping a 401
+    if (/401 Unauthorized/.test(data)) return 'rejected';
+    if (status === 400) return 'malformed';
+    if (status === 413) return 'too_large';
+    // the answer of the hub : a proxy that can't reach it answers its own 500
+    if (status === 500 && /^An error occurred: 'internal error'/.test(data)) return 'hub_error';
+    return 'http';
+}
+/** the wait in ms a busy hub or proxy asks for (503 Retry-After in seconds), 0 when none (at most 5 minutes) */ function retryAfter(error) {
+    var _a;
+    var headers = (_a = error === null || error === void 0 ? void 0 : error.response) === null || _a === void 0 ? void 0 : _a.headers;
+    var value = headers && (typeof headers.get === 'function' ? headers.get('retry-after') : headers['retry-after']);
+    var s = Number(value);
+    return Number.isFinite(s) && s > 0 ? Math.min(s, 300) * 1000 : 0;
+}
+function describe(error) {
+    var _a;
+    var status = (_a = error === null || error === void 0 ? void 0 : error.response) === null || _a === void 0 ? void 0 : _a.status;
+    if (status) {
+        // the reason the hub gives for a malformed request, not the html page of a proxy
+        var data = String(error.response.data);
+        return status === 400 && data.length < 200 && !/</.test(data) ? "HTTP 400 ".concat(data) : "HTTP ".concat(status);
+    }
+    if (isTimeout(error)) return 'timeout';
+    return (error === null || error === void 0 ? void 0 : error.code) || (error === null || error === void 0 ? void 0 : error.message) || String(error);
+}
+function isTimeout(error) {
+    return !(error === null || error === void 0 ? void 0 : error.response) && ((error === null || error === void 0 ? void 0 : error.code) === 'ECONNABORTED' || (error === null || error === void 0 ? void 0 : error.code) === 'ETIMEDOUT');
+}
+function kb(length) {
+    return "".concat((length / 1000).toFixed(1), " KB");
+}
+// number of arguments of each command, in their order in the body
+var ARGUMENTS = {
+    C: 2,
+    N: 2,
+    L: 2,
+    U: 2,
+    R: 2,
+    T: 2,
+    l: 2,
+    r: 2,
+    h: 4,
+    s: 1,
+    S: 1,
+    E: 0
+};
+/** the loads of a batch the hub refused fail */ function failLoads(batch) {
+    var e_9, _a;
+    var _loop_2 = function(nb) {
+        var callback = FileSystem_1.FileSystem._callbacks[nb];
+        if (typeof callback === 'function') safely(function() {
+            return callback(undefined, true);
+        }, 'a load callback');
+    };
+    try {
+        for(var _b = __values(loadCallbacks(batch)), _c = _b.next(); !_c.done; _c = _b.next()){
+            var nb = _c.value;
+            _loop_2(nb);
+        }
+    } catch (e_9_1) {
+        e_9 = {
+            error: e_9_1
+        };
+    } finally{
+        try {
+            if (_c && !_c.done && (_a = _b["return"])) _a.call(_b);
+        } finally{
+            if (e_9) throw e_9.error;
+        }
+    }
+}
+/** the callbacks of the loads of a batch : L n path, l n id, r id n */ function loadCallbacks(batch) {
+    var words = batch.split(' ');
+    var callbacks = [];
+    for(var i = 0; i < words.length;){
+        var word = words[i];
+        if (!Object.prototype.hasOwnProperty.call(ARGUMENTS, word)) {
+            i++;
+            continue;
+        }
+        if (word === 'L' || word === 'l') callbacks.push(Number(words[i + 1]));
+        else if (word === 'r') callbacks.push(Number(words[i + 2]));
+        i += 1 + ARGUMENTS[word];
+    }
+    return callbacks;
+}
+/** a model whose creation the hub refused : it gets a new temporary id, and an N, when written next */ function forget(model) {
+    var tmp = model._server_id;
+    if (tmp == null || !(tmp & 3) || FileSystem_1.FileSystem._tmp_objects[tmp] !== model) return;
+    delete FileSystem_1.FileSystem._tmp_objects[tmp];
+    delete FileSystem_1.FileSystem._ptr_to_update[tmp];
+    delete FileSystem_1.FileSystem._files_to_upload[tmp];
+    model._server_id = undefined;
+}
+function safely(fn, what) {
+    try {
+        fn();
+    } catch (error) {
+        console.error("[hub] error in ".concat(what), error);
+    }
+}
+function seconds(ms) {
+    return "".concat((ms / 1000).toFixed(1), "s");
+}
+
+},{"d25a3a17478ffa36":"8pXEr","a04a86b2b3c92e22":"jkpEW","7d277babe8963063":"kFjGC"}],"jkpEW":[function(require,module,exports,__globalThis) {
+"use strict";
+/*
+ * Copyright 2024 SpinalCom - www.spinalcom.com
+ *
+ * This file is part of SpinalCore.
+ *
+ * Please read all of the following terms and conditions
+ * of the Software license Agreement ("Agreement")
+ * carefully.
+ *
+ * This Agreement is a legally binding contract between
+ * the Licensee (as defined below) and SpinalCom that
+ * sets forth the terms and conditions that govern your
+ * use of the Program. By installing and/or using the
+ * Program, you agree to abide by all the terms and
+ * conditions stated or referenced herein.
+ *
+ * If you do not agree to abide by these terms and
+ * conditions, do not demonstrate your acceptance and do
+ * not install or use the Program.
+ * You should have received a copy of the license along
+ * with this file. If not, see
+ * <http://resources.spinalcom.com/licenses.pdf>.
+ */ exports.__esModule = true;
+exports.waitTimeout = void 0;
+/**
+ * Wait for a timeout
+ * @export
+ * @param {number} ms
+ * @return {*}  {Promise<void>}
+ */ function waitTimeout(ms) {
+    return new Promise(function(resolve) {
+        setTimeout(resolve, ms);
+    });
+}
+exports.waitTimeout = waitTimeout;
+
+},{}],"e6n9p":[function(require,module,exports,__globalThis) {
+"use strict";
+/*
+ * Copyright 2026 SpinalCom - www.spinalcom.com
+ *
+ * This file is part of SpinalCore.
+ *
+ * Please read all of the following terms and conditions
+ * of the Software license Agreement ("Agreement")
+ * carefully.
+ *
+ * This Agreement is a legally binding contract between
+ * the Licensee (as defined below) and SpinalCom that
+ * sets forth the terms and conditions that govern your
+ * use of the Program. By installing and/or using the
+ * Program, you agree to abide by all the terms and
+ * conditions stated or referenced herein.
+ *
+ * If you do not agree to abide by these terms and
+ * conditions, do not demonstrate your acceptance and do
+ * not install or use the Program.
+ * You should have received a copy of the license along
+ * with this file. If not, see
+ * <http://resources.spinalcom.com/licenses.pdf>.
+ */ var __values = this && this.__values || function(o) {
+    var s = typeof Symbol === "function" && Symbol.iterator, m = s && o[s], i = 0;
+    if (m) return m.call(o);
+    if (o && typeof o.length === "number") return {
+        next: function() {
+            if (o && i >= o.length) o = void 0;
+            return {
+                value: o && o[i++],
+                done: !o
+            };
+        }
+    };
+    throw new TypeError(s ? "Object is not iterable." : "Symbol.iterator is not defined.");
+};
+exports.__esModule = true;
+exports.ModelTable = void 0;
+var SHARD_BITS = 6;
+/**
+ * The models of the hub in memory, by server id. V8 makes an object with more
+ * than 2^23 keys unusable (each new key renumbers all of them, ~2.5 s) and a Map
+ * refuses its 2^23th entry : the models are spread over 64 Maps.
+ * @export
+ * @class ModelTable
+ */ var ModelTable = /** @class */ function() {
+    function ModelTable() {
+        this._shards = [];
+        for(var i = 0; i < 1 << SHARD_BITS; i++)this._shards.push(new Map());
+    }
+    ModelTable.prototype.get = function(server_id) {
+        var sid = +server_id; // an id given as a string is the same model, as in an object
+        return this._shard(sid).get(sid);
+    };
+    ModelTable.prototype.set = function(server_id, model) {
+        var sid = +server_id;
+        this._shard(sid).set(sid, model);
+    };
+    ModelTable.prototype.has = function(server_id) {
+        var sid = +server_id;
+        return this._shard(sid).has(sid);
+    };
+    ModelTable.prototype["delete"] = function(server_id) {
+        var sid = +server_id;
+        return this._shard(sid)["delete"](sid);
+    };
+    ModelTable.prototype.count = function() {
+        var e_1, _a;
+        var count = 0;
+        try {
+            for(var _b = __values(this._shards), _c = _b.next(); !_c.done; _c = _b.next()){
+                var shard = _c.value;
+                count += shard.size;
+            }
+        } catch (e_1_1) {
+            e_1 = {
+                error: e_1_1
+            };
+        } finally{
+            try {
+                if (_c && !_c.done && (_a = _b["return"])) _a.call(_b);
+            } finally{
+                if (e_1) throw e_1.error;
+            }
+        }
+        return count;
+    };
+    ModelTable.prototype.forEach = function(callback) {
+        var e_2, _a;
+        try {
+            for(var _b = __values(this._shards), _c = _b.next(); !_c.done; _c = _b.next()){
+                var shard = _c.value;
+                shard.forEach(function(model, sid) {
+                    return callback(model, sid);
+                });
+            }
+        } catch (e_2_1) {
+            e_2 = {
+                error: e_2_1
+            };
+        } finally{
+            try {
+                if (_c && !_c.done && (_a = _b["return"])) _a.call(_b);
+            } finally{
+                if (e_2) throw e_2.error;
+            }
+        }
+    };
+    /**
+     * the table seen as an object { [server_id]: model }, for the programs and
+     * the answers of the hub (FSo[id]). Object.keys and for...in on it can't go
+     * past 2^23 models, V8 caps the keys of a proxy : use forEach
+     * @return {*}  {{ [server_id: number]: Model }}
+     * @memberof ModelTable
+     */ ModelTable.prototype.asObject = function() {
+        var table = this;
+        var handler = {
+            get: function(target, key) {
+                var sid = serverIdOf(key);
+                return sid === sid ? table.get(sid) : Reflect.get(target, key);
+            },
+            set: function(target, key, value) {
+                var sid = serverIdOf(key);
+                if (sid !== sid) return Reflect.set(target, key, value);
+                table.set(sid, value);
+                return true;
+            },
+            has: function(target, key) {
+                var sid = serverIdOf(key);
+                return sid === sid ? table.has(sid) : Reflect.has(target, key);
+            },
+            deleteProperty: function(target, key) {
+                var sid = serverIdOf(key);
+                if (sid !== sid) return Reflect.deleteProperty(target, key);
+                table["delete"](sid);
+                return true;
+            },
+            defineProperty: function(target, key, descriptor) {
+                var sid = serverIdOf(key);
+                if (sid !== sid) return Reflect.defineProperty(target, key, descriptor);
+                // a model is a plain property : writable, enumerable and configurable
+                if (!('value' in descriptor) || descriptor.configurable === false) return false;
+                table.set(sid, descriptor.value);
+                return true;
+            },
+            ownKeys: function(target) {
+                var keys = [];
+                table.forEach(function(model, sid) {
+                    return keys.push(String(sid));
+                });
+                return keys.concat(Reflect.ownKeys(target));
+            },
+            getOwnPropertyDescriptor: function(target, key) {
+                var sid = serverIdOf(key);
+                if (sid !== sid) return Reflect.getOwnPropertyDescriptor(target, key);
+                if (!table.has(sid)) return undefined;
+                return {
+                    value: table.get(sid),
+                    writable: true,
+                    enumerable: true,
+                    configurable: true
+                };
+            }
+        };
+        return new Proxy({}, handler);
+    };
+    /**
+     * the ids of the hub are addresses, multiples of 16 : hashed, so that no
+     * pattern of them fills one Map
+     * @private
+     * @param {number} sid
+     * @return {*}  {Map<number, Model>}
+     * @memberof ModelTable
+     */ ModelTable.prototype._shard = function(sid) {
+        var low = sid / 16 | 0;
+        var high = sid / 68719476736 | 0; // 2^36
+        return this._shards[Math.imul(low ^ high, 0x9e3779b1) >>> 32 - SHARD_BITS];
+    };
+    return ModelTable;
+}();
+exports.ModelTable = ModelTable;
+/**
+ * the server id a property name stands for : its canonical decimal form only,
+ * the one of FSo[id]. "1e3" or "012" stay properties of their own, as in an object
+ * @param {(string | symbol)} key
+ * @return {*}  {number} NaN when it is not one
+ */ function serverIdOf(key) {
+    if (typeof key !== 'string') return NaN;
+    var sid = Number(key);
+    return Number.isSafeInteger(sid) && String(sid) === key ? sid : NaN;
+}
+
+},{}],"kooH4":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "default", ()=>(0, _axiosJsDefault.default));
@@ -51639,16 +53748,10 @@ const typeOfTest = (type)=>(thing)=>typeof thing === type;
  */ const isPlainObject = (val)=>{
     if (!isObject(val)) return false;
     const prototype = getPrototypeOf(val);
-    return (prototype === null || prototype === Object.prototype || getPrototypeOf(prototype) === null) && // Treat own Symbol.toStringTag or Symbol.iterator members as evidence the
-    // value is tagged/iterable, ignoring members reachable only through shared
-    // or terminal prototype boundaries. This is exactly what
-    // hasOwnInPrototypeChain(val, prop) computes here: every prototype admitted
-    // above (null, Object.prototype, or a terminal null-prototype template) is
-    // a boundary, so the walk never inspects anything but `val`'s own members,
-    // and stops before even those when `val` is itself the boundary
-    // Object.prototype. Checking that inline avoids allocating the walker's
-    // `seen` list twice per call on the mergeConfig / merge hot path.
-    (isPrototypeBoundary(val, prototype, true) || !hasOwnProperty(val, toStringTag) && !hasOwnProperty(val, iterator));
+    return (prototype === null || prototype === Object.prototype || getPrototypeOf(prototype) === null) && // Treat safe own/inherited Symbol.toStringTag or Symbol.iterator members as
+    // evidence the value is tagged/iterable, while ignoring members reachable
+    // only through shared or terminal prototype boundaries.
+    !hasOwnInPrototypeChain(val, toStringTag) && !hasOwnInPrototypeChain(val, iterator);
 };
 /**
  * Determine if a value is an empty object (safely handles Buffers)
@@ -51854,24 +53957,12 @@ const isContextDefined = (context)=>!isUndefined(context) && context !== _global
  */ function merge(...objs) {
     const { caseless, skipUndefined } = isContextDefined(this) && this || {};
     const result = {};
-    // Caseless lookup only applies to string keys — symbol keys are
-    // identity-matched. Every string key that reaches `result` passes through
-    // this index first, so it can never hold two case variants of one key and a
-    // lowercase -> key map is exactly what findKey(result, key) would rescan
-    // Object.keys(result) for on each assignment.
-    const lowerCaseKeys = caseless ? Object.create(null) : null;
     const assignValue = (val, key)=>{
         // Skip dangerous property names to prevent prototype pollution
         if (key === '__proto__' || key === 'constructor' || key === 'prototype') return;
-        let targetKey = key;
-        if (lowerCaseKeys && typeof key === 'string') {
-            const lowerKey = key.toLowerCase();
-            const knownKey = lowerCaseKeys[lowerKey];
-            // A key recorded but absent from `result` was skipped by skipUndefined;
-            // the later spelling wins then, as it does for findKey.
-            if (knownKey !== undefined && hasOwnProperty(result, knownKey)) targetKey = knownKey;
-            else lowerCaseKeys[lowerKey] = key;
-        }
+        // findKey lowercases the key, so caseless lookup only applies to strings —
+        // symbol keys are identity-matched.
+        const targetKey = caseless && typeof key === 'string' && findKey(result, key) || key;
         // Read via own-prop only — a bare `result[targetKey]` walks the prototype
         // chain, so a polluted Object.prototype value could surface here and get
         // copied into the merged result.
@@ -51885,7 +53976,7 @@ const isContextDefined = (context)=>!isUndefined(context) && context !== _global
         const source = objs[i];
         if (!source || isBuffer(source)) continue;
         forEach(source, assignValue);
-        if (typeof source !== 'object' || isArray(source) || !Object.getOwnPropertySymbols) continue;
+        if (typeof source !== 'object' || isArray(source)) continue;
         const symbols = Object.getOwnPropertySymbols(source);
         for(let j = 0; j < symbols.length; j++){
             const symbol = symbols[j];
@@ -52015,24 +54106,7 @@ const isContextDefined = (context)=>!isUndefined(context) && context !== _global
     if (!thing) return null;
     if (isArray(thing)) return thing;
     let i = thing.length;
-    if (!Number.isSafeInteger(i) || i < 0 || i > 0xffffffff) return null;
-    // Bound the copy by actual indexed properties, including hidden and inherited
-    // members of array-like collections, rather than by the declared length alone.
-    const indexes = new Set();
-    const seen = new Set();
-    let source = thing;
-    while(source != null && indexes.size < i){
-        if (seen.has(source)) return null;
-        seen.add(source);
-        const prototype = getPrototypeOf(source);
-        if (isPrototypeBoundary(source, prototype, source === thing)) break;
-        Object.getOwnPropertyNames(source).forEach((key)=>{
-            const index = +key;
-            if (Number.isInteger(index) && index >= 0 && index < i && String(index) === key && hasOwnProperty(source, key)) indexes.add(index);
-        });
-        source = prototype;
-    }
-    if (indexes.size !== i) return null;
+    if (!isNumber(i)) return null;
     const arr = new Array(i);
     while(i-- > 0)arr[i] = thing[i];
     return arr;
@@ -52363,12 +54437,6 @@ var _interceptorManagerJs = require("./InterceptorManager.js");
 var _interceptorManagerJsDefault = parcelHelpers.interopDefault(_interceptorManagerJs);
 var _dispatchRequestJs = require("./dispatchRequest.js");
 var _dispatchRequestJsDefault = parcelHelpers.interopDefault(_dispatchRequestJs);
-var _assertValidRequestUrlJs = require("./assertValidRequestUrl.js");
-var _assertValidRequestUrlJsDefault = parcelHelpers.interopDefault(_assertValidRequestUrlJs);
-var _adaptersJs = require("../adapters/adapters.js");
-var _adaptersJsDefault = parcelHelpers.interopDefault(_adaptersJs);
-var _indexJs = require("../defaults/index.js");
-var _indexJsDefault = parcelHelpers.interopDefault(_indexJs);
 var _mergeConfigJs = require("./mergeConfig.js");
 var _mergeConfigJsDefault = parcelHelpers.interopDefault(_mergeConfigJs);
 var _buildFullPathJs = require("./buildFullPath.js");
@@ -52381,32 +54449,8 @@ var _axiosHeadersJs = require("./AxiosHeaders.js");
 var _axiosHeadersJsDefault = parcelHelpers.interopDefault(_axiosHeadersJs);
 var _transitionalJs = require("../defaults/transitional.js");
 var _transitionalJsDefault = parcelHelpers.interopDefault(_transitionalJs);
-var _axiosErrorJs = require("./AxiosError.js");
 'use strict';
 const validators = (0, _validatorJsDefault.default).validators;
-// Recognize header maps without consuming objects intended as literal values.
-// AxiosHeaders from other builds share a brand and header-container interface,
-// but not constructor identity. A tag and toJSON alone can describe a literal.
-const isHeadersBucket = (value)=>{
-    if (value == null || (0, _utilsJsDefault.default).isPlainObject(value) || value instanceof (0, _axiosHeadersJsDefault.default)) return true;
-    try {
-        return (0, _utilsJsDefault.default).isObject(value) && (0, _utilsJsDefault.default).getSafeProp(value, Symbol.toStringTag) === 'AxiosHeaders' && [
-            'toJSON',
-            'set',
-            'get',
-            'has',
-            'delete',
-            'clear',
-            'normalize',
-            'concat',
-            'toString',
-            Symbol.iterator
-        ].every((method)=>(0, _utilsJsDefault.default).isFunction((0, _utilsJsDefault.default).getSafeProp(value, method)));
-    } catch (e) {
-        // A failed optional brand probe must not prevent literal header serialization.
-        return false;
-    }
-};
 /**
  * Create a new instance of Axios
  *
@@ -52444,20 +54488,10 @@ const isHeadersBucket = (value)=>{
                 }
                 if (!err.stack) err.stack = stack;
                 else if (stack) {
-                    // Match a common suffix after the 2 top frames when available,
-                    // otherwise compare the full reconstructed stack.
                     const firstNewlineIndex = stack.indexOf('\n');
                     const secondNewlineIndex = firstNewlineIndex === -1 ? -1 : stack.indexOf('\n', firstNewlineIndex + 1);
-                    const duplicateCheckSuffix = secondNewlineIndex === -1 ? stack : stack.slice(secondNewlineIndex + 1);
-                    // `AxiosError.from()` may have already inlined the wrapped error's
-                    // stack under a `Caused by:` marker. Keep the reconstructed caller
-                    // frames ahead of that marker so stack-only reporters do not read
-                    // them as part of the low-level cause.
-                    const currentStack = String(err.stack);
-                    const causeIndex = (0, _axiosErrorJs.getCauseStackIndex)(err, currentStack);
-                    const stackHead = causeIndex === -1 ? currentStack : currentStack.slice(0, causeIndex);
-                    const causeSection = causeIndex === -1 ? '' : currentStack.slice(causeIndex);
-                    if (!stackHead.endsWith(duplicateCheckSuffix)) err.stack = stackHead + '\n' + stack + causeSection;
+                    const stackWithoutTwoTopLines = secondNewlineIndex === -1 ? '' : stack.slice(secondNewlineIndex + 1);
+                    if (!String(err.stack).endsWith(stackWithoutTwoTopLines)) err.stack += '\n' + stack;
                 }
             } catch (e) {
             // Ignore failures from custom stack hooks or un-writable stack properties.
@@ -52479,8 +54513,7 @@ const isHeadersBucket = (value)=>{
             clarifyTimeoutError: validators.transitional(validators.boolean),
             legacyInterceptorReqResOrdering: validators.transitional(validators.boolean),
             advertiseZstdAcceptEncoding: validators.transitional(validators.boolean),
-            validateStatusUndefinedResolves: validators.transitional(validators.boolean),
-            encodeBasicAuthUsername: validators.transitional(validators.boolean)
+            validateStatusUndefinedResolves: validators.transitional(validators.boolean)
         }, false);
         if (paramsSerializer != null) {
             if ((0, _utilsJsDefault.default).isFunction(paramsSerializer)) config.paramsSerializer = {
@@ -52493,7 +54526,7 @@ const isHeadersBucket = (value)=>{
         }
         // Set config.allowAbsoluteUrls
         if (config.allowAbsoluteUrls !== undefined) ;
-        else if ((0, _utilsJsDefault.default).hasOwnProp(this.defaults, 'allowAbsoluteUrls') && this.defaults.allowAbsoluteUrls !== undefined) config.allowAbsoluteUrls = this.defaults.allowAbsoluteUrls;
+        else if (this.defaults.allowAbsoluteUrls !== undefined) config.allowAbsoluteUrls = this.defaults.allowAbsoluteUrls;
         else config.allowAbsoluteUrls = true;
         (0, _validatorJsDefault.default).assertOptions(config, {
             baseUrl: validators.spelling('baseURL'),
@@ -52501,12 +54534,10 @@ const isHeadersBucket = (value)=>{
         }, true);
         // Set config.method
         config.method = ((0, _utilsJsDefault.default).getSafeProp(config, 'method') || (0, _utilsJsDefault.default).getSafeProp(this.defaults, 'method') || 'get').toLowerCase();
-        // Flatten header defaults without consuming literal method-named headers.
-        const commonHeaders = (0, _utilsJsDefault.default).getSafeProp(headers, 'common');
-        const methodHeaders = (0, _utilsJsDefault.default).getSafeProp(headers, config.method);
-        const contextHeaders = headers && (0, _utilsJsDefault.default).merge(isHeadersBucket(commonHeaders) ? commonHeaders : undefined, isHeadersBucket(methodHeaders) ? methodHeaders : undefined);
+        // Flatten headers
+        let contextHeaders = headers && (0, _utilsJsDefault.default).merge(headers.common, headers[config.method]);
         headers && (0, _utilsJsDefault.default).forEach((0, _methodListJsDefault.default).concat('common'), (method)=>{
-            if (isHeadersBucket((0, _utilsJsDefault.default).getSafeProp(headers, method))) delete headers[method];
+            delete headers[method];
         });
         config.headers = (0, _axiosHeadersJsDefault.default).concat(contextHeaders, headers);
         // filter out skipped interceptors
@@ -52572,7 +54603,6 @@ const isHeadersBucket = (value)=>{
     }
     getUri(config) {
         config = (0, _mergeConfigJsDefault.default)(this.defaults, config);
-        (0, _assertValidRequestUrlJsDefault.default)(config, ()=>(0, _adaptersJsDefault.default).getAdapter(config.adapter || (0, _indexJsDefault.default).adapter, config));
         const fullPath = (0, _buildFullPathJsDefault.default)(config.baseURL, config.url, config.allowAbsoluteUrls, config);
         return (0, _buildURLJsDefault.default)(fullPath, config.params, config.paramsSerializer);
     }
@@ -52584,7 +54614,7 @@ const isHeadersBucket = (value)=>{
     'head',
     'options'
 ], function forEachMethodNoData(method) {
-    /*eslint func-names:0*/ Axios.prototype[method] = async function(url, config) {
+    /*eslint func-names:0*/ Axios.prototype[method] = function(url, config) {
         return this.request((0, _mergeConfigJsDefault.default)(config || {}, {
             method,
             url,
@@ -52599,7 +54629,7 @@ const isHeadersBucket = (value)=>{
     'query'
 ], function forEachMethodWithData(method) {
     function generateHTTPMethod(isForm) {
-        return async function httpMethod(url, data, config) {
+        return function httpMethod(url, data, config) {
             return this.request((0, _mergeConfigJsDefault.default)(config || {}, {
                 method,
                 headers: isForm ? {
@@ -52617,7 +54647,7 @@ const isHeadersBucket = (value)=>{
 });
 exports.default = Axios;
 
-},{"../utils.js":"jI6DP","../helpers/buildURL.js":"3CNaw","./InterceptorManager.js":"bt5wS","./dispatchRequest.js":"1p0aT","./mergeConfig.js":"311Mu","./buildFullPath.js":"kg0Bk","./methodList.js":"c1k6n","../helpers/validator.js":"9wnyh","./AxiosHeaders.js":"9EzTj","../defaults/transitional.js":"cKdyU","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT","./assertValidRequestUrl.js":"gaSWU","../adapters/adapters.js":"hI0HS","../defaults/index.js":"9WXKx","./AxiosError.js":"7z85x"}],"3CNaw":[function(require,module,exports,__globalThis) {
+},{"../utils.js":"jI6DP","../helpers/buildURL.js":"3CNaw","./InterceptorManager.js":"bt5wS","./dispatchRequest.js":"1p0aT","./mergeConfig.js":"311Mu","./buildFullPath.js":"kg0Bk","./methodList.js":"c1k6n","../helpers/validator.js":"9wnyh","./AxiosHeaders.js":"9EzTj","../defaults/transitional.js":"cKdyU","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"3CNaw":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 /**
@@ -52903,10 +54933,6 @@ exports.default = toFormData;
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "REDACTED", ()=>REDACTED);
-parcelHelpers.export(exports, "CAUSED_BY_SEPARATOR", ()=>CAUSED_BY_SEPARATOR);
-// Match the section we appended, not marker-like text in an error message or
-// a replacement stack supplied by the caller. Do not re-read the cause's stack.
-parcelHelpers.export(exports, "getCauseStackIndex", ()=>getCauseStackIndex);
 var _utilsJs = require("../utils.js");
 var _utilsJsDefault = parcelHelpers.interopDefault(_utilsJs);
 var _axiosHeadersJs = require("./AxiosHeaders.js");
@@ -52974,47 +55000,6 @@ function aggregateErrorMessage(error) {
     }).filter(Boolean).join('; ');
     return message || error.name || 'AggregateError';
 }
-const CAUSED_BY_SEPARATOR = '\nCaused by: ';
-const $causeStack = Symbol('causeStack');
-function getCauseStackIndex(error, stack) {
-    const causeStack = (0, _utilsJsDefault.default).hasOwnProp(error, $causeStack) && error[$causeStack];
-    return causeStack && stack.endsWith(causeStack) ? stack.length - causeStack.length : -1;
-}
-/**
- * Append the stack of a wrapped error to `target.stack`.
- *
- * `cause` already exposes the original error for tooling that walks the standard
- * cause chain, but many error reporters read `stack` and nothing else. Inlining
- * the wrapped stack there means those reporters surface the underlying failure
- * instead of the axios frames that normalized it (see #6670).
- *
- * Every read is defensive: a custom `Error.prepareStackTrace` hook, a runtime
- * without stack support, or a replaced `stack` property can leave the value
- * missing, non-string, or read-only, and normalizing an error must not throw
- * because of that.
- *
- * @param {Error} target The AxiosError being built.
- * @param {Error} source The error being wrapped.
- *
- * @returns {void}
- */ function appendCauseStack(target, source) {
-    try {
-        const sourceStack = source && source.stack;
-        if (typeof sourceStack !== 'string' || !sourceStack) return;
-        const targetStack = target.stack;
-        if (typeof targetStack !== 'string' || !targetStack) return;
-        // Each call to `from()` creates a fresh target. Re-wrapping includes the
-        // previous stack verbatim, adding one cause section per wrap.
-        const causeStack = CAUSED_BY_SEPARATOR + sourceStack;
-        target.stack = targetStack + causeStack;
-        Object.defineProperty(target, $causeStack, {
-            __proto__: null,
-            value: causeStack
-        });
-    } catch (e) {
-    // Ignore failures from custom stack hooks or un-writable stack properties.
-    }
-}
 class AxiosError extends Error {
     static from(error, code, config, request, response, customProps) {
         // `AggregateError` (thrown by Node on dual-stack/Happy-Eyeballs connection
@@ -53037,9 +55022,6 @@ class AxiosError extends Error {
             configurable: true
         });
         axiosError.name = error.name;
-        // Inline the wrapped stack for reporters that read only `stack`; the `cause`
-        // property above already covers cause-aware tooling.
-        appendCauseStack(axiosError, error);
         // Preserve status from the original error if not already set from response
         if (error.status != null && axiosError.status == null) axiosError.status = error.status;
         customProps && Object.assign(axiosError, customProps);
@@ -53211,19 +55193,8 @@ function parseParameters(value) {
     return parameters;
 }
 const isValidHeaderName = (str)=>/^[-_a-zA-Z0-9^`|~,!#$%&'*+.]+$/.test(str.trim());
-// `__proto__` is a valid field name, and the one name the uppercase mapping at
-// the bottom of this file cannot reach: it is inherited from Object.prototype
-// instead of being declared on AxiosHeaders.prototype, so `self.__proto__ = v`
-// runs the inherited setter. That silently discards the header, and an array
-// value replaces the instance prototype, taking every method with it.
-// Store it under the same kind of case variant that mapping uses for `set` and
-// `constructor`. Header lookup is caseless, so it reads back under either
-// spelling, and no own `__proto__` slot is ever created for a later
-// `Object.assign` to copy onto a plain object through the same setter.
-const PROTO_HEADER_SLOT = '__Proto__';
-const headerSlot = (name)=>name === '__proto__' ? PROTO_HEADER_SLOT : name;
 function matchHeaderValue(context, value, header, filter, isHeaderNameFilter) {
-    if ((0, _utilsJsDefault.default).isFunction(filter)) return filter.call(context, value, header);
+    if ((0, _utilsJsDefault.default).isFunction(filter)) return filter.call(this, value, header);
     if (isHeaderNameFilter) value = header;
     if (!(0, _utilsJsDefault.default).isString(value)) return;
     if ((0, _utilsJsDefault.default).isString(filter)) return value.indexOf(filter) !== -1;
@@ -53262,7 +55233,7 @@ class AxiosHeaders {
             const lHeader = normalizeHeader(_header);
             if (!lHeader) return;
             const key = (0, _utilsJsDefault.default).findKey(self, lHeader);
-            if (!key || self[key] === undefined || _rewrite === true || _rewrite === undefined && self[key] !== false) self[headerSlot(key || _header)] = normalizeValue(_value);
+            if (!key || self[key] === undefined || _rewrite === true || _rewrite === undefined && self[key] !== false) self[key || _header] = normalizeValue(_value);
         }
         const setHeaders = (headers, _rewrite)=>(0, _utilsJsDefault.default).forEach(headers, (_value, _header)=>setHeader(_value, _header, _rewrite));
         if ((0, _utilsJsDefault.default).isPlainObject(header) || header instanceof this.constructor) setHeaders(header, valueOrRewrite);
@@ -53341,7 +55312,7 @@ class AxiosHeaders {
     }
     normalize(format) {
         const self = this;
-        const headers = Object.create(null);
+        const headers = {};
         (0, _utilsJsDefault.default).forEach(this, (value, header)=>{
             const key = (0, _utilsJsDefault.default).findKey(headers, header);
             if (key) {
@@ -53349,7 +55320,7 @@ class AxiosHeaders {
                 delete self[header];
                 return;
             }
-            const normalized = headerSlot(format ? formatHeader(header) : String(header).trim());
+            const normalized = format ? formatHeader(header) : String(header).trim();
             if (normalized !== header) delete self[header];
             self[normalized] = normalizeValue(value);
             headers[normalized] = true;
@@ -53412,7 +55383,6 @@ class AxiosHeaders {
 AxiosHeaders.accessor([
     'Content-Type',
     'Content-Length',
-    'Content-Encoding',
     'Accept',
     'Accept-Encoding',
     'User-Agent',
@@ -53472,8 +55442,7 @@ const ignoreDuplicateOf = (0, _utilsJsDefault.default).toObjectSet([
  *
  * @returns {Object} Headers parsed into an object
  */ exports.default = (rawHeaders)=>{
-    // Header names are data, including __proto__; avoid inherited setters.
-    const parsed = Object.create(null);
+    const parsed = {};
     let key;
     let val;
     let i;
@@ -53559,12 +55528,6 @@ function trimHandlers(handlers) {
     if (!handlers) return;
     while(handlers.length && handlers[handlers.length - 1] === null)handlers.pop();
 }
-// Preserve the array-key coercion used before IDs were stored in a Map, without
-// treating null, empty strings, or noncanonical numeric strings as ID zero.
-function normalizeHandlerId(id) {
-    if (typeof id === 'string' && id !== '' && String(Number(id)) === id) return Number(id);
-    return id;
-}
 function syncHandlerEntries(manager, internals) {
     const handlers = manager.handlers;
     const length = countHandlers(handlers);
@@ -53602,10 +55565,8 @@ class InterceptorManager {
         const handler = {
             fulfilled,
             rejected,
-            // Options from a class or template object are read as usual; a value
-            // only inherited from Object.prototype is ignored.
-            synchronous: options && (0, _utilsJsDefault.default).hasOwnInPrototypeChain(options, 'synchronous') ? options.synchronous : false,
-            runWhen: options && (0, _utilsJsDefault.default).hasOwnInPrototypeChain(options, 'runWhen') ? options.runWhen : null
+            synchronous: options ? options.synchronous : false,
+            runWhen: options ? options.runWhen : null
         };
         const internals = this[$internals];
         if (this.handlers == null) this.handlers = [];
@@ -53628,10 +55589,9 @@ class InterceptorManager {
    */ eject(id) {
         const internals = this[$internals];
         syncHandlerEntries(this, internals);
-        const handlerId = normalizeHandlerId(id);
-        const entry = internals.handlerEntries.get(handlerId);
+        const entry = internals.handlerEntries.get(id);
         if (entry) {
-            internals.handlerEntries.delete(handlerId);
+            internals.handlerEntries.delete(id);
             // Ignore IDs invalidated by clear or direct replacement of handlers.
             if (this.handlers[entry.index] !== entry.handler) return;
             this.handlers[entry.index] = null;
@@ -53698,8 +55658,6 @@ var _adaptersJs = require("../adapters/adapters.js");
 var _adaptersJsDefault = parcelHelpers.interopDefault(_adaptersJs);
 var _utilsJs = require("../utils.js");
 var _utilsJsDefault = parcelHelpers.interopDefault(_utilsJs);
-var _assertValidRequestUrlJs = require("./assertValidRequestUrl.js");
-var _assertValidRequestUrlJsDefault = parcelHelpers.interopDefault(_assertValidRequestUrlJs);
 'use strict';
 /**
  * Throws a `CanceledError` if cancellation has been requested.
@@ -53710,31 +55668,6 @@ var _assertValidRequestUrlJsDefault = parcelHelpers.interopDefault(_assertValidR
  */ function throwIfCancellationRequested(config) {
     if (config.cancelToken) config.cancelToken.throwIfRequested();
     if (config.signal && config.signal.aborted) throw new (0, _canceledErrorJsDefault.default)(null, config);
-}
-/**
- * Resolve the clock used to time adapter execution.
- *
- * Prefers the monotonic `performance.now()` so wall-clock adjustments do not
- * skew the measurement, and so frameworks that forbid reading the current
- * time during prerendering (e.g. Next.js Cache Components) accept it. Falls
- * back to `Date.now()` in runtimes without the High Resolution Time API.
- *
- * @returns {() => number} Millisecond clock
- */ function resolveClock() {
-    return typeof performance !== 'undefined' && (0, _utilsJsDefault.default).isFunction(performance.now) ? ()=>performance.now() : Date.now;
-}
-/**
- * Whole milliseconds elapsed since `start`, floored at zero.
- *
- * Rounded so the value stays an integer as with `Date.now()`. The fallback
- * wall clock can move backwards mid-request, so the result is clamped.
- *
- * @param {() => number} now Clock returned by `resolveClock()`
- * @param {number} start Timestamp read from `now`
- *
- * @returns {number} Non-negative elapsed milliseconds
- */ function elapsedSince(now, start) {
-    return Math.max(0, Math.round(now() - start));
 }
 function dispatchRequest(_config) {
     // Interceptors may replace the merged config with an ordinary object. Flatten
@@ -53751,13 +55684,8 @@ function dispatchRequest(_config) {
         'patch'
     ].indexOf(config.method) !== -1) config.headers.setContentType('application/x-www-form-urlencoded', false);
     const adapter = (0, _adaptersJsDefault.default).getAdapter(config.adapter || (0, _indexJsDefault.default).adapter, config);
-    // Runs after resolution so a custom adapter is recognized in any form.
-    (0, _assertValidRequestUrlJsDefault.default)(config, ()=>adapter);
-    const now = resolveClock();
-    const start = now();
     return adapter(config).then(function onAdapterResolution(response) {
         throwIfCancellationRequested(config);
-        response.duration = elapsedSince(now, start);
         // Expose the current response on config so that transformResponse can
         // attach it to any AxiosError it throws (e.g. on JSON parse failure).
         // We clean it up afterwards to avoid polluting the config object.
@@ -53774,7 +55702,6 @@ function dispatchRequest(_config) {
             throwIfCancellationRequested(config);
             // Transform response data
             if (reason && reason.response) {
-                reason.response.duration = elapsedSince(now, start);
                 config.response = reason.response;
                 try {
                     reason.response.data = (0, _transformDataJsDefault.default).call(config, config.transformResponse, reason.response);
@@ -53788,7 +55715,7 @@ function dispatchRequest(_config) {
     });
 }
 
-},{"./transformData.js":"8ANo1","../cancel/isCancel.js":"fkTUi","../defaults/index.js":"9WXKx","../cancel/CanceledError.js":"9yG1c","../core/AxiosHeaders.js":"9EzTj","../adapters/adapters.js":"hI0HS","../utils.js":"jI6DP","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT","./assertValidRequestUrl.js":"gaSWU"}],"8ANo1":[function(require,module,exports,__globalThis) {
+},{"./transformData.js":"8ANo1","../cancel/isCancel.js":"fkTUi","../defaults/index.js":"9WXKx","../cancel/CanceledError.js":"9yG1c","../core/AxiosHeaders.js":"9EzTj","../adapters/adapters.js":"hI0HS","../utils.js":"jI6DP","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"8ANo1":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "default", ()=>transformData);
@@ -53949,8 +55876,7 @@ exports.default = {
     clarifyTimeoutError: false,
     legacyInterceptorReqResOrdering: true,
     advertiseZstdAcceptEncoding: false,
-    validateStatusUndefinedResolves: true,
-    encodeBasicAuthUsername: false
+    validateStatusUndefinedResolves: true
 };
 
 },{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"keaer":[function(require,module,exports,__globalThis) {
@@ -54136,24 +56062,6 @@ function throwIfDepthExceeded(index) {
     }
     return obj;
 }
-function normalizeArray(value) {
-    if (!(0, _utilsJsDefault.default).isArray(value)) return value;
-    const keys = Object.keys(value);
-    return keys.length !== value.length || keys.some((key, index)=>key !== String(index)) ? arrayToObject(value) : value;
-}
-function normalizeArrays(obj) {
-    const pending = [
-        obj
-    ];
-    while(pending.length){
-        const target = pending.pop();
-        Object.keys(target).forEach((key)=>{
-            const value = target[key] = normalizeArray(target[key]);
-            if ((0, _utilsJsDefault.default).isArray(value) || (0, _utilsJsDefault.default).isPlainObject(value)) pending.push(value);
-        });
-    }
-    return obj;
-}
 /**
  * It takes a FormData object and returns a JavaScript object
  *
@@ -54169,13 +56077,11 @@ function normalizeArrays(obj) {
         const isLast = index >= path.length;
         name = !name && (0, _utilsJsDefault.default).isArray(target) ? target.length : name;
         if (isLast) {
-            if ((0, _utilsJsDefault.default).hasOwnProp(target, name)) {
-                target[name] = normalizeArray(target[name]);
-                target[name] = (0, _utilsJsDefault.default).isArray(target[name]) ? target[name].concat(value) : [
-                    target[name],
-                    value
-                ];
-            } else target[name] = value;
+            if ((0, _utilsJsDefault.default).hasOwnProp(target, name)) target[name] = (0, _utilsJsDefault.default).isArray(target[name]) ? target[name].concat(value) : [
+                target[name],
+                value
+            ];
+            else target[name] = value;
             return !isNumericKey;
         }
         if (!(0, _utilsJsDefault.default).hasOwnProp(target, name) || !(0, _utilsJsDefault.default).isObject(target[name])) target[name] = [];
@@ -54188,7 +56094,7 @@ function normalizeArrays(obj) {
         (0, _utilsJsDefault.default).forEachEntry(formData, (name, value)=>{
             buildPath(parsePropPath(name), value, obj, 0);
         });
-        return normalizeArrays(obj);
+        return obj;
     }
     return null;
 }
@@ -54339,24 +56245,12 @@ var _axiosErrorJsDefault = parcelHelpers.interopDefault(_axiosErrorJs);
     return adapter;
 }
 /**
- * Check whether a resolved adapter function is one of the built-in adapters.
- *
- * @param {Function} adapter The adapter resolved by `getAdapter`
- * @returns {boolean} `true` for the built-in `xhr`, `http` or `fetch` adapter
- */ function isBuiltinAdapter(adapter) {
-    return !!adapter && (adapter === knownAdapters.xhr || adapter === knownAdapters.http || _fetchJs.isFetchAdapter(adapter));
-}
-/**
  * Exports Axios adapters and utility to resolve an adapter
  */ exports.default = {
     /**
    * Resolve an adapter from a list of adapter names or functions.
    * @type {Function}
    */ getAdapter,
-    /**
-   * Check whether a resolved adapter is a built-in one.
-   * @type {Function}
-   */ isBuiltinAdapter,
     /**
    * Exposes all known adapters
    * @type {Object<string, Function|Object>}
@@ -54384,8 +56278,6 @@ var _indexJs = require("../platform/index.js");
 var _indexJsDefault = parcelHelpers.interopDefault(_indexJs);
 var _axiosHeadersJs = require("../core/AxiosHeaders.js");
 var _axiosHeadersJsDefault = parcelHelpers.interopDefault(_axiosHeadersJs);
-var _cookiesJs = require("../helpers/cookies.js");
-var _cookiesJsDefault = parcelHelpers.interopDefault(_cookiesJs);
 var _progressEventReducerJs = require("../helpers/progressEventReducer.js");
 var _resolveConfigJs = require("../helpers/resolveConfig.js");
 var _resolveConfigJsDefault = parcelHelpers.interopDefault(_resolveConfigJs);
@@ -54393,52 +56285,16 @@ var _sanitizeHeaderValueJs = require("../helpers/sanitizeHeaderValue.js");
 const isXHRAdapterSupported = typeof XMLHttpRequest !== 'undefined';
 exports.default = isXHRAdapterSupported && function(config) {
     return new Promise(function dispatchXhrRequest(resolve, reject) {
-        let useAsyncXsrf;
-        try {
-            const store = (0, _indexJsDefault.default).hasStandardBrowserEnv && typeof window !== 'undefined' && window.cookieStore;
-            useAsyncXsrf = store && (0, _utilsJsDefault.default).isFunction(store.get);
-        } catch (e) {
-        // A restricted Cookie Store getter must retain the synchronous fallback.
-        }
-        let xsrfCookieName;
-        const _config = (0, _resolveConfigJsDefault.default)(config, useAsyncXsrf ? (name)=>{
-            xsrfCookieName = name;
-            return null;
-        } : undefined);
+        const _config = (0, _resolveConfigJsDefault.default)(config);
         let requestData = _config.data;
         const requestHeaders = (0, _axiosHeadersJsDefault.default).from(_config.headers).normalize();
         let { responseType, onUploadProgress, onDownloadProgress } = _config;
         let onCanceled;
-        let timeoutId;
         let uploadThrottled, downloadThrottled;
         let flushUpload, flushDownload, flushDownloadWithEvent;
         function done() {
-            clearTimeout(timeoutId);
-            // A final progress callback must not prevent the remaining cleanup.
-            // Report errors asynchronously, as onloadend and the throttle timer do.
-            try {
-                flushUpload && flushUpload(); // flush events
-            } catch (err) {
-                setTimeout(()=>{
-                    throw err;
-                });
-            }
-            try {
-                flushDownload && flushDownload(); // flush events
-            } catch (err) {
-                setTimeout(()=>{
-                    throw err;
-                });
-            }
-            // A flush can synchronously cancel the request and reenter done().
-            // In that case the inner call has already detached these listeners.
-            if (request) {
-                downloadThrottled && request.removeEventListener('progress', downloadThrottled);
-                if (request.upload) {
-                    uploadThrottled && request.upload.removeEventListener('progress', uploadThrottled);
-                    flushUpload && request.upload.removeEventListener('loadend', flushUpload);
-                }
-            }
+            flushUpload && flushUpload(); // flush events
+            flushDownload && flushDownload(); // flush events
             _config.cancelToken && _config.cancelToken.unsubscribe(onCanceled);
             _config.signal && _config.signal.removeEventListener('abort', onCanceled);
         }
@@ -54536,7 +56392,6 @@ exports.default = isXHRAdapterSupported && function(config) {
         };
         // Handle timeout
         request.ontimeout = function handleTimeout() {
-            if (!request) return;
             let timeoutErrorMessage = _config.timeout ? 'timeout of ' + _config.timeout + 'ms exceeded' : 'timeout exceeded';
             const transitional = _config.transitional || (0, _transitionalJsDefault.default);
             if (_config.timeoutErrorMessage) timeoutErrorMessage = _config.timeoutErrorMessage;
@@ -54547,6 +56402,10 @@ exports.default = isXHRAdapterSupported && function(config) {
         };
         // Remove Content-Type if data is undefined
         requestData === undefined && requestHeaders.setContentType(null);
+        // Add headers to the request
+        if ('setRequestHeader' in request) (0, _utilsJsDefault.default).forEach((0, _sanitizeHeaderValueJs.toByteStringHeaderObject)(requestHeaders), function setRequestHeader(val, key) {
+            request.setRequestHeader(key, val);
+        });
         // Add withCredentials to request if needed
         if (!(0, _utilsJsDefault.default).isUndefined(_config.withCredentials)) request.withCredentials = !!_config.withCredentials;
         // Add responseType to request if needed
@@ -54568,74 +56427,25 @@ exports.default = isXHRAdapterSupported && function(config) {
             onCanceled = (cancel)=>{
                 if (!request) return;
                 reject(!cancel || cancel.type ? new (0, _canceledErrorJsDefault.default)(null, config, request) : cancel);
-                const xhr = request;
+                request.abort();
                 done();
                 request = null;
-                xhr.abort();
             };
             _config.cancelToken && _config.cancelToken.subscribe(onCanceled);
-            if (!request) return;
             if (_config.signal) _config.signal.aborted ? onCanceled() : _config.signal.addEventListener('abort', onCanceled);
         }
-        if (!request) return;
         const protocol = (0, _parseProtocolJsDefault.default)(_config.url);
         if (protocol && !(0, _indexJsDefault.default).protocols.includes(protocol)) {
             reject(new (0, _axiosErrorJsDefault.default)('Unsupported protocol ' + protocol + ':', (0, _axiosErrorJsDefault.default).ERR_BAD_REQUEST, config));
             done();
             return;
         }
-        const sendRequest = ()=>{
-            if (!request) return;
-            // Apply headers after an asynchronous XSRF read so existing headers are
-            // replaced through AxiosHeaders rather than appended by the native XHR.
-            if ('setRequestHeader' in request) (0, _utilsJsDefault.default).forEach((0, _sanitizeHeaderValueJs.toByteStringHeaderObject)(requestHeaders), function setRequestHeader(val, key) {
-                request.setRequestHeader(key, val);
-            });
-            request.send(requestData || null);
-        };
-        if (xsrfCookieName) {
-            // Native XHR timeout starts at send(). Cover cookie preparation and the
-            // subsequent request with the same budget and existing timeout handler.
-            const now = typeof performance !== 'undefined' && (0, _utilsJsDefault.default).isFunction(performance.now) ? ()=>performance.now() : Date.now;
-            const deadline = request.timeout > 0 ? now() + Number(request.timeout) : undefined;
-            const abortOnTimeout = ()=>{
-                if (!request) return;
-                const xhr = request;
-                xhr.ontimeout();
-                xhr.abort();
-            };
-            if (deadline !== undefined) {
-                const scheduleTimeout = ()=>{
-                    const remaining = deadline - now();
-                    if (remaining > 0) // Browser timers overflow above the signed 32-bit delay limit.
-                    timeoutId = setTimeout(scheduleTimeout, Math.min(remaining, 0x7fffffff));
-                    else abortOnTimeout();
-                };
-                scheduleTimeout();
-            }
-            (0, _cookiesJsDefault.default).readAsync(xsrfCookieName).then((value)=>{
-                if (!request) return;
-                // Promise callbacks may run before an overdue timer after a busy task.
-                if (deadline !== undefined && now() >= deadline) {
-                    abortOnTimeout();
-                    return;
-                }
-                if (value) {
-                    const headerName = (0, _utilsJsDefault.default).hasOwnProp(_config, 'xsrfHeaderName') && _config.xsrfHeaderName;
-                    requestHeaders.set(headerName, value);
-                }
-                sendRequest();
-            }).catch((error)=>{
-                if (!request) return;
-                reject((0, _axiosErrorJsDefault.default).from(error, null, config, request));
-                done();
-                request = null;
-            });
-        } else sendRequest();
+        // Send the request
+        request.send(requestData || null);
     });
 };
 
-},{"../utils.js":"jI6DP","../core/settle.js":"2vmJg","../defaults/transitional.js":"cKdyU","../core/AxiosError.js":"7z85x","../cancel/CanceledError.js":"9yG1c","../helpers/normalizeURLForProtocolCheck.js":"1IRer","../helpers/parseProtocol.js":"af3D4","../platform/index.js":"626Zd","../core/AxiosHeaders.js":"9EzTj","../helpers/progressEventReducer.js":"6rzPu","../helpers/resolveConfig.js":"3RDMa","../helpers/sanitizeHeaderValue.js":"hgIfL","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT","../helpers/cookies.js":"hoVvn"}],"2vmJg":[function(require,module,exports,__globalThis) {
+},{"../utils.js":"jI6DP","../core/settle.js":"2vmJg","../defaults/transitional.js":"cKdyU","../core/AxiosError.js":"7z85x","../cancel/CanceledError.js":"9yG1c","../helpers/normalizeURLForProtocolCheck.js":"1IRer","../helpers/parseProtocol.js":"af3D4","../platform/index.js":"626Zd","../core/AxiosHeaders.js":"9EzTj","../helpers/progressEventReducer.js":"6rzPu","../helpers/resolveConfig.js":"3RDMa","../helpers/sanitizeHeaderValue.js":"hgIfL","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"2vmJg":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "default", ()=>settle);
@@ -54668,7 +56478,7 @@ parcelHelpers.export(exports, "default", ()=>parseProtocol);
 'use strict';
 function parseProtocol(url) {
     const match = /^([-+\w]{1,25}):(?:\/\/)?/.exec(url);
-    return match && match[1].toLowerCase() || '';
+    return match && match[1] || '';
 }
 
 },{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"6rzPu":[function(require,module,exports,__globalThis) {
@@ -54834,8 +56644,7 @@ var _buildURLJsDefault = parcelHelpers.interopDefault(_buildURLJs);
  *
  * @returns {string} UTF-8 bytes as a Latin-1 string
  */ const encodeUTF8 = (str)=>encodeURIComponent(str).replace(/%([0-9A-F]{2})/gi, (_, hex)=>String.fromCharCode(parseInt(hex, 16)));
-const readCookie = (name)=>(0, _cookiesJsDefault.default).read(name);
-function resolveConfig(config, readXsrfCookie = readCookie) {
+function resolveConfig(config) {
     const newConfig = (0, _mergeConfigJsDefault.default)({}, config);
     // Read only own properties to prevent prototype pollution gadgets
     // (e.g. Object.prototype.baseURL = 'https://evil.com').
@@ -54855,11 +56664,8 @@ function resolveConfig(config, readXsrfCookie = readCookie) {
     if (auth) {
         const username = (0, _utilsJsDefault.default).getSafeProp(auth, 'username') || '';
         const password = (0, _utilsJsDefault.default).getSafeProp(auth, 'password') || '';
-        const transitional = own('transitional');
-        const encodeUsername = transitional && (0, _utilsJsDefault.default).hasOwnProp(transitional, 'encodeBasicAuthUsername') && transitional.encodeBasicAuthUsername === true;
         try {
-            headers.set('Authorization', // Preserve legacy username bytes unless the caller opts in to UTF-8.
-            'Basic ' + btoa((encodeUsername ? encodeUTF8(username) : username) + ':' + (password ? encodeUTF8(password) : '')));
+            headers.set('Authorization', 'Basic ' + btoa(username + ':' + (password ? encodeUTF8(password) : '')));
         } catch (e) {
             throw (0, _axiosErrorJsDefault.default).from(e, (0, _axiosErrorJsDefault.default).ERR_BAD_OPTION_VALUE, config);
         }
@@ -54880,7 +56686,7 @@ function resolveConfig(config, readXsrfCookie = readCookie) {
         // the XSRF token cross-origin.
         const shouldSendXSRF = withXSRFToken === true || withXSRFToken == null && (0, _isURLSameOriginJsDefault.default)(newConfig.url);
         if (shouldSendXSRF) {
-            const xsrfValue = xsrfHeaderName && xsrfCookieName && readXsrfCookie(xsrfCookieName);
+            const xsrfValue = xsrfHeaderName && xsrfCookieName && (0, _cookiesJsDefault.default).read(xsrfCookieName);
             if (xsrfValue) headers.set(xsrfHeaderName, xsrfValue);
         }
     }
@@ -54893,10 +56699,10 @@ var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 var _indexJs = require("../platform/index.js");
 var _indexJsDefault = parcelHelpers.interopDefault(_indexJs);
-exports.default = (0, _indexJsDefault.default).hasStandardBrowserEnv ? ((origin)=>(url)=>{
-        url = new URL(url, document.baseURI || (0, _indexJsDefault.default).origin);
-        return origin.protocol === url.protocol && origin.host === url.host && origin.port === url.port;
-    })(new URL((0, _indexJsDefault.default).origin)) : ()=>true;
+exports.default = (0, _indexJsDefault.default).hasStandardBrowserEnv ? ((origin, isMSIE)=>(url)=>{
+        url = new URL(url, (0, _indexJsDefault.default).origin);
+        return origin.protocol === url.protocol && origin.host === url.host && (isMSIE || origin.port === url.port);
+    })(new URL((0, _indexJsDefault.default).origin), (0, _indexJsDefault.default).navigator && /(msie|trident)/i.test((0, _indexJsDefault.default).navigator.userAgent)) : ()=>true;
 
 },{"../platform/index.js":"626Zd","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hoVvn":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
@@ -54905,13 +56711,6 @@ var _utilsJs = require("../utils.js");
 var _utilsJsDefault = parcelHelpers.interopDefault(_utilsJs);
 var _indexJs = require("../platform/index.js");
 var _indexJsDefault = parcelHelpers.interopDefault(_indexJs);
-const decodeCookieValue = (value)=>{
-    try {
-        return decodeURIComponent(value);
-    } catch (e) {
-        return value;
-    }
-};
 exports.default = (0, _indexJsDefault.default).hasStandardBrowserEnv ? {
     write (name, value, expires, path, domain, secure, sameSite) {
         if (typeof document === 'undefined') return;
@@ -54927,33 +56726,22 @@ exports.default = (0, _indexJsDefault.default).hasStandardBrowserEnv ? {
     },
     read (name) {
         if (typeof document === 'undefined') return null;
-        const cookieString = document.cookie;
-        if (!cookieString) return null;
         // Match name=value by splitting on the semicolon separator instead of building a
         // RegExp from `name` — interpolating an unescaped string into a RegExp would let
         // metacharacters (e.g. `.+?` in an attacker-influenced cookie name) cause ReDoS or
         // match the wrong cookie. Browsers may serialize cookie pairs as either ";" or
         // "; ", so ignore optional whitespace before each cookie name.
-        const cookies = cookieString.split(';');
+        const cookies = document.cookie.split(';');
         for(let i = 0; i < cookies.length; i++){
             const cookie = cookies[i].replace(/^\s+/, '');
             const eq = cookie.indexOf('=');
-            if (eq !== -1 && cookie.slice(0, eq) === name) return decodeCookieValue(cookie.slice(eq + 1));
+            if (eq !== -1 && cookie.slice(0, eq) === name) try {
+                return decodeURIComponent(cookie.slice(eq + 1));
+            } catch (e) {
+                return cookie.slice(eq + 1);
+            }
         }
         return null;
-    },
-    async readAsync (name) {
-        try {
-            const store = typeof window !== 'undefined' && window.cookieStore;
-            if (store && (0, _utilsJsDefault.default).isFunction(store.get)) {
-                const cookie = await store.get(name);
-                // Both APIs expose stored bytes; preserve Axios's existing URI decoding.
-                return cookie ? decodeCookieValue(cookie.value) : null;
-            }
-        } catch (e) {
-        // Restricted or unavailable storage retains the synchronous fallback.
-        }
-        return this.read(name);
     },
     remove (name) {
         this.write(name, '', Date.now() - 86400000, '/');
@@ -54961,9 +56749,6 @@ exports.default = (0, _indexJsDefault.default).hasStandardBrowserEnv ? {
 } : {
     write () {},
     read () {
-        return null;
-    },
-    async readAsync () {
         return null;
     },
     remove () {}
@@ -55043,11 +56828,6 @@ function combineURLs(baseURL, relativeURL) {
     if (!relativeURL) return baseURL;
     let end = baseURL.length;
     while(end > 0 && baseURL.charCodeAt(end - 1) === 47)end--;
-    if (end === 0) // A base made only of slashes points at the root of the current origin.
-    // Drop leading slashes, backslashes, tabs and newlines from the relative
-    // URL as well: URL parsers ignore tabs and newlines and treat '\\' as '/',
-    // so leaving them would turn the result into a protocol-relative URL.
-    return '/' + relativeURL.replace(/^[/\\\t\n\r]+/, '');
     return baseURL.slice(0, end) + '/' + relativeURL.replace(/^\/+/, '');
 }
 
@@ -55059,148 +56839,13 @@ var _utilsJs = require("../utils.js");
 var _utilsJsDefault = parcelHelpers.interopDefault(_utilsJs);
 var _axiosHeadersJs = require("./AxiosHeaders.js");
 var _axiosHeadersJsDefault = parcelHelpers.interopDefault(_axiosHeadersJs);
-var _assertParamsAcyclicJs = require("./assertParamsAcyclic.js");
-var _assertParamsAcyclicJsDefault = parcelHelpers.interopDefault(_assertParamsAcyclicJs);
 'use strict';
 const headersToObject = (thing)=>thing instanceof (0, _axiosHeadersJsDefault.default) ? {
         ...thing
     } : thing;
 const ownEnumerableKeys = (thing)=>{
-    if (Object.getOwnPropertySymbols && Object.getOwnPropertyDescriptor) return Object.keys(thing).concat(Object.getOwnPropertySymbols(thing).filter((symbol)=>{
-        const descriptor = Object.getOwnPropertyDescriptor(thing, symbol);
-        return descriptor && descriptor.enumerable;
-    }));
+    if (Object.getOwnPropertySymbols && Object.getOwnPropertyDescriptor) return Object.keys(thing).concat(Object.getOwnPropertySymbols(thing).filter((symbol)=>Object.getOwnPropertyDescriptor(thing, symbol).enumerable));
     return Object.keys(thing);
-};
-// Copy params without recursive merges so the serializer remains responsible
-// for its depth policy. Only visit defaults that contribute to the result.
-function mergeParams(a, b) {
-    const pending = [];
-    const copies = new WeakMap();
-    const empty = {};
-    function copy(target, source) {
-        if (!(0, _utilsJsDefault.default).isPlainObject(source)) return (0, _utilsJsDefault.default).isArray(source) ? source.slice() : source;
-        const base = (0, _utilsJsDefault.default).isPlainObject(target) ? target : empty;
-        let bases = copies.get(source);
-        if (!bases) {
-            bases = new WeakMap();
-            copies.set(source, bases);
-        }
-        if (bases.has(base)) return bases.get(base);
-        const result = {};
-        bases.set(base, result);
-        pending.push({
-            base,
-            source,
-            result
-        });
-        return result;
-    }
-    const result = (0, _utilsJsDefault.default).isUndefined(b) ? copy(undefined, a) : copy(a, b);
-    while(pending.length){
-        const { base, source, result: target } = pending.pop();
-        const baseKeys = new Set(ownEnumerableKeys(base));
-        const sourceKeys = new Set(ownEnumerableKeys(source));
-        const keys = new Set([
-            ...baseKeys,
-            ...sourceKeys
-        ]);
-        keys.forEach((key)=>{
-            if (key === '__proto__' || key === 'constructor' || key === 'prototype') return;
-            const hasSource = sourceKeys.has(key);
-            const value = hasSource ? source[key] : undefined;
-            const previous = (!hasSource || (0, _utilsJsDefault.default).isPlainObject(value)) && baseKeys.has(key) ? base[key] : undefined;
-            target[key] = hasSource ? copy(previous, value) : copy(undefined, previous);
-        });
-    }
-    (0, _assertParamsAcyclicJsDefault.default)(result);
-    return result;
-}
-function getMergedValue(target, source, prop, caseless) {
-    if ((0, _utilsJsDefault.default).isPlainObject(target) && (0, _utilsJsDefault.default).isPlainObject(source)) return (0, _utilsJsDefault.default).merge.call({
-        caseless
-    }, target, source);
-    else if ((0, _utilsJsDefault.default).isPlainObject(source)) return (0, _utilsJsDefault.default).merge({}, source);
-    else if ((0, _utilsJsDefault.default).isArray(source)) return source.slice();
-    return source;
-}
-function mergeDeepProperties(a, b, prop, caseless) {
-    if (!(0, _utilsJsDefault.default).isUndefined(b)) return getMergedValue(a, b, prop, caseless);
-    else if (!(0, _utilsJsDefault.default).isUndefined(a)) return getMergedValue(undefined, a, prop, caseless);
-}
-// eslint-disable-next-line consistent-return
-function valueFromConfig2(a, b) {
-    if (!(0, _utilsJsDefault.default).isUndefined(b)) return getMergedValue(undefined, b);
-}
-// eslint-disable-next-line consistent-return
-function defaultToConfig2(a, b) {
-    if (!(0, _utilsJsDefault.default).isUndefined(b)) return getMergedValue(undefined, b);
-    else if (!(0, _utilsJsDefault.default).isUndefined(a)) return getMergedValue(undefined, a);
-}
-function getMergedTransitionalOption(config1, config2, prop) {
-    const transitional2 = (0, _utilsJsDefault.default).hasOwnProp(config2, 'transitional') ? config2.transitional : undefined;
-    if (!(0, _utilsJsDefault.default).isUndefined(transitional2)) {
-        if ((0, _utilsJsDefault.default).isPlainObject(transitional2)) {
-            if ((0, _utilsJsDefault.default).hasOwnProp(transitional2, prop)) return transitional2[prop];
-        } else return undefined;
-    }
-    const transitional1 = (0, _utilsJsDefault.default).hasOwnProp(config1, 'transitional') ? config1.transitional : undefined;
-    if ((0, _utilsJsDefault.default).isPlainObject(transitional1) && (0, _utilsJsDefault.default).hasOwnProp(transitional1, prop)) return transitional1[prop];
-    return undefined;
-}
-// eslint-disable-next-line consistent-return
-function mergeDirectKeys(a, b, prop, config1, config2) {
-    if ((0, _utilsJsDefault.default).hasOwnProp(config2, prop)) return getMergedValue(a, b);
-    else if ((0, _utilsJsDefault.default).hasOwnProp(config1, prop)) return getMergedValue(undefined, a);
-}
-function mergeHeaders(a, b, prop) {
-    return mergeDeepProperties(headersToObject(a), headersToObject(b), prop, true);
-}
-// Null-proto, frozen descriptor so a polluted Object.prototype.get cannot turn
-// this data descriptor into an accessor descriptor on the way in.
-// defineProperty only reads it, so one shared instance serves every call.
-const hasOwnPropertyDescriptor = Object.freeze({
-    __proto__: null,
-    value: Object.prototype.hasOwnProperty,
-    enumerable: false,
-    writable: true,
-    configurable: true
-});
-// The strategy table and the strategies above are stateless, so they are
-// built once at module load instead of on every call: mergeConfig runs at
-// most twice per request (once from a method alias, once from `_request`).
-const mergeMap = {
-    url: valueFromConfig2,
-    method: valueFromConfig2,
-    data: valueFromConfig2,
-    baseURL: defaultToConfig2,
-    transformRequest: defaultToConfig2,
-    transformResponse: defaultToConfig2,
-    params: mergeParams,
-    paramsSerializer: defaultToConfig2,
-    timeout: defaultToConfig2,
-    timeoutErrorMessage: defaultToConfig2,
-    withCredentials: defaultToConfig2,
-    withXSRFToken: defaultToConfig2,
-    adapter: defaultToConfig2,
-    responseType: defaultToConfig2,
-    xsrfCookieName: defaultToConfig2,
-    xsrfHeaderName: defaultToConfig2,
-    onUploadProgress: defaultToConfig2,
-    onDownloadProgress: defaultToConfig2,
-    decompress: defaultToConfig2,
-    maxContentLength: defaultToConfig2,
-    maxBodyLength: defaultToConfig2,
-    beforeRedirect: defaultToConfig2,
-    transport: defaultToConfig2,
-    httpAgent: defaultToConfig2,
-    httpsAgent: defaultToConfig2,
-    cancelToken: defaultToConfig2,
-    socketPath: defaultToConfig2,
-    allowedSocketPaths: defaultToConfig2,
-    responseEncoding: defaultToConfig2,
-    validateStatus: mergeDirectKeys,
-    headers: mergeHeaders
 };
 function mergeConfig(config1, config2) {
     // eslint-disable-next-line no-param-reassign
@@ -55211,80 +56856,103 @@ function mergeConfig(config1, config2) {
     // `hasOwnProperty` is restored as a non-enumerable own slot to preserve
     // ergonomics for user code that relies on it.
     const config = Object.create(null);
-    Object.defineProperty(config, 'hasOwnProperty', hasOwnPropertyDescriptor);
-    const keys = ownEnumerableKeys({
+    Object.defineProperty(config, 'hasOwnProperty', {
+        // Null-proto descriptor so a polluted Object.prototype.get cannot turn
+        // this data descriptor into an accessor descriptor on the way in.
+        __proto__: null,
+        value: Object.prototype.hasOwnProperty,
+        enumerable: false,
+        writable: true,
+        configurable: true
+    });
+    function getMergedValue(target, source, prop, caseless) {
+        if ((0, _utilsJsDefault.default).isPlainObject(target) && (0, _utilsJsDefault.default).isPlainObject(source)) return (0, _utilsJsDefault.default).merge.call({
+            caseless
+        }, target, source);
+        else if ((0, _utilsJsDefault.default).isPlainObject(source)) return (0, _utilsJsDefault.default).merge({}, source);
+        else if ((0, _utilsJsDefault.default).isArray(source)) return source.slice();
+        return source;
+    }
+    function mergeDeepProperties(a, b, prop, caseless) {
+        if (!(0, _utilsJsDefault.default).isUndefined(b)) return getMergedValue(a, b, prop, caseless);
+        else if (!(0, _utilsJsDefault.default).isUndefined(a)) return getMergedValue(undefined, a, prop, caseless);
+    }
+    // eslint-disable-next-line consistent-return
+    function valueFromConfig2(a, b) {
+        if (!(0, _utilsJsDefault.default).isUndefined(b)) return getMergedValue(undefined, b);
+    }
+    // eslint-disable-next-line consistent-return
+    function defaultToConfig2(a, b) {
+        if (!(0, _utilsJsDefault.default).isUndefined(b)) return getMergedValue(undefined, b);
+        else if (!(0, _utilsJsDefault.default).isUndefined(a)) return getMergedValue(undefined, a);
+    }
+    function getMergedTransitionalOption(prop) {
+        const transitional2 = (0, _utilsJsDefault.default).hasOwnProp(config2, 'transitional') ? config2.transitional : undefined;
+        if (!(0, _utilsJsDefault.default).isUndefined(transitional2)) {
+            if ((0, _utilsJsDefault.default).isPlainObject(transitional2)) {
+                if ((0, _utilsJsDefault.default).hasOwnProp(transitional2, prop)) return transitional2[prop];
+            } else return undefined;
+        }
+        const transitional1 = (0, _utilsJsDefault.default).hasOwnProp(config1, 'transitional') ? config1.transitional : undefined;
+        if ((0, _utilsJsDefault.default).isPlainObject(transitional1) && (0, _utilsJsDefault.default).hasOwnProp(transitional1, prop)) return transitional1[prop];
+        return undefined;
+    }
+    // eslint-disable-next-line consistent-return
+    function mergeDirectKeys(a, b, prop) {
+        if ((0, _utilsJsDefault.default).hasOwnProp(config2, prop)) return getMergedValue(a, b);
+        else if ((0, _utilsJsDefault.default).hasOwnProp(config1, prop)) return getMergedValue(undefined, a);
+    }
+    const mergeMap = {
+        url: valueFromConfig2,
+        method: valueFromConfig2,
+        data: valueFromConfig2,
+        baseURL: defaultToConfig2,
+        transformRequest: defaultToConfig2,
+        transformResponse: defaultToConfig2,
+        paramsSerializer: defaultToConfig2,
+        timeout: defaultToConfig2,
+        timeoutErrorMessage: defaultToConfig2,
+        withCredentials: defaultToConfig2,
+        withXSRFToken: defaultToConfig2,
+        adapter: defaultToConfig2,
+        responseType: defaultToConfig2,
+        xsrfCookieName: defaultToConfig2,
+        xsrfHeaderName: defaultToConfig2,
+        onUploadProgress: defaultToConfig2,
+        onDownloadProgress: defaultToConfig2,
+        decompress: defaultToConfig2,
+        maxContentLength: defaultToConfig2,
+        maxBodyLength: defaultToConfig2,
+        beforeRedirect: defaultToConfig2,
+        transport: defaultToConfig2,
+        httpAgent: defaultToConfig2,
+        httpsAgent: defaultToConfig2,
+        cancelToken: defaultToConfig2,
+        socketPath: defaultToConfig2,
+        allowedSocketPaths: defaultToConfig2,
+        responseEncoding: defaultToConfig2,
+        validateStatus: mergeDirectKeys,
+        headers: (a, b, prop)=>mergeDeepProperties(headersToObject(a), headersToObject(b), prop, true)
+    };
+    (0, _utilsJsDefault.default).forEach(ownEnumerableKeys({
         ...config1,
         ...config2
-    });
-    for(let i = 0, len = keys.length; i < len; i++){
-        const prop = keys[i];
-        if (prop === '__proto__' || prop === 'constructor' || prop === 'prototype') continue;
+    }), function computeConfigValue(prop) {
+        if (prop === '__proto__' || prop === 'constructor' || prop === 'prototype') return;
         const merge = (0, _utilsJsDefault.default).hasOwnProp(mergeMap, prop) ? mergeMap[prop] : mergeDeepProperties;
         const a = (0, _utilsJsDefault.default).hasOwnProp(config1, prop) ? config1[prop] : undefined;
         const b = (0, _utilsJsDefault.default).hasOwnProp(config2, prop) ? config2[prop] : undefined;
-        const configValue = merge === mergeDirectKeys ? merge(a, b, prop, config1, config2) : merge(a, b, prop);
+        const configValue = merge(a, b, prop);
         (0, _utilsJsDefault.default).isUndefined(configValue) && merge !== mergeDirectKeys || (config[prop] = configValue);
-    }
-    if ((0, _utilsJsDefault.default).hasOwnProp(config2, 'validateStatus') && (0, _utilsJsDefault.default).isUndefined(config2.validateStatus) && getMergedTransitionalOption(config1, config2, 'validateStatusUndefinedResolves') === false) {
+    });
+    if ((0, _utilsJsDefault.default).hasOwnProp(config2, 'validateStatus') && (0, _utilsJsDefault.default).isUndefined(config2.validateStatus) && getMergedTransitionalOption('validateStatusUndefinedResolves') === false) {
         if ((0, _utilsJsDefault.default).hasOwnProp(config1, 'validateStatus')) config.validateStatus = getMergedValue(undefined, config1.validateStatus);
         else delete config.validateStatus;
     }
     return config;
 }
 
-},{"../utils.js":"jI6DP","./AxiosHeaders.js":"9EzTj","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT","./assertParamsAcyclic.js":"fl56P"}],"fl56P":[function(require,module,exports,__globalThis) {
-var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
-parcelHelpers.defineInteropFlag(exports);
-parcelHelpers.export(exports, "default", ()=>assertParamsAcyclic);
-var _utilsJs = require("../utils.js");
-var _utilsJsDefault = parcelHelpers.interopDefault(_utilsJs);
-var _axiosErrorJs = require("./AxiosError.js");
-var _axiosErrorJsDefault = parcelHelpers.interopDefault(_axiosErrorJs);
-'use strict';
-function assertParamsAcyclic(params) {
-    const pending = [
-        {
-            value: params
-        }
-    ];
-    const active = new WeakSet();
-    const visited = new WeakSet();
-    while(pending.length){
-        const { value, done } = pending.pop();
-        if (!(0, _utilsJsDefault.default).isPlainObject(value) && !(0, _utilsJsDefault.default).isArray(value)) continue;
-        if (done) {
-            active.delete(value);
-            continue;
-        }
-        if (active.has(value)) throw new (0, _axiosErrorJsDefault.default)('Circular reference detected in params', (0, _axiosErrorJsDefault.default).ERR_BAD_OPTION_VALUE);
-        if (visited.has(value)) continue;
-        visited.add(value);
-        active.add(value);
-        pending.push({
-            value,
-            done: true
-        });
-        const keys = Object.keys(value);
-        if (Object.getOwnPropertySymbols && Object.getOwnPropertyDescriptor) Object.getOwnPropertySymbols(value).forEach((key)=>{
-            const descriptor = Object.getOwnPropertyDescriptor(value, key);
-            if (descriptor && descriptor.enumerable) keys.push(key);
-        });
-        // Shallow array elements retain fields filtered during plain-object merges.
-        // Inspect reserved data properties without evaluating their accessors.
-        keys.forEach((key)=>{
-            if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
-                const descriptor = Object.getOwnPropertyDescriptor(value, key);
-                if (descriptor && (0, _utilsJsDefault.default).hasOwnProp(descriptor, 'value')) pending.push({
-                    value: descriptor.value
-                });
-            } else pending.push({
-                value: value[key]
-            });
-        });
-    }
-}
-
-},{"../utils.js":"jI6DP","./AxiosError.js":"7z85x","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"h97qT":[function(require,module,exports,__globalThis) {
+},{"../utils.js":"jI6DP","./AxiosHeaders.js":"9EzTj","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"h97qT":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "default", ()=>setFormDataHeaders);
@@ -55306,7 +56974,6 @@ function setFormDataHeaders(headers, formHeaders, policy) {
 },{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"d5PZl":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
-parcelHelpers.export(exports, "isFetchAdapter", ()=>isFetchAdapter);
 parcelHelpers.export(exports, "getFetch", ()=>getFetch);
 var _indexJs = require("../platform/index.js");
 var _indexJsDefault = parcelHelpers.interopDefault(_indexJs);
@@ -55317,8 +56984,6 @@ var _axiosErrorJsDefault = parcelHelpers.interopDefault(_axiosErrorJs);
 var _composeSignalsJs = require("../helpers/composeSignals.js");
 var _composeSignalsJsDefault = parcelHelpers.interopDefault(_composeSignalsJs);
 var _trackStreamJs = require("../helpers/trackStream.js");
-var _createMultipartBodyJs = require("../core/createMultipartBody.js");
-var _createMultipartBodyJsDefault = parcelHelpers.interopDefault(_createMultipartBodyJs);
 var _axiosHeadersJs = require("../core/AxiosHeaders.js");
 var _axiosHeadersJsDefault = parcelHelpers.interopDefault(_axiosHeadersJs);
 var _progressEventReducerJs = require("../helpers/progressEventReducer.js");
@@ -55370,34 +57035,6 @@ const test = (fn, ...args)=>{
         return false;
     }
 };
-// Marks a probe body's cancellation result as handled. Reads `then` once and
-// does not go through the global Promise or `Promise.prototype.catch`, so a
-// rejected cancellation from a custom body cannot surface as an unhandled
-// rejection.
-const ignoreRejection = (result)=>{
-    try {
-        if (result !== null && (typeof result === 'object' || typeof result === 'function')) {
-            const then = result.then;
-            if (isFunction(then)) then.call(result, undefined, (0, _utilsJsDefault.default).noop);
-        }
-    } catch (e) {
-    // Ignored: the cancellation has already been requested.
-    }
-};
-// On Node.js 22 and older, the body of the throwaway `new Response('')` used by
-// the response-stream probe leaves its stream's internal closed promise pending
-// until the stream is cancelled, which async-leak detectors report for every
-// realm that loads axios. This cleanup runs in `finally`, whether the check
-// returned or threw, and is best-effort so it never affects the probe result.
-const cancelProbeBody = (body)=>{
-    if (body == null) return;
-    try {
-        const cancel = body.cancel;
-        if (isFunction(cancel)) ignoreRejection(cancel.call(body));
-    } catch (e) {
-    // Ignored: an uncancellable probe body is still a valid probe result.
-    }
-};
 const maybeWithAuthCredentials = (url)=>{
     const protocolIndex = url.indexOf('://');
     let urlToCheck = url;
@@ -55411,11 +57048,9 @@ const factory = (env)=>{
         skipUndefined: true
     }, {
         Request: globalObject.Request,
-        Response: globalObject.Response,
-        Blob: globalObject.Blob
+        Response: globalObject.Response
     }, env);
-    const envFetch = (0, _utilsJsDefault.default).hasOwnProp(env, 'fetch') ? env.fetch : undefined;
-    const { Request, Response, Blob } = env;
+    const { fetch: envFetch, Request, Response } = env;
     const isFetchSupported = envFetch ? isFunction(envFetch) : typeof fetch === 'function';
     const isRequestSupported = isFunction(Request);
     const isResponseSupported = isFunction(Response);
@@ -55433,26 +57068,10 @@ const factory = (env)=>{
             }
         });
         const hasContentType = request.headers.has('Content-Type');
-        if (request.body != null) ignoreRejection(request.body.cancel());
+        if (request.body != null) request.body.cancel();
         return duplexAccessed && !hasContentType;
     });
-    const supportsResponseStream = isResponseSupported && isReadableStreamSupported && test(()=>{
-        const probeBody = new Response('').body;
-        try {
-            return (0, _utilsJsDefault.default).isReadableStream(probeBody);
-        } finally{
-            cancelProbeBody(probeBody);
-        }
-    });
-    // Some runtimes reject every explicit cache mode. Use own defaults for both
-    // probes so unrelated polluted options cannot affect cache-mode detection.
-    const requestDefaults = Object.assign(Object.create(null), DEFAULT_REQUEST_OPTIONS);
-    if (isRequestSupported && !test(()=>new Request((0, _indexJsDefault.default).origin, requestDefaults))) {
-        delete requestDefaults.cache;
-        // Only omit cache when that makes Request construction succeed. Otherwise
-        // retain the explicit default that protects supporting runtimes from pollution.
-        if (!test(()=>new Request((0, _indexJsDefault.default).origin, requestDefaults))) requestDefaults.cache = DEFAULT_REQUEST_OPTIONS.cache;
-    }
+    const supportsResponseStream = isResponseSupported && isReadableStreamSupported && test(()=>(0, _utilsJsDefault.default).isReadableStream(new Response('').body));
     const resolvers = {
         stream: supportsResponseStream && ((res)=>res.body)
     };
@@ -55474,6 +57093,13 @@ const factory = (env)=>{
     const getBodyLength = async (body)=>{
         if (body == null) return 0;
         if ((0, _utilsJsDefault.default).isBlob(body)) return body.size;
+        if ((0, _utilsJsDefault.default).isSpecCompliantForm(body)) {
+            const _request = new Request((0, _indexJsDefault.default).origin, {
+                method: 'POST',
+                body
+            });
+            return (await _request.arrayBuffer()).byteLength;
+        }
         if ((0, _utilsJsDefault.default).isArrayBufferView(body) || (0, _utilsJsDefault.default).isArrayBuffer(body)) return body.byteLength;
         if ((0, _utilsJsDefault.default).isURLSearchParams(body)) body = body + '';
         if ((0, _utilsJsDefault.default).isString(body)) return (await encodeText(body)).byteLength;
@@ -55498,12 +57124,11 @@ const factory = (env)=>{
             composedSignal.unsubscribe();
         });
         let requestContentLength;
-        // AxiosErrors we raise while request or response bodies are being streamed. Captured
+        // AxiosError we raise while the request body is being streamed. Captured
         // by identity so the catch block can surface it directly, regardless of
         // how the runtime wraps the resulting fetch rejection (undici exposes it
         // as `err.cause`; some browsers drop the original error entirely).
         let pendingBodyError = null;
-        let pendingResponseError = null;
         const maxBodyLengthError = ()=>new (0, _axiosErrorJsDefault.default)('Request body larger than maxBodyLength limit', (0, _axiosErrorJsDefault.default).ERR_BAD_REQUEST, config, request);
         try {
             // HTTP basic authentication
@@ -55517,9 +57142,8 @@ const factory = (env)=>{
                     password
                 };
             }
-            let parsedURL;
             if (maybeWithAuthCredentials(url)) {
-                parsedURL = new URL(url, (0, _indexJsDefault.default).origin);
+                const parsedURL = new URL(url, (0, _indexJsDefault.default).origin);
                 if (!auth && (parsedURL.username || parsedURL.password)) {
                     const urlUsername = decodeURIComponentSafe(parsedURL.username);
                     const urlPassword = decodeURIComponentSafe(parsedURL.password);
@@ -55541,22 +57165,9 @@ const factory = (env)=>{
             // Enforce maxContentLength for data: URLs up-front so we never materialize
             // an oversized payload. The HTTP adapter applies the same check (see http.js
             // "if (protocol === 'data:')" branch).
-            if (hasMaxContentLength && parsedURL && parsedURL.protocol === 'data:') {
-                const estimated = (0, _estimateDataURLDecodedBytesJsDefault.default)(parsedURL.href);
+            if (hasMaxContentLength && typeof url === 'string' && url.startsWith('data:')) {
+                const estimated = (0, _estimateDataURLDecodedBytesJsDefault.default)(url);
                 if (estimated > maxContentLength) throw new (0, _axiosErrorJsDefault.default)('maxContentLength size of ' + maxContentLength + ' exceeded', (0, _axiosErrorJsDefault.default).ERR_BAD_RESPONSE, config, request);
-            }
-            const formContentType = (0, _utilsJsDefault.default).isSpecCompliantForm(data) && (0, _axiosHeadersJsDefault.default).from(own('headers')).getContentType();
-            let formBoundary;
-            if ((0, _utilsJsDefault.default).isString(formContentType) && /^multipart\/form-data(?:\s*;|$)/i.test(formContentType.trim())) {
-                const parameters = (0, _axiosHeadersJsDefault.default).parseParameters(formContentType);
-                if ((0, _utilsJsDefault.default).hasOwnProp(parameters, 'boundary')) formBoundary = parameters.boundary;
-            }
-            if ((0, _utilsJsDefault.default).isSpecCompliantForm(data) && method !== 'get' && method !== 'head' && (hasMaxBodyLength || onUploadProgress && supportsRequestStream || formBoundary !== undefined)) {
-                data = (0, _createMultipartBodyJsDefault.default)(data, Blob, hasMaxBodyLength ? maxBodyLength : Infinity, maxBodyLengthError, formBoundary);
-                // Blob.type lowercases its value, including a case-sensitive boundary.
-                // Retain the caller's header when an explicit boundary was serialized.
-                headers.setContentType(formBoundary === undefined ? data.type : formContentType);
-                requestContentLength = data.size;
             }
             // Enforce maxBodyLength against known-size bodies before dispatch using
             // the body's *actual* size — never a caller-declared Content-Length,
@@ -55628,7 +57239,7 @@ const factory = (env)=>{
                 credentials: isCredentialsSupported ? withCredentials : undefined
             });
             if (isRequestSupported) {
-                (0, _utilsJsDefault.default).forEach(requestDefaults, (value, key)=>{
+                (0, _utilsJsDefault.default).forEach(DEFAULT_REQUEST_OPTIONS, (value, key)=>{
                     if (resolvedOptions[key] === undefined) resolvedOptions[key] = value;
                 });
                 if (resolvedOptions.signal === undefined) resolvedOptions.signal = null;
@@ -55663,7 +57274,7 @@ const factory = (env)=>{
                 const onChunkProgress = (loadedBytes)=>{
                     if (hasMaxContentLength) {
                         bytesRead = loadedBytes;
-                        if (bytesRead > maxContentLength) throw pendingResponseError = new (0, _axiosErrorJsDefault.default)('maxContentLength size of ' + maxContentLength + ' exceeded', (0, _axiosErrorJsDefault.default).ERR_BAD_RESPONSE, config, request);
+                        if (bytesRead > maxContentLength) throw new (0, _axiosErrorJsDefault.default)('maxContentLength size of ' + maxContentLength + ' exceeded', (0, _axiosErrorJsDefault.default).ERR_BAD_RESPONSE, config, request);
                     }
                     onProgress && onProgress(loadedBytes);
                 };
@@ -55718,7 +57329,7 @@ const factory = (env)=>{
                 throw canceledError;
             }
             // Surface a maxBodyLength violation we raised while the request body was
-            // being streamed. Keeping the original error (rather than reading
+            // being streamed. Matching by identity (rather than reading
             // `err.cause.isAxiosError`) keeps the error deterministic across runtimes
             // and avoids both prototype-pollution reads and mis-attributing a foreign
             // AxiosError that merely happened to land in `err.cause`.
@@ -55726,7 +57337,6 @@ const factory = (env)=>{
                 request && !pendingBodyError.request && (pendingBodyError.request = request);
                 throw pendingBodyError;
             }
-            if (pendingResponseError) throw pendingResponseError;
             // Re-throw AxiosErrors we raised synchronously (data: URL / content-length
             // pre-checks, response size enforcement) without re-wrapping them.
             if (err instanceof (0, _axiosErrorJsDefault.default)) {
@@ -55751,39 +57361,19 @@ const factory = (env)=>{
     };
 };
 const seedCache = new Map();
-// Every adapter the factory has created. The adapter is cached per
-// environment, so one created for another environment, such as by
-// `axios.getAdapter('fetch')` without a config, is still recognized.
-const createdAdapters = new WeakSet();
-const createAdapter = (env)=>{
-    const adapter = factory(env);
-    adapter && createdAdapters.add(adapter);
-    return adapter;
-};
-const isFetchAdapter = (adapter)=>createdAdapters.has(adapter);
 const getFetch = (config)=>{
-    const env = Object.create(null);
-    const configuredEnv = config && (0, _utilsJsDefault.default).hasOwnProp(config, 'env') && config.env;
-    [
-        'fetch',
-        'Request',
-        'Response',
-        'Blob'
-    ].forEach((key)=>{
-        if (configuredEnv && (0, _utilsJsDefault.default).hasOwnProp(configuredEnv, key)) env[key] = configuredEnv[key];
-    });
-    const { fetch: fetch1, Request, Response, Blob } = env;
+    let env = config && config.env || {};
+    const { fetch: fetch1, Request, Response } = env;
     const seeds = [
         Request,
         Response,
-        fetch1,
-        Blob
+        fetch1
     ];
     let len = seeds.length, i = len, seed, target, map = seedCache;
     while(i--){
         seed = seeds[i];
         target = map.get(seed);
-        target === undefined && map.set(seed, target = i ? new Map() : createAdapter(env));
+        target === undefined && map.set(seed, target = i ? new Map() : factory(env));
         map = target;
     }
     return target;
@@ -55791,7 +57381,7 @@ const getFetch = (config)=>{
 const adapter = getFetch();
 exports.default = adapter;
 
-},{"../platform/index.js":"626Zd","../utils.js":"jI6DP","../core/AxiosError.js":"7z85x","../helpers/composeSignals.js":"fy9c7","../helpers/trackStream.js":"6dI08","../core/AxiosHeaders.js":"9EzTj","../helpers/progressEventReducer.js":"6rzPu","../helpers/resolveConfig.js":"3RDMa","../core/settle.js":"2vmJg","../helpers/estimateDataURLDecodedBytes.js":"918ps","../env/data.js":"9SLyZ","../helpers/sanitizeHeaderValue.js":"hgIfL","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT","../core/createMultipartBody.js":"84kVE"}],"fy9c7":[function(require,module,exports,__globalThis) {
+},{"../platform/index.js":"626Zd","../utils.js":"jI6DP","../core/AxiosError.js":"7z85x","../helpers/composeSignals.js":"fy9c7","../helpers/trackStream.js":"6dI08","../core/AxiosHeaders.js":"9EzTj","../helpers/progressEventReducer.js":"6rzPu","../helpers/resolveConfig.js":"3RDMa","../core/settle.js":"2vmJg","../helpers/estimateDataURLDecodedBytes.js":"918ps","../env/data.js":"9SLyZ","../helpers/sanitizeHeaderValue.js":"hgIfL","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"fy9c7":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 var _canceledErrorJs = require("../cancel/CanceledError.js");
@@ -55822,8 +57412,7 @@ const composeSignals = (signals, timeout)=>{
         timer && clearTimeout(timer);
         timer = null;
         signals.forEach((signal)=>{
-            const unsubscribeSignal = (0, _utilsJsDefault.default).getSafeProp(signal, 'unsubscribe');
-            (0, _utilsJsDefault.default).isFunction(unsubscribeSignal) ? unsubscribeSignal.call(signal, onabort) : signal.removeEventListener('abort', onabort);
+            signal.unsubscribe ? signal.unsubscribe(onabort) : signal.removeEventListener('abort', onabort);
         });
         signals = null;
     };
@@ -55908,11 +57497,6 @@ const trackStream = (stream, chunkSize, onProgress, onFinish)=>{
                 }
                 controller.enqueue(new Uint8Array(value));
             } catch (err) {
-                // A progress callback can fail while the source iterator is suspended at
-                // a yield. Close it without delaying or replacing the original error.
-                // This return() call has no cancellation reason, so the source's cancel()
-                // receives undefined, as it does from the cancel() hook below.
-                iterator.return().catch(()=>{});
                 _onFinish(err);
                 throw err;
             }
@@ -55931,13 +57515,13 @@ const trackStream = (stream, chunkSize, onProgress, onFinish)=>{
  * Estimate data: URL byte lengths *without* allocating large buffers.
  * - Fetch percent-decodes a base64 body before decoding it.
  * - Node's Buffer.from(body, 'base64') sizes its backing allocation from the
- *   percent-decoded body, including ignored characters and content after padding.
+ *   raw body, including ignored characters and content after padding.
  * - Non-base64 data is percent-decoded and then encoded as UTF-8.
  */ var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "default", ()=>estimateDataURLDecodedBytes);
 /**
- * Estimate the Buffer backing allocation used after Node's percent-decoding step.
+ * Estimate the Buffer backing allocation used by Node's raw base64 decoder.
  *
  * @param {string} url
  * @returns {number}
@@ -55969,25 +57553,6 @@ const estimateBase64BufferAllocation = (body)=>{
     }
     return Math.floor((len - padding) * 3 / 4);
 };
-const estimatePercentDecodedBase64BufferAllocation = (body)=>{
-    // Ordinary Base64 needs only its length and trailing padding.
-    if (body.indexOf('%') === -1) return estimateBase64BufferAllocation(body);
-    let length = 0;
-    let previous = 0;
-    let last = 0;
-    for(let i = 0, len = body.length; i < len; i++){
-        let code = body.charCodeAt(i);
-        if (code === 37 /* '%' */  && isPercentEncodedByte(body, i, len)) {
-            code = hexValue(body.charCodeAt(i + 1)) * 16 + hexValue(body.charCodeAt(i + 2));
-            i += 2;
-        }
-        length++;
-        previous = last;
-        last = code;
-    }
-    const padding = last === 61 ? previous === 61 ? 2 : 1 : 0;
-    return Math.floor((length - padding) * 3 / 4);
-};
 const estimatePercentDecodedBase64Bytes = (body)=>{
     const len = body.length;
     let significant = 0;
@@ -56015,14 +57580,14 @@ const estimatePercentDecodedBase64Bytes = (body)=>{
     if (invalid || padding > 2 || padding > 0 && (significant + padding) % 4 !== 0 || significant % 4 === 1) return estimateBase64BufferAllocation(body);
     return base64Bytes(significant);
 };
-const estimateDataURLBytes = (url, estimateBase64, base64Pattern)=>{
+const estimateDataURLBytes = (url, estimateBase64)=>{
     if (!url || typeof url !== 'string') return 0;
-    if (!/^data:/i.test(url)) return 0;
+    if (!url.startsWith('data:')) return 0;
     const comma = url.indexOf(',');
     if (comma < 0) return 0;
     const meta = url.slice(5, comma);
     const body = url.slice(comma + 1);
-    const isBase64 = base64Pattern.test(meta);
+    const isBase64 = /;base64/i.test(meta);
     if (isBase64) return estimateBase64(body);
     // Compute UTF-8 byte length directly from UTF-16 code units without allocating
     // a byte buffer (TextEncoder.encode would defeat the DoS guard on large bodies).
@@ -56049,153 +57614,19 @@ const estimateDataURLBytes = (url, estimateBase64, base64Pattern)=>{
 function estimateDataURLDecodedBytes(url) {
     // Fetch removes URL fragments before processing a data: URL.
     const fragmentIndex = typeof url === 'string' ? url.indexOf('#') : -1;
-    return estimateDataURLBytes(fragmentIndex === -1 ? url : url.slice(0, fragmentIndex), estimatePercentDecodedBase64Bytes, /; *base64[\t\n\f\r ]*$/i);
+    return estimateDataURLBytes(fragmentIndex === -1 ? url : url.slice(0, fragmentIndex), estimatePercentDecodedBase64Bytes);
 }
 function estimateDataURLBufferAllocation(url) {
-    // Match fromDataURI's case-insensitive protocol and encoding suffix.
-    return estimateDataURLBytes(url, estimatePercentDecodedBase64BufferAllocation, /;base64$/i);
+    return estimateDataURLBytes(url, estimateBase64BufferAllocation);
 }
 
 },{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"9SLyZ":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "VERSION", ()=>VERSION);
-const VERSION = "1.22.0";
+const VERSION = "1.20.0";
 
-},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"84kVE":[function(require,module,exports,__globalThis) {
-var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
-parcelHelpers.defineInteropFlag(exports);
-parcelHelpers.export(exports, "default", ()=>createMultipartBody);
-var _utilsJs = require("../utils.js");
-var _utilsJsDefault = parcelHelpers.interopDefault(_utilsJs);
-var _indexJs = require("../platform/index.js");
-var _indexJsDefault = parcelHelpers.interopDefault(_indexJs);
-var _axiosErrorJs = require("./AxiosError.js");
-var _axiosErrorJsDefault = parcelHelpers.interopDefault(_axiosErrorJs);
-var _formDataToBlobJs = require("../helpers/formDataToBlob.js");
-var _formDataToBlobJsDefault = parcelHelpers.interopDefault(_formDataToBlobJs);
-function createMultipartBody(form, Blob, limit, limitError, boundary) {
-    // Report missing Blob support before trying to select a random source.
-    if (!(0, _utilsJsDefault.default).isFunction(Blob)) throw new (0, _axiosErrorJsDefault.default)('Blob is not supported', (0, _axiosErrorJsDefault.default).ERR_NOT_SUPPORT);
-    if (boundary === undefined) {
-        if ((0, _utilsJsDefault.default).isFunction((0, _indexJsDefault.default).generateString)) boundary = 'axios-' + (0, _indexJsDefault.default).generateString(36, '0123456789abcdef');
-        else {
-            const crypto = (0, _utilsJsDefault.default).global.crypto;
-            if (!crypto || !(0, _utilsJsDefault.default).isFunction(crypto.getRandomValues)) throw new (0, _axiosErrorJsDefault.default)('Random byte generation is not supported', (0, _axiosErrorJsDefault.default).ERR_NOT_SUPPORT);
-            const random = new Uint8Array(18);
-            crypto.getRandomValues(random);
-            boundary = 'axios-' + Array.from(random, (value)=>('0' + value.toString(16)).slice(-2)).join('');
-        }
-    }
-    try {
-        return (0, _formDataToBlobJsDefault.default)(form, Blob, limit, limitError, boundary);
-    } catch (error) {
-        if (error instanceof (0, _formDataToBlobJs.FormDataError)) {
-            const code = error.reason === 'boundary' ? (0, _axiosErrorJsDefault.default).ERR_BAD_OPTION_VALUE : (0, _axiosErrorJsDefault.default).ERR_BAD_REQUEST;
-            throw new (0, _axiosErrorJsDefault.default)(error.message, code);
-        }
-        throw error;
-    }
-}
-
-},{"../utils.js":"jI6DP","../platform/index.js":"626Zd","./AxiosError.js":"7z85x","../helpers/formDataToBlob.js":"bbOIB","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"bbOIB":[function(require,module,exports,__globalThis) {
-var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
-parcelHelpers.defineInteropFlag(exports);
-// Describe serialization failures independently of any request library.
-parcelHelpers.export(exports, "FormDataError", ()=>FormDataError);
-parcelHelpers.export(exports, "default", ()=>formDataToBlob);
-var _utilsJs = require("../utils.js");
-var _utilsJsDefault = parcelHelpers.interopDefault(_utilsJs);
-const CRLF = '\r\n';
-const normalizeLines = (value)=>String(value).replace(/\r\n|\r|\n/g, CRLF);
-const escapeName = (value)=>String(value).replace(/[\r\n"]/g, (char)=>char === '\r' ? '%0D' : char === '\n' ? '%0A' : '%22');
-// Count UTF-8 bytes without allocating an encoded copy of a field. FormData
-// string values normalize line endings; Blob/File contents remain unchanged.
-const stringBytes = (value, normalize)=>{
-    let length = 0;
-    for(let i = 0; i < value.length; i++){
-        const code = value.charCodeAt(i);
-        if (normalize && (code === 13 || code === 10)) {
-            if (code === 13 && value.charCodeAt(i + 1) === 10) i++;
-            length += 2;
-        } else if (code < 0x80) length++;
-        else if (code < 0x800) length += 2;
-        else if (code >= 0xd800 && code <= 0xdbff && value.charCodeAt(i + 1) >= 0xdc00 && value.charCodeAt(i + 1) <= 0xdfff) {
-            length += 4;
-            i++;
-        } else length += 3;
-    }
-    return length;
-};
-class FormDataError extends TypeError {
-    constructor(message, reason){
-        super(message);
-        this.name = 'FormDataError';
-        this.reason = reason;
-    }
-}
-function formDataToBlob(form, Blob, limit, limitError, boundary) {
-    if (!(0, _utilsJsDefault.default).isFunction(Blob)) throw new FormDataError('Blob is not supported', 'blob');
-    if (!(0, _utilsJsDefault.default).isString(boundary) || !/^[A-Za-z0-9'()+_,./:=? -]{1,70}$/.test(boundary) || / $/.test(boundary)) throw new FormDataError('Invalid multipart boundary', 'boundary');
-    const footer = '--' + boundary + '--' + CRLF;
-    let length = footer.length;
-    const parts = [];
-    const checkLength = (extra)=>{
-        if (length + extra > limit) throw limitError();
-    };
-    checkLength(0);
-    for (const [name, value] of form){
-        const isString = (0, _utilsJsDefault.default).isString(value);
-        const valueLength = isString ? stringBytes(value, true) : value.size;
-        if (!Number.isFinite(valueLength) || valueLength < 0) throw new FormDataError('Unsupported FormData part size', 'part');
-        // Reject large values and names before building normalized header strings.
-        checkLength(valueLength + stringBytes(name, true) + (!isString && value.name ? stringBytes(value.name, false) : 0) + (!isString && value.type ? stringBytes(value.type, false) : 0));
-        let header = '--' + boundary + CRLF + 'Content-Disposition: form-data; name="' + escapeName(normalizeLines(name)) + '"';
-        if (!isString) header += '; filename="' + escapeName((0, _utilsJsDefault.default).isString(value.name) ? value.name : 'blob') + '"' + CRLF + 'Content-Type: ' + String(value.type || 'application/octet-stream').replace(/[\r\n]/g, '');
-        header += CRLF + CRLF;
-        const partLength = stringBytes(header, false) + valueLength + CRLF.length;
-        checkLength(partLength);
-        length += partLength;
-        parts.push({
-            header,
-            value,
-            isString
-        });
-    }
-    // Native Blob composition retains existing Blob/File data. No file is read
-    // and no complete multipart ArrayBuffer is created to determine its length.
-    const blobParts = [];
-    for (const part of parts)blobParts.push(part.header, part.isString ? normalizeLines(part.value) : part.value, CRLF);
-    blobParts.push(footer);
-    return new Blob(blobParts, {
-        type: 'multipart/form-data; boundary=' + boundary
-    });
-}
-
-},{"../utils.js":"jI6DP","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"gaSWU":[function(require,module,exports,__globalThis) {
-var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
-parcelHelpers.defineInteropFlag(exports);
-parcelHelpers.export(exports, "default", ()=>assertValidRequestUrl);
-var _axiosErrorJs = require("./AxiosError.js");
-var _axiosErrorJsDefault = parcelHelpers.interopDefault(_axiosErrorJs);
-var _adaptersJs = require("../adapters/adapters.js");
-var _adaptersJsDefault = parcelHelpers.interopDefault(_adaptersJs);
-var _utilsJs = require("../utils.js");
-var _utilsJsDefault = parcelHelpers.interopDefault(_utilsJs);
-'use strict';
-function assertValidRequestUrl(config, resolveAdapter) {
-    const url = (0, _utilsJsDefault.default).getSafeProp(config, 'url');
-    if (url !== null && url !== undefined) return;
-    if ((0, _utilsJsDefault.default).getSafeProp(config, 'baseURL')) return;
-    const adapter = resolveAdapter();
-    // Only the Node HTTP adapter reads socketPath; XHR and fetch ignore it.
-    const httpAdapter = (0, _adaptersJsDefault.default).adapters.http;
-    if (httpAdapter && adapter === httpAdapter && (0, _utilsJsDefault.default).getSafeProp(config, 'socketPath')) return;
-    if (!(0, _adaptersJsDefault.default).isBuiltinAdapter(adapter)) return;
-    throw new (0, _axiosErrorJsDefault.default)(`Invalid URL: url cannot be ${url === null ? 'null' : 'undefined'} when baseURL is not set`, (0, _axiosErrorJsDefault.default).ERR_INVALID_URL, config);
-}
-
-},{"./AxiosError.js":"7z85x","../adapters/adapters.js":"hI0HS","../utils.js":"jI6DP","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"9wnyh":[function(require,module,exports,__globalThis) {
+},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"9wnyh":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 var _dataJs = require("../env/data.js");
@@ -56879,8 +58310,14 @@ var FUNC_ERROR_TEXT = 'Expected a function';
 }
 module.exports = debounce;
 
+},{}],"eoH60":[function(require,module,exports,__globalThis) {
+"use strict";
+
 },{}],"lREoh":[function(require,module,exports,__globalThis) {
 module.exports = XMLHttpRequest;
+
+},{}],"8tFdD":[function(require,module,exports,__globalThis) {
+module.exports = JSON.parse("{\"name\":\"spinal-core-connectorjs\",\"version\":\"2.5.34\",\"description\":\"Fog middleware that enables data virtualization and interoperability for the Internet of Things\",\"source\":\"src/index.ts\",\"types\":\"dist/index.d.ts\",\"main\":\"dist/index.js\",\"module\":\"dist/index.js\",\"browser\":{\"http\":false,\"https\":false},\"scripts\":{\"watch\":\"parcel watch --no-optimize\",\"clean\":\"rm -rf dist declarations .parcel-cache .env\",\"build\":\"npm run clean && tsc\",\"test\":\"node --test test/models.test.js test/hubConnection.test.js test/batches.test.js test/userManager.test.js test/loginRetry.test.js\",\"docs\":\"rm -rf docs && typedoc --readme README.md src\"},\"author\":\"SpinalCom\",\"license\":\"SpinalCom Free Software License Agreement\",\"devDependencies\":{\"@types/lodash.debounce\":\"^4.0.9\",\"@types/node\":\"^17.0.19\",\"typedoc\":\"^0.22.13\",\"typedoc-plugin-rename-defaults\":\"^0.4.0\",\"typescript\":\"^4.7.4\"},\"dependencies\":{\"axios\":\"^1.7.8\",\"lodash.debounce\":\"^4.0.8\",\"xhr2\":\"^0.2.1\"}}");
 
 },{}],"cUePm":[function(require,module,exports,__globalThis) {
 "use strict";
@@ -56914,7 +58351,7 @@ function sendXhr(options, command, httpMethod, header, body) {
     var parsedOpt = typeof options === 'string' ? new URL(options) : options;
     var url = parsedOpt.hostname;
     var port = parsedOpt.port;
-    if (FileSystem_1.FileSystem.CONNECTOR_TYPE === 'Node' || FileSystem_1.FileSystem.is_cordova) path = "".concat(parsedOpt.protocol, "//").concat(url).concat(port) ? ':' + port : '' + command;
+    if (FileSystem_1.FileSystem.CONNECTOR_TYPE === 'Node' || FileSystem_1.FileSystem.is_cordova) path = "".concat(parsedOpt.protocol, "//").concat(url).concat(port ? ':' + port : '').concat(command);
     else if (FileSystem_1.FileSystem.CONNECTOR_TYPE === 'Browser') path = command;
     return new Promise(function(resolve, reject) {
         var xhr_object = FileSystem_1.FileSystem._my_xml_http_request();
@@ -56992,11 +58429,14 @@ var FileSystem_1 = require("f066dd94f216682d");
      * @param {(File | Buffer)} [file]
      * @memberof Path
      */ function Path(file, mimeType) {
-        var _this = _super.call(this) || this;
+        var _this = this;
+        var _a;
+        _this = _super.call(this) || this;
         _this.file = file;
         _this.mimeType = mimeType;
+        // a browser File / Blob has size (fileSize was only in old browsers: their files were announced empty), a Buffer length
         // @ts-ignore
-        var size = file === null || file === void 0 ? void 0 : file.fileSize;
+        var size = (_a = file === null || file === void 0 ? void 0 : file.size) !== null && _a !== void 0 ? _a : file === null || file === void 0 ? void 0 : file.fileSize;
         if (file && typeof Buffer !== 'undefined' && file instanceof Buffer) size = file.length;
         size = size || 0;
         _this.add_attr({
@@ -59069,6 +60509,32 @@ exports.UserRight = UserRight;
  * <http://resources.spinalcom.com/licenses.pdf>.
  */ exports.__esModule = true;
 
+},{}],"8cEVS":[function(require,module,exports,__globalThis) {
+"use strict";
+/*
+ * Copyright 2026 SpinalCom - www.spinalcom.com
+ *
+ * This file is part of SpinalCore.
+ *
+ * Please read all of the following terms and conditions
+ * of the Software license Agreement ("Agreement")
+ * carefully.
+ *
+ * This Agreement is a legally binding contract between
+ * the Licensee (as defined below) and SpinalCom that
+ * sets forth the terms and conditions that govern your
+ * use of the Program. By installing and/or using the
+ * Program, you agree to abide by all the terms and
+ * conditions stated or referenced herein.
+ *
+ * If you do not agree to abide by these terms and
+ * conditions, do not demonstrate your acceptance and do
+ * not install or use the Program.
+ * You should have received a copy of the license along
+ * with this file. If not, see
+ * <http://resources.spinalcom.com/licenses.pdf>.
+ */ exports.__esModule = true;
+
 },{}],"uHeva":[function(require,module,exports,__globalThis) {
 "use strict";
 /*
@@ -59781,9 +61247,11 @@ var TypedArray = /** @class */ function(_super) {
      * @return {*}  {string}
      * @memberof TypedArray
      */ TypedArray.prototype._get_state = function() {
+        // no space : the commands are separated by spaces (the hub refused ", " as malformed), and so are the
+        // fields of get_state
         var res = this._size.length.toString(10);
-        for(var i = 0; i < this._size.length; i++)res += ", ".concat(this._size[i]);
-        for(var i = 0; i < this._data.length; i++)res += ", ".concat(this._data[i]);
+        for(var i = 0; i < this._size.length; i++)res += ",".concat(this._size[i]);
+        for(var i = 0; i < this._data.length; i++)res += ",".concat(this._data[i]);
         return res;
     };
     /**
@@ -60254,7 +61722,17 @@ var _ModelProcessManager = ModelProcessManager_1.ModelProcessManager;
  * You should have received a copy of the license along
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
- */ var __awaiter = this && this.__awaiter || function(thisArg, _arguments, P, generator) {
+ */ var __assign = this && this.__assign || function() {
+    __assign = Object.assign || function(t) {
+        for(var s, i = 1, n = arguments.length; i < n; i++){
+            s = arguments[i];
+            for(var p in s)if (Object.prototype.hasOwnProperty.call(s, p)) t[p] = s[p];
+        }
+        return t;
+    };
+    return __assign.apply(this, arguments);
+};
+var __awaiter = this && this.__awaiter || function(thisArg, _arguments, P, generator) {
     function adopt(value) {
         return value instanceof P ? value : new P(function(resolve) {
             resolve(value);
@@ -60376,352 +61854,335 @@ var __generator = this && this.__generator || function(thisArg, body) {
         };
     }
 };
+var __values = this && this.__values || function(o) {
+    var s = typeof Symbol === "function" && Symbol.iterator, m = s && o[s], i = 0;
+    if (m) return m.call(o);
+    if (o && typeof o.length === "number") return {
+        next: function() {
+            if (o && i >= o.length) o = void 0;
+            return {
+                value: o && o[i++],
+                done: !o
+            };
+        }
+    };
+    throw new TypeError(s ? "Object is not iterable." : "Symbol.iterator is not defined.");
+};
 exports.__esModule = true;
 exports.SpinalUserManager = void 0;
 var sendXhr_1 = require("b6041b766727624c");
-var SpinalUserManager = /** @class */ function() {
+/** the values of a command, encoded for the old GET route (fallback only) */ function query(params) {
+    return Object.keys(params).map(function(k) {
+        return "".concat(k, "=").concat(encodeURIComponent(String(params[k])));
+    }).join('&');
+}
+/** the admin credentials of a command, for the POST body (adminId, adminPassword) and the old GET route (a, ap) */ function adminFields(admin) {
+    var _a;
+    if (!admin || admin.adminId == null || admin.adminId === '') return {
+        body: {},
+        get: {}
+    };
+    var id = String(admin.adminId);
+    var password = (_a = admin.adminPassword) !== null && _a !== void 0 ? _a : '';
+    return {
+        body: {
+            adminId: id,
+            adminPassword: password
+        },
+        get: {
+            a: id,
+            ap: password
+        }
+    };
+}
+/**
+ * Account commands of the hub. The user names and passwords go in the body of a POST (/api/..., hubs 4.0 and
+ * later), never in the URL: a URL ends up in the logs of the proxies and of the browser. When the web server in
+ * front of the hub does not forward the POST route yet (an old browser/http proxy answers 404 or 405), the command
+ * falls back to the old GET route once per page, with a warning, as long as `SpinalUserManager.getFallback` is true.
+ */ var SpinalUserManager = /** @class */ function() {
     function SpinalUserManager() {}
-    SpinalUserManager.get_user_id = function(options, username, password, success_callback, error_callback) {
-        if (error_callback === void 0) error_callback = null;
+    /** POST the command; the old GET route if the POST is refused by a proxy that does not know it */ SpinalUserManager._command = function(options, post, body, get, getParams) {
         return __awaiter(this, void 0, void 0, function() {
-            var get_cmd, response, error_1;
-            return __generator(this, function(_a) {
-                switch(_a.label){
+            var json, _a, _b, k, response, status_1;
+            var e_1, _c;
+            return __generator(this, function(_d) {
+                switch(_d.label){
                     case 0:
-                        get_cmd = "/get_user_id?u=".concat(username, "&p=").concat(password);
-                        _a.label = 1;
+                        json = {};
+                        try {
+                            for(_a = __values(Object.keys(body)), _b = _a.next(); !_b.done; _b = _a.next()){
+                                k = _b.value;
+                                json[k] = String(body[k]);
+                            }
+                        } catch (e_1_1) {
+                            e_1 = {
+                                error: e_1_1
+                            };
+                        } finally{
+                            try {
+                                if (_b && !_b.done && (_c = _a["return"])) _c.call(_a);
+                            } finally{
+                                if (e_1) throw e_1.error;
+                            }
+                        }
+                        _d.label = 1;
                     case 1:
-                        _a.trys.push([
+                        _d.trys.push([
                             1,
                             3,
                             ,
-                            4
+                            5
                         ]);
                         return [
                             4 /*yield*/ ,
-                            (0, sendXhr_1.sendXhr)(options, get_cmd, 'GET')
+                            (0, sendXhr_1.sendXhr)(options, "/api/".concat(post), 'POST', {
+                                'Content-Type': 'application/json'
+                            }, JSON.stringify(json))
                         ];
                     case 2:
-                        response = _a.sent();
+                        response = _d.sent();
+                        return [
+                            3 /*break*/ ,
+                            5
+                        ];
+                    case 3:
+                        status_1 = _d.sent();
+                        if (!SpinalUserManager.getFallback || status_1 !== 404 && status_1 !== 405) throw status_1;
+                        if (!SpinalUserManager.warned) {
+                            SpinalUserManager.warned = true;
+                            console.warn("spinal-core-connectorjs: /api/".concat(post, " is not forwarded to the hub (").concat(status_1, "): credentials sent in the URL (old route). Update the web server in front of the hub."));
+                        }
+                        return [
+                            4 /*yield*/ ,
+                            (0, sendXhr_1.sendXhr)(options, "/".concat(get, "?").concat(query(getParams)), 'GET')
+                        ];
+                    case 4:
+                        response = _d.sent();
+                        return [
+                            3 /*break*/ ,
+                            5
+                        ];
+                    case 5:
                         if (parseInt(response) === -1) throw new Error('command rejected by the server');
+                        return [
+                            2 /*return*/ ,
+                            response
+                        ];
+                }
+            });
+        });
+    };
+    SpinalUserManager._run = function(name, run, success_callback, error_callback) {
+        if (error_callback === void 0) error_callback = null;
+        return __awaiter(this, void 0, void 0, function() {
+            var response, error_1;
+            return __generator(this, function(_a) {
+                switch(_a.label){
+                    case 0:
+                        _a.trys.push([
+                            0,
+                            2,
+                            ,
+                            3
+                        ]);
+                        return [
+                            4 /*yield*/ ,
+                            run()
+                        ];
+                    case 1:
+                        response = _a.sent();
                         if (typeof success_callback === 'function') success_callback(response);
                         return [
                             2 /*return*/ ,
                             response
                         ];
-                    case 3:
+                    case 2:
                         error_1 = _a.sent();
-                        SpinalUserManager._if_error(error_callback, 'get_user_id', error_1);
+                        SpinalUserManager._if_error(error_callback, name, error_1);
                         return [
                             3 /*break*/ ,
-                            4
+                            3
                         ];
-                    case 4:
+                    case 3:
                         return [
                             2 /*return*/ 
                         ];
                 }
+            });
+        });
+    };
+    SpinalUserManager.get_user_id = function(options, username, password, success_callback, error_callback) {
+        if (error_callback === void 0) error_callback = null;
+        return __awaiter(this, void 0, void 0, function() {
+            return __generator(this, function(_a) {
+                return [
+                    2 /*return*/ ,
+                    SpinalUserManager._run('get_user_id', function() {
+                        return SpinalUserManager._command(options, 'user_id', {
+                            username: username,
+                            password: password
+                        }, 'get_user_id', {
+                            u: username,
+                            p: password
+                        });
+                    }, success_callback, error_callback)
+                ];
             });
         });
     };
     SpinalUserManager.get_admin_id = function(options, adminName, password, success_callback, error_callback) {
         if (error_callback === void 0) error_callback = null;
         return __awaiter(this, void 0, void 0, function() {
-            var get_cmd, response, error_2;
             return __generator(this, function(_a) {
-                switch(_a.label){
-                    case 0:
-                        get_cmd = "/get_admin_id?u=".concat(adminName, "&p=").concat(password);
-                        _a.label = 1;
-                    case 1:
-                        _a.trys.push([
-                            1,
-                            3,
-                            ,
-                            4
-                        ]);
-                        return [
-                            4 /*yield*/ ,
-                            (0, sendXhr_1.sendXhr)(options, get_cmd, 'GET')
-                        ];
-                    case 2:
-                        response = _a.sent();
-                        if (parseInt(response) === -1) throw new Error('command rejected by the server');
-                        if (typeof success_callback === 'function') success_callback(response);
-                        return [
-                            2 /*return*/ ,
-                            response
-                        ];
-                    case 3:
-                        error_2 = _a.sent();
-                        SpinalUserManager._if_error(error_callback, 'get_admin_id', error_2);
-                        return [
-                            3 /*break*/ ,
-                            4
-                        ];
-                    case 4:
-                        return [
-                            2 /*return*/ 
-                        ];
-                }
+                return [
+                    2 /*return*/ ,
+                    SpinalUserManager._run('get_admin_id', function() {
+                        return SpinalUserManager._command(options, 'admin_id', {
+                            username: adminName,
+                            password: password
+                        }, 'get_admin_id', {
+                            u: adminName,
+                            p: password
+                        });
+                    }, success_callback, error_callback)
+                ];
             });
         });
     };
-    SpinalUserManager.new_account = function(options, username, password, success_callback, error_callback) {
+    /**
+     * Creates the account `username`. The hubs from 4.2.16 (4.5.1, 4.6.1) need an admin for it: give `admin`
+     * ({ adminId, adminPassword }), after the callbacks so that the calls of before keep working (pass undefined for
+     * the callbacks you don't use). The answer: "<id> <home folder>"
+     */ SpinalUserManager.new_account = function(options, username, password, success_callback, error_callback, admin) {
         if (error_callback === void 0) error_callback = null;
         return __awaiter(this, void 0, void 0, function() {
-            var get_cmd, response, error_3;
+            var fields;
             return __generator(this, function(_a) {
-                switch(_a.label){
-                    case 0:
-                        get_cmd = "/get_new_account?e=".concat(username, "&p=").concat(password, "&cp=").concat(password);
-                        _a.label = 1;
-                    case 1:
-                        _a.trys.push([
-                            1,
-                            3,
-                            ,
-                            4
-                        ]);
-                        return [
-                            4 /*yield*/ ,
-                            (0, sendXhr_1.sendXhr)(options, get_cmd, 'GET')
-                        ];
-                    case 2:
-                        response = _a.sent();
-                        if (parseInt(response) === -1) throw new Error('command rejected by the server');
-                        if (typeof success_callback === 'function') success_callback(response);
-                        return [
-                            2 /*return*/ ,
-                            response
-                        ];
-                    case 3:
-                        error_3 = _a.sent();
-                        SpinalUserManager._if_error(error_callback, 'get_new_account', error_3);
-                        return [
-                            3 /*break*/ ,
-                            4
-                        ];
-                    case 4:
-                        return [
-                            2 /*return*/ 
-                        ];
-                }
+                fields = adminFields(admin);
+                return [
+                    2 /*return*/ ,
+                    SpinalUserManager._run('get_new_account', function() {
+                        return SpinalUserManager._command(options, 'new_account', __assign({
+                            username: username,
+                            password: password
+                        }, fields.body), 'get_new_account', __assign({
+                            e: username,
+                            p: password,
+                            cp: password
+                        }, fields.get));
+                    }, success_callback, error_callback)
+                ];
             });
         });
     };
     SpinalUserManager.change_password = function(options, user_id, password, newPassword, success_callback, error_callback) {
         if (error_callback === void 0) error_callback = null;
         return __awaiter(this, void 0, void 0, function() {
-            var get_cmd, response, error_4;
             return __generator(this, function(_a) {
-                switch(_a.label){
-                    case 0:
-                        get_cmd = "/get_change_user_password?e=".concat(user_id, "&op=").concat(password, "&np=").concat(newPassword, "&cp=").concat(newPassword);
-                        _a.label = 1;
-                    case 1:
-                        _a.trys.push([
-                            1,
-                            3,
-                            ,
-                            4
-                        ]);
-                        return [
-                            4 /*yield*/ ,
-                            (0, sendXhr_1.sendXhr)(options, get_cmd, 'GET')
-                        ];
-                    case 2:
-                        response = _a.sent();
-                        if (parseInt(response) === -1) throw new Error('command rejected by the server');
-                        if (typeof success_callback === 'function') success_callback(response);
-                        return [
-                            2 /*return*/ ,
-                            response
-                        ];
-                    case 3:
-                        error_4 = _a.sent();
-                        SpinalUserManager._if_error(error_callback, 'get_change_user_password', error_4);
-                        return [
-                            3 /*break*/ ,
-                            4
-                        ];
-                    case 4:
-                        return [
-                            2 /*return*/ 
-                        ];
-                }
+                return [
+                    2 /*return*/ ,
+                    SpinalUserManager._run('get_change_user_password', function() {
+                        return SpinalUserManager._command(options, 'change_user_password', {
+                            username: user_id,
+                            oldPassword: password,
+                            newPassword: newPassword
+                        }, 'get_change_user_password', {
+                            e: user_id,
+                            op: password,
+                            np: newPassword,
+                            cp: newPassword
+                        });
+                    }, success_callback, error_callback)
+                ];
             });
         });
     };
     SpinalUserManager.delete_account = function(options, userId, password, userNameToDelete, success_callback, error_callback) {
         if (error_callback === void 0) error_callback = null;
         return __awaiter(this, void 0, void 0, function() {
-            var get_cmd, response, error_5;
             return __generator(this, function(_a) {
-                switch(_a.label){
-                    case 0:
-                        get_cmd = "/get_delete_account?e=".concat(userNameToDelete, "&i=").concat(userId, "&p=").concat(password);
-                        _a.label = 1;
-                    case 1:
-                        _a.trys.push([
-                            1,
-                            3,
-                            ,
-                            4
-                        ]);
-                        return [
-                            4 /*yield*/ ,
-                            (0, sendXhr_1.sendXhr)(options, get_cmd, 'GET')
-                        ];
-                    case 2:
-                        response = _a.sent();
-                        if (parseInt(response) === -1) throw new Error('command rejected by the server');
-                        if (typeof success_callback === 'function') success_callback(response);
-                        return [
-                            2 /*return*/ ,
-                            response
-                        ];
-                    case 3:
-                        error_5 = _a.sent();
-                        SpinalUserManager._if_error(error_callback, 'get_delete_account', error_5);
-                        return [
-                            3 /*break*/ ,
-                            4
-                        ];
-                    case 4:
-                        return [
-                            2 /*return*/ 
-                        ];
-                }
+                return [
+                    2 /*return*/ ,
+                    SpinalUserManager._run('get_delete_account', function() {
+                        return SpinalUserManager._command(options, 'delete_account', {
+                            username: userNameToDelete,
+                            userId: userId,
+                            password: password
+                        }, 'get_delete_account', {
+                            e: userNameToDelete,
+                            i: userId,
+                            p: password
+                        });
+                    }, success_callback, error_callback)
+                ];
             });
         });
     };
-    SpinalUserManager.change_password_by_admin = function(options, targetUsername, targetPassword, adminUserId, adminPassword, success_callback, error_callback) {
+    /** admin == 168 (admin) */ SpinalUserManager.change_password_by_admin = function(options, targetUsername, targetPassword, adminUserId, adminPassword, success_callback, error_callback) {
         if (error_callback === void 0) error_callback = null;
         return __awaiter(this, void 0, void 0, function() {
-            var get_cmd, response, error_6;
             return __generator(this, function(_a) {
-                switch(_a.label){
-                    case 0:
-                        get_cmd = "/get_change_user_password_by_admin?u=".concat(targetUsername, "&np=").concat(targetPassword, "&a=").concat(adminUserId, "&ap=").concat(adminPassword);
-                        _a.label = 1;
-                    case 1:
-                        _a.trys.push([
-                            1,
-                            3,
-                            ,
-                            4
-                        ]);
-                        return [
-                            4 /*yield*/ ,
-                            (0, sendXhr_1.sendXhr)(options, get_cmd, 'GET')
-                        ];
-                    case 2:
-                        response = _a.sent();
-                        if (parseInt(response) === -1) throw new Error('command rejected by the server');
-                        if (typeof success_callback === 'function') success_callback(response);
-                        return [
-                            2 /*return*/ ,
-                            response
-                        ];
-                    case 3:
-                        error_6 = _a.sent();
-                        SpinalUserManager._if_error(error_callback, 'get_change_user_password_by_admin', error_6);
-                        return [
-                            3 /*break*/ ,
-                            4
-                        ];
-                    case 4:
-                        return [
-                            2 /*return*/ 
-                        ];
-                }
+                return [
+                    2 /*return*/ ,
+                    SpinalUserManager._run('get_change_user_password_by_admin', function() {
+                        return SpinalUserManager._command(options, 'change_user_password_by_admin', {
+                            targetUsername: targetUsername,
+                            newPassword: targetPassword,
+                            adminId: adminUserId,
+                            adminPassword: adminPassword
+                        }, 'get_change_user_password_by_admin', {
+                            u: targetUsername,
+                            np: targetPassword,
+                            a: adminUserId,
+                            ap: adminPassword
+                        });
+                    }, success_callback, error_callback)
+                ];
             });
         });
     };
-    SpinalUserManager.delete_account_by_admin = function(options, targetUsername, adminUserId, adminPassword, success_callback, error_callback) {
+    /** admin == 168 (admin) */ SpinalUserManager.delete_account_by_admin = function(options, targetUsername, adminUserId, adminPassword, success_callback, error_callback) {
         if (error_callback === void 0) error_callback = null;
         return __awaiter(this, void 0, void 0, function() {
-            var get_cmd, response, error_7;
             return __generator(this, function(_a) {
-                switch(_a.label){
-                    case 0:
-                        get_cmd = "/get_delete_account_by_admin?u=".concat(targetUsername, "&a=").concat(adminUserId, "&ap=").concat(adminPassword);
-                        _a.label = 1;
-                    case 1:
-                        _a.trys.push([
-                            1,
-                            3,
-                            ,
-                            4
-                        ]);
-                        return [
-                            4 /*yield*/ ,
-                            (0, sendXhr_1.sendXhr)(options, get_cmd, 'GET')
-                        ];
-                    case 2:
-                        response = _a.sent();
-                        if (parseInt(response) === -1) throw new Error('command rejected by the server');
-                        if (typeof success_callback === 'function') success_callback(response);
-                        return [
-                            2 /*return*/ ,
-                            response
-                        ];
-                    case 3:
-                        error_7 = _a.sent();
-                        SpinalUserManager._if_error(error_callback, 'get_delete_account_by_admin', error_7);
-                        return [
-                            3 /*break*/ ,
-                            4
-                        ];
-                    case 4:
-                        return [
-                            2 /*return*/ 
-                        ];
-                }
+                return [
+                    2 /*return*/ ,
+                    SpinalUserManager._run('get_delete_account_by_admin', function() {
+                        return SpinalUserManager._command(options, 'delete_account_by_admin', {
+                            targetUsername: targetUsername,
+                            adminId: adminUserId,
+                            adminPassword: adminPassword
+                        }, 'get_delete_account_by_admin', {
+                            u: targetUsername,
+                            a: adminUserId,
+                            ap: adminPassword
+                        });
+                    }, success_callback, error_callback)
+                ];
             });
         });
     };
-    SpinalUserManager.change_account_rights_by_admin = function(options, targetUsername, targetAcountRight, adminUserId, adminPassword, success_callback, error_callback) {
+    /** admin == 168 (admin). The old GET route expects r= (the connector sent ri=, refused by the hub) */ SpinalUserManager.change_account_rights_by_admin = function(options, targetUsername, targetAcountRight, adminUserId, adminPassword, success_callback, error_callback) {
         if (error_callback === void 0) error_callback = null;
         return __awaiter(this, void 0, void 0, function() {
-            var get_cmd, response, error_8;
             return __generator(this, function(_a) {
-                switch(_a.label){
-                    case 0:
-                        get_cmd = "/get_change_account_rights_by_admin?u=".concat(targetUsername, "&ri=").concat(targetAcountRight, "&a=").concat(adminUserId, "&ap=").concat(adminPassword);
-                        _a.label = 1;
-                    case 1:
-                        _a.trys.push([
-                            1,
-                            3,
-                            ,
-                            4
-                        ]);
-                        return [
-                            4 /*yield*/ ,
-                            (0, sendXhr_1.sendXhr)(options, get_cmd, 'GET')
-                        ];
-                    case 2:
-                        response = _a.sent();
-                        if (parseInt(response) === -1) throw new Error('command rejected by the server');
-                        if (typeof success_callback === 'function') success_callback(response);
-                        return [
-                            2 /*return*/ ,
-                            response
-                        ];
-                    case 3:
-                        error_8 = _a.sent();
-                        SpinalUserManager._if_error(error_callback, 'get_change_account_rights_by_admin', error_8);
-                        return [
-                            3 /*break*/ ,
-                            4
-                        ];
-                    case 4:
-                        return [
-                            2 /*return*/ 
-                        ];
-                }
+                return [
+                    2 /*return*/ ,
+                    SpinalUserManager._run('get_change_account_rights_by_admin', function() {
+                        return SpinalUserManager._command(options, 'change_account_rights_by_admin', {
+                            targetUsername: targetUsername,
+                            rights: targetAcountRight,
+                            adminId: adminUserId,
+                            adminPassword: adminPassword
+                        }, 'get_change_account_rights_by_admin', {
+                            u: targetUsername,
+                            r: targetAcountRight,
+                            a: adminUserId,
+                            ap: adminPassword
+                        });
+                    }, success_callback, error_callback)
+                ];
             });
         });
     };
@@ -60729,6 +62190,8 @@ var SpinalUserManager = /** @class */ function() {
         if (error_callback !== null) return error_callback(response);
         else return console.log('Error on ' + fun + ' and the error_callback was not set.');
     };
+    /** use the old GET routes (credentials in the URL) when the POST route is not reachable; false: never */ SpinalUserManager.getFallback = true;
+    SpinalUserManager.warned = false;
     return SpinalUserManager;
 }();
 exports.SpinalUserManager = SpinalUserManager;
@@ -102441,7 +103904,7 @@ parcelHelpers.exportAll(_d3Voronoi, exports);
 var _d3Zoom = require("d3-zoom");
 parcelHelpers.exportAll(_d3Zoom, exports);
 
-},{"./build/package":"3BuBL","d3-array":"lSpzu","d3-axis":"fcrxU","d3-brush":"ajsY1","d3-chord":"icpCN","d3-collection":"jhwuO","d3-color":"54QTD","d3-dispatch":"dWfQj","d3-drag":"cN0cO","d3-dsv":"cfl52","d3-ease":"bdWDo","d3-force":"ku59I","d3-format":"fr4vO","d3-geo":"dTHsO","d3-hierarchy":"hqGns","d3-interpolate":"1kkEf","d3-path":"g4EEy","d3-polygon":"fWSoJ","d3-quadtree":"duYpg","d3-queue":"hRyOn","d3-random":"79EC5","d3-request":"gCY2q","d3-scale":"hbHMa","d3-selection":"7CU02","d3-shape":"3oAFQ","d3-time":"90zqM","d3-time-format":"hUeXU","d3-timer":"1kvL6","d3-transition":"aIGmc","d3-voronoi":"20M6W","d3-zoom":"hcgJI","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"3BuBL":[function(require,module,exports,__globalThis) {
+},{"./build/package":"3BuBL","d3-array":"lSpzu","d3-axis":"fcrxU","d3-brush":"ajsY1","d3-chord":"icpCN","d3-collection":"jhwuO","d3-color":"6IavJ","d3-dispatch":"dWfQj","d3-drag":"cN0cO","d3-dsv":"cfl52","d3-ease":"bdWDo","d3-force":"ku59I","d3-format":"fr4vO","d3-geo":"dTHsO","d3-hierarchy":"hqGns","d3-interpolate":"1kkEf","d3-path":"g4EEy","d3-polygon":"fWSoJ","d3-quadtree":"duYpg","d3-queue":"hRyOn","d3-random":"79EC5","d3-request":"gCY2q","d3-scale":"hbHMa","d3-selection":"7CU02","d3-shape":"3oAFQ","d3-time":"90zqM","d3-time-format":"hUeXU","d3-timer":"1kvL6","d3-transition":"aIGmc","d3-voronoi":"20M6W","d3-zoom":"hcgJI","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"3BuBL":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "name", ()=>name);
@@ -105276,31 +106739,67 @@ var _stringDefault = parcelHelpers.interopDefault(_string);
 var _constant = require("./constant");
 var _constantDefault = parcelHelpers.interopDefault(_constant);
 
-},{"d3-color":"54QTD","./rgb":"43NB9","./array":"kTm7L","./date":"40Vo8","./number":"fztJf","./object":"ibXar","./string":"ky18N","./constant":"kmuOp","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"54QTD":[function(require,module,exports,__globalThis) {
-// https://d3js.org/d3-color/ v3.1.1 Copyright 2010-2026 Mike Bostock
+},{"d3-color":"6IavJ","./rgb":"43NB9","./array":"kTm7L","./date":"40Vo8","./number":"fztJf","./object":"ibXar","./string":"ky18N","./constant":"kmuOp","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"6IavJ":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
-parcelHelpers.export(exports, "color", ()=>color);
-parcelHelpers.export(exports, "cubehelix", ()=>cubehelix);
-parcelHelpers.export(exports, "gray", ()=>gray);
-parcelHelpers.export(exports, "hcl", ()=>hcl);
-parcelHelpers.export(exports, "hsl", ()=>hsl);
-parcelHelpers.export(exports, "lab", ()=>lab);
-parcelHelpers.export(exports, "lch", ()=>lch);
+parcelHelpers.export(exports, "color", ()=>(0, _colorDefault.default));
+parcelHelpers.export(exports, "rgb", ()=>(0, _color.rgb));
+parcelHelpers.export(exports, "hsl", ()=>(0, _color.hsl));
+parcelHelpers.export(exports, "lab", ()=>(0, _labDefault.default));
+parcelHelpers.export(exports, "hcl", ()=>(0, _lab.hcl));
+parcelHelpers.export(exports, "cubehelix", ()=>(0, _cubehelixDefault.default));
+var _color = require("./src/color");
+var _colorDefault = parcelHelpers.interopDefault(_color);
+var _lab = require("./src/lab");
+var _labDefault = parcelHelpers.interopDefault(_lab);
+var _cubehelix = require("./src/cubehelix");
+var _cubehelixDefault = parcelHelpers.interopDefault(_cubehelix);
+
+},{"./src/color":"2J3RF","./src/lab":"45yaM","./src/cubehelix":"anCEh","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"2J3RF":[function(require,module,exports,__globalThis) {
+var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
+parcelHelpers.defineInteropFlag(exports);
+parcelHelpers.export(exports, "Color", ()=>Color);
+parcelHelpers.export(exports, "darker", ()=>darker);
+parcelHelpers.export(exports, "brighter", ()=>brighter);
+parcelHelpers.export(exports, "default", ()=>color);
+parcelHelpers.export(exports, "rgbConvert", ()=>rgbConvert);
 parcelHelpers.export(exports, "rgb", ()=>rgb);
-function define(constructor, factory, prototype) {
-    constructor.prototype = factory.prototype = prototype;
-    prototype.constructor = constructor;
-}
-function extend(parent, definition) {
-    var prototype = Object.create(parent.prototype);
-    for(var key in definition)prototype[key] = definition[key];
-    return prototype;
-}
+parcelHelpers.export(exports, "Rgb", ()=>Rgb);
+parcelHelpers.export(exports, "hslConvert", ()=>hslConvert);
+parcelHelpers.export(exports, "hsl", ()=>hsl);
+var _define = require("./define");
+var _defineDefault = parcelHelpers.interopDefault(_define);
 function Color() {}
 var darker = 0.7;
 var brighter = 1 / darker;
-var reI = "\\s*([+-]?\\d+)\\s*", reN = "\\s*([+-]?(?:\\d*\\.)?\\d+(?:[eE][+-]?\\d+)?)\\s*", reP = "\\s*([+-]?(?:\\d*\\.)?\\d+(?:[eE][+-]?\\d+)?)%\\s*", reHex = /^#([0-9a-f]{3,8})$/, reRgbInteger = new RegExp(`^rgb\\(${reI},${reI},${reI}\\)$`), reRgbPercent = new RegExp(`^rgb\\(${reP},${reP},${reP}\\)$`), reRgbaInteger = new RegExp(`^rgba\\(${reI},${reI},${reI},${reN}\\)$`), reRgbaPercent = new RegExp(`^rgba\\(${reP},${reP},${reP},${reN}\\)$`), reHslPercent = new RegExp(`^hsl\\(${reN},${reP},${reP}\\)$`), reHslaPercent = new RegExp(`^hsla\\(${reN},${reP},${reP},${reN}\\)$`);
+var reI = "\\s*([+-]?\\d+)\\s*", reN = "\\s*([+-]?\\d*\\.?\\d+(?:[eE][+-]?\\d+)?)\\s*", reP = "\\s*([+-]?\\d*\\.?\\d+(?:[eE][+-]?\\d+)?)%\\s*", reHex3 = /^#([0-9a-f]{3})$/, reHex6 = /^#([0-9a-f]{6})$/, reRgbInteger = new RegExp("^rgb\\(" + [
+    reI,
+    reI,
+    reI
+] + "\\)$"), reRgbPercent = new RegExp("^rgb\\(" + [
+    reP,
+    reP,
+    reP
+] + "\\)$"), reRgbaInteger = new RegExp("^rgba\\(" + [
+    reI,
+    reI,
+    reI,
+    reN
+] + "\\)$"), reRgbaPercent = new RegExp("^rgba\\(" + [
+    reP,
+    reP,
+    reP,
+    reN
+] + "\\)$"), reHslPercent = new RegExp("^hsl\\(" + [
+    reN,
+    reP,
+    reP
+] + "\\)$"), reHslaPercent = new RegExp("^hsla\\(" + [
+    reN,
+    reP,
+    reP,
+    reN
+] + "\\)$");
 var named = {
     aliceblue: 0xf0f8ff,
     antiquewhite: 0xfaebd7,
@@ -105451,48 +106950,26 @@ var named = {
     yellow: 0xffff00,
     yellowgreen: 0x9acd32
 };
-define(Color, color, {
-    copy (channels) {
-        return Object.assign(new this.constructor, this, channels);
-    },
-    displayable () {
+(0, _defineDefault.default)(Color, color, {
+    displayable: function() {
         return this.rgb().displayable();
     },
-    hex: color_formatHex,
-    formatHex: color_formatHex,
-    formatHex8: color_formatHex8,
-    formatHsl: color_formatHsl,
-    formatRgb: color_formatRgb,
-    toString: color_formatRgb
+    toString: function() {
+        return this.rgb() + "";
+    }
 });
-function color_formatHex() {
-    return this.rgb().formatHex();
-}
-function color_formatHex8() {
-    return this.rgb().formatHex8();
-}
-function color_formatHsl() {
-    return hslConvert(this).formatHsl();
-}
-function color_formatRgb() {
-    return this.rgb().formatRgb();
-}
 function color(format) {
-    var m, l;
+    var m;
     format = (format + "").trim().toLowerCase();
-    return (m = reHex.exec(format)) ? (l = m[1].length, m = parseInt(m[1], 16), l === 6 ? rgbn(m) // #ff0000
-     : l === 3 ? new Rgb(m >> 8 & 0xf | m >> 4 & 0xf0, m >> 4 & 0xf | m & 0xf0, (m & 0xf) << 4 | m & 0xf, 1) // #f00
-     : l === 8 ? rgba(m >> 24 & 0xff, m >> 16 & 0xff, m >> 8 & 0xff, (m & 0xff) / 0xff) // #ff000000
-     : l === 4 ? rgba(m >> 12 & 0xf | m >> 8 & 0xf0, m >> 8 & 0xf | m >> 4 & 0xf0, m >> 4 & 0xf | m & 0xf0, ((m & 0xf) << 4 | m & 0xf) / 0xff) // #f000
-     : null // invalid hex
-    ) : (m = reRgbInteger.exec(format)) ? new Rgb(m[1], m[2], m[3], 1) // rgb(255, 0, 0)
+    return (m = reHex3.exec(format)) ? (m = parseInt(m[1], 16), new Rgb(m >> 8 & 0xf | m >> 4 & 0x0f0, m >> 4 & 0xf | m & 0xf0, (m & 0xf) << 4 | m & 0xf, 1) // #f00
+    ) : (m = reHex6.exec(format)) ? rgbn(parseInt(m[1], 16)) // #ff0000
+     : (m = reRgbInteger.exec(format)) ? new Rgb(m[1], m[2], m[3], 1) // rgb(255, 0, 0)
      : (m = reRgbPercent.exec(format)) ? new Rgb(m[1] * 255 / 100, m[2] * 255 / 100, m[3] * 255 / 100, 1) // rgb(100%, 0%, 0%)
      : (m = reRgbaInteger.exec(format)) ? rgba(m[1], m[2], m[3], m[4]) // rgba(255, 0, 0, 1)
      : (m = reRgbaPercent.exec(format)) ? rgba(m[1] * 255 / 100, m[2] * 255 / 100, m[3] * 255 / 100, m[4]) // rgb(100%, 0%, 0%, 1)
      : (m = reHslPercent.exec(format)) ? hsla(m[1], m[2] / 100, m[3] / 100, 1) // hsl(120, 50%, 50%)
      : (m = reHslaPercent.exec(format)) ? hsla(m[1], m[2] / 100, m[3] / 100, m[4]) // hsla(120, 50%, 50%, 1)
-     : named.hasOwnProperty(format) ? rgbn(named[format]) // eslint-disable-line no-prototype-builtins
-     : format === "transparent" ? new Rgb(NaN, NaN, NaN, 0) : null;
+     : named.hasOwnProperty(format) ? rgbn(named[format]) : format === "transparent" ? new Rgb(NaN, NaN, NaN, 0) : null;
 }
 function rgbn(n) {
     return new Rgb(n >> 16 & 0xff, n >> 8 & 0xff, n & 0xff, 1);
@@ -105516,50 +106993,27 @@ function Rgb(r, g, b, opacity) {
     this.b = +b;
     this.opacity = +opacity;
 }
-define(Rgb, rgb, extend(Color, {
-    brighter (k) {
+(0, _defineDefault.default)(Rgb, rgb, (0, _define.extend)(Color, {
+    brighter: function(k) {
         k = k == null ? brighter : Math.pow(brighter, k);
         return new Rgb(this.r * k, this.g * k, this.b * k, this.opacity);
     },
-    darker (k) {
+    darker: function(k) {
         k = k == null ? darker : Math.pow(darker, k);
         return new Rgb(this.r * k, this.g * k, this.b * k, this.opacity);
     },
-    rgb () {
+    rgb: function() {
         return this;
     },
-    clamp () {
-        return new Rgb(clampi(this.r), clampi(this.g), clampi(this.b), clampa(this.opacity));
+    displayable: function() {
+        return 0 <= this.r && this.r <= 255 && 0 <= this.g && this.g <= 255 && 0 <= this.b && this.b <= 255 && 0 <= this.opacity && this.opacity <= 1;
     },
-    displayable () {
-        return -0.5 <= this.r && this.r < 255.5 && -0.5 <= this.g && this.g < 255.5 && -0.5 <= this.b && this.b < 255.5 && 0 <= this.opacity && this.opacity <= 1;
-    },
-    hex: rgb_formatHex,
-    formatHex: rgb_formatHex,
-    formatHex8: rgb_formatHex8,
-    formatRgb: rgb_formatRgb,
-    toString: rgb_formatRgb
+    toString: function() {
+        var a = this.opacity;
+        a = isNaN(a) ? 1 : Math.max(0, Math.min(1, a));
+        return (a === 1 ? "rgb(" : "rgba(") + Math.max(0, Math.min(255, Math.round(this.r) || 0)) + ", " + Math.max(0, Math.min(255, Math.round(this.g) || 0)) + ", " + Math.max(0, Math.min(255, Math.round(this.b) || 0)) + (a === 1 ? ")" : ", " + a + ")");
+    }
 }));
-function rgb_formatHex() {
-    return `#${hex(this.r)}${hex(this.g)}${hex(this.b)}`;
-}
-function rgb_formatHex8() {
-    return `#${hex(this.r)}${hex(this.g)}${hex(this.b)}${hex((isNaN(this.opacity) ? 1 : this.opacity) * 255)}`;
-}
-function rgb_formatRgb() {
-    const a = clampa(this.opacity);
-    return `${a === 1 ? "rgb(" : "rgba("}${clampi(this.r)}, ${clampi(this.g)}, ${clampi(this.b)}${a === 1 ? ")" : `, ${a})`}`;
-}
-function clampa(opacity) {
-    return isNaN(opacity) ? 1 : Math.max(0, Math.min(1, opacity));
-}
-function clampi(value) {
-    return Math.max(0, Math.min(255, Math.round(value) || 0));
-}
-function hex(value) {
-    value = clampi(value);
-    return (value < 16 ? "0" : "") + value.toString(16);
-}
 function hsla(h, s, l, a) {
     if (a <= 0) h = s = l = NaN;
     else if (l <= 0 || l >= 1) h = s = NaN;
@@ -105591,58 +107045,62 @@ function Hsl(h, s, l, opacity) {
     this.l = +l;
     this.opacity = +opacity;
 }
-define(Hsl, hsl, extend(Color, {
-    brighter (k) {
+(0, _defineDefault.default)(Hsl, hsl, (0, _define.extend)(Color, {
+    brighter: function(k) {
         k = k == null ? brighter : Math.pow(brighter, k);
         return new Hsl(this.h, this.s, this.l * k, this.opacity);
     },
-    darker (k) {
+    darker: function(k) {
         k = k == null ? darker : Math.pow(darker, k);
         return new Hsl(this.h, this.s, this.l * k, this.opacity);
     },
-    rgb () {
+    rgb: function() {
         var h = this.h % 360 + (this.h < 0) * 360, s = isNaN(h) || isNaN(this.s) ? 0 : this.s, l = this.l, m2 = l + (l < 0.5 ? l : 1 - l) * s, m1 = 2 * l - m2;
         return new Rgb(hsl2rgb(h >= 240 ? h - 240 : h + 120, m1, m2), hsl2rgb(h, m1, m2), hsl2rgb(h < 120 ? h + 240 : h - 120, m1, m2), this.opacity);
     },
-    clamp () {
-        return new Hsl(clamph(this.h), clampt(this.s), clampt(this.l), clampa(this.opacity));
-    },
-    displayable () {
+    displayable: function() {
         return (0 <= this.s && this.s <= 1 || isNaN(this.s)) && 0 <= this.l && this.l <= 1 && 0 <= this.opacity && this.opacity <= 1;
-    },
-    formatHsl () {
-        const a = clampa(this.opacity);
-        return `${a === 1 ? "hsl(" : "hsla("}${clamph(this.h)}, ${clampt(this.s) * 100}%, ${clampt(this.l) * 100}%${a === 1 ? ")" : `, ${a})`}`;
     }
 }));
-function clamph(value) {
-    value = (value || 0) % 360;
-    return value < 0 ? value + 360 : value;
-}
-function clampt(value) {
-    return Math.max(0, Math.min(1, value || 0));
-}
 /* From FvD 13.37, CSS Color Module Level 3 */ function hsl2rgb(h, m1, m2) {
     return (h < 60 ? m1 + (m2 - m1) * h / 60 : h < 180 ? m2 : h < 240 ? m1 + (m2 - m1) * (240 - h) / 60 : m1) * 255;
 }
-const radians = Math.PI / 180;
-const degrees = 180 / Math.PI;
-// https://observablehq.com/@mbostock/lab-and-rgb
-const K = 18, Xn = 0.96422, Yn = 1, Zn = 0.82521, t0 = 4 / 29, t1 = 6 / 29, t2 = 3 * t1 * t1, t3 = t1 * t1 * t1;
+
+},{"./define":"8vwi4","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"8vwi4":[function(require,module,exports,__globalThis) {
+var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
+parcelHelpers.defineInteropFlag(exports);
+parcelHelpers.export(exports, "default", ()=>function(constructor, factory, prototype) {
+        constructor.prototype = factory.prototype = prototype;
+        prototype.constructor = constructor;
+    });
+parcelHelpers.export(exports, "extend", ()=>extend);
+function extend(parent, definition) {
+    var prototype = Object.create(parent.prototype);
+    for(var key in definition)prototype[key] = definition[key];
+    return prototype;
+}
+
+},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"45yaM":[function(require,module,exports,__globalThis) {
+var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
+parcelHelpers.defineInteropFlag(exports);
+parcelHelpers.export(exports, "default", ()=>lab);
+parcelHelpers.export(exports, "Lab", ()=>Lab);
+parcelHelpers.export(exports, "hcl", ()=>hcl);
+parcelHelpers.export(exports, "Hcl", ()=>Hcl);
+var _define = require("./define");
+var _defineDefault = parcelHelpers.interopDefault(_define);
+var _color = require("./color");
+var _math = require("./math");
+var Kn = 18, Xn = 0.950470, Yn = 1, Zn = 1.088830, t0 = 4 / 29, t1 = 6 / 29, t2 = 3 * t1 * t1, t3 = t1 * t1 * t1;
 function labConvert(o) {
     if (o instanceof Lab) return new Lab(o.l, o.a, o.b, o.opacity);
-    if (o instanceof Hcl) return hcl2lab(o);
-    if (!(o instanceof Rgb)) o = rgbConvert(o);
-    var r = rgb2lrgb(o.r), g = rgb2lrgb(o.g), b = rgb2lrgb(o.b), y = xyz2lab((0.2225045 * r + 0.7168786 * g + 0.0606169 * b) / Yn), x, z;
-    if (r === g && g === b) x = z = y;
-    else {
-        x = xyz2lab((0.4360747 * r + 0.3850649 * g + 0.1430804 * b) / Xn);
-        z = xyz2lab((0.0139322 * r + 0.0971045 * g + 0.7141733 * b) / Zn);
+    if (o instanceof Hcl) {
+        var h = o.h * (0, _math.deg2rad);
+        return new Lab(o.l, Math.cos(h) * o.c, Math.sin(h) * o.c, o.opacity);
     }
+    if (!(o instanceof (0, _color.Rgb))) o = (0, _color.rgbConvert)(o);
+    var b = rgb2xyz(o.r), a = rgb2xyz(o.g), l = rgb2xyz(o.b), x = xyz2lab((0.4124564 * b + 0.3575761 * a + 0.1804375 * l) / Xn), y = xyz2lab((0.2126729 * b + 0.7151522 * a + 0.0721750 * l) / Yn), z = xyz2lab((0.0193339 * b + 0.1191920 * a + 0.9503041 * l) / Zn);
     return new Lab(116 * y - 16, 500 * (x - y), 200 * (y - z), o.opacity);
-}
-function gray(l, opacity) {
-    return new Lab(l, 0, 0, opacity == null ? 1 : opacity);
 }
 function lab(l, a, b, opacity) {
     return arguments.length === 1 ? labConvert(l) : new Lab(l, a, b, opacity == null ? 1 : opacity);
@@ -105653,19 +107111,19 @@ function Lab(l, a, b, opacity) {
     this.b = +b;
     this.opacity = +opacity;
 }
-define(Lab, lab, extend(Color, {
-    brighter (k) {
-        return new Lab(this.l + K * (k == null ? 1 : k), this.a, this.b, this.opacity);
+(0, _defineDefault.default)(Lab, lab, (0, _define.extend)((0, _color.Color), {
+    brighter: function(k) {
+        return new Lab(this.l + Kn * (k == null ? 1 : k), this.a, this.b, this.opacity);
     },
-    darker (k) {
-        return new Lab(this.l - K * (k == null ? 1 : k), this.a, this.b, this.opacity);
+    darker: function(k) {
+        return new Lab(this.l - Kn * (k == null ? 1 : k), this.a, this.b, this.opacity);
     },
-    rgb () {
+    rgb: function() {
         var y = (this.l + 16) / 116, x = isNaN(this.a) ? y : y + this.a / 500, z = isNaN(this.b) ? y : y - this.b / 200;
-        x = Xn * lab2xyz(x);
         y = Yn * lab2xyz(y);
+        x = Xn * lab2xyz(x);
         z = Zn * lab2xyz(z);
-        return new Rgb(lrgb2rgb(3.1338561 * x - 1.6168667 * y - 0.4906146 * z), lrgb2rgb(-0.9787684 * x + 1.9161415 * y + 0.0334540 * z), lrgb2rgb(0.0719453 * x - 0.2289914 * y + 1.4052427 * z), this.opacity);
+        return new (0, _color.Rgb)(xyz2rgb(3.2404542 * x - 1.5371385 * y - 0.4985314 * z), xyz2rgb(-0.969266 * x + 1.8760108 * y + 0.0415560 * z), xyz2rgb(0.0556434 * x - 0.2040259 * y + 1.0572252 * z), this.opacity);
     }
 }));
 function xyz2lab(t) {
@@ -105674,21 +107132,17 @@ function xyz2lab(t) {
 function lab2xyz(t) {
     return t > t1 ? t * t * t : t2 * (t - t0);
 }
-function lrgb2rgb(x) {
+function xyz2rgb(x) {
     return 255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055);
 }
-function rgb2lrgb(x) {
+function rgb2xyz(x) {
     return (x /= 255) <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
 }
 function hclConvert(o) {
     if (o instanceof Hcl) return new Hcl(o.h, o.c, o.l, o.opacity);
     if (!(o instanceof Lab)) o = labConvert(o);
-    if (o.a === 0 && o.b === 0) return new Hcl(NaN, 0 < o.l && o.l < 100 ? 0 : NaN, o.l, o.opacity);
-    var h = Math.atan2(o.b, o.a) * degrees;
+    var h = Math.atan2(o.b, o.a) * (0, _math.rad2deg);
     return new Hcl(h < 0 ? h + 360 : h, Math.sqrt(o.a * o.a + o.b * o.b), o.l, o.opacity);
-}
-function lch(l, c, h, opacity) {
-    return arguments.length === 1 ? hclConvert(l) : new Hcl(h, c, l, opacity == null ? 1 : opacity);
 }
 function hcl(h, c, l, opacity) {
     return arguments.length === 1 ? hclConvert(h) : new Hcl(h, c, l, opacity == null ? 1 : opacity);
@@ -105699,27 +107153,40 @@ function Hcl(h, c, l, opacity) {
     this.l = +l;
     this.opacity = +opacity;
 }
-function hcl2lab(o) {
-    if (isNaN(o.h)) return new Lab(o.l, 0, 0, o.opacity);
-    var h = o.h * radians;
-    return new Lab(o.l, Math.cos(h) * o.c, Math.sin(h) * o.c, o.opacity);
-}
-define(Hcl, hcl, extend(Color, {
-    brighter (k) {
-        return new Hcl(this.h, this.c, this.l + K * (k == null ? 1 : k), this.opacity);
+(0, _defineDefault.default)(Hcl, hcl, (0, _define.extend)((0, _color.Color), {
+    brighter: function(k) {
+        return new Hcl(this.h, this.c, this.l + Kn * (k == null ? 1 : k), this.opacity);
     },
-    darker (k) {
-        return new Hcl(this.h, this.c, this.l - K * (k == null ? 1 : k), this.opacity);
+    darker: function(k) {
+        return new Hcl(this.h, this.c, this.l - Kn * (k == null ? 1 : k), this.opacity);
     },
-    rgb () {
-        return hcl2lab(this).rgb();
+    rgb: function() {
+        return labConvert(this).rgb();
     }
 }));
+
+},{"./define":"8vwi4","./color":"2J3RF","./math":"f8Qbu","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"f8Qbu":[function(require,module,exports,__globalThis) {
+var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
+parcelHelpers.defineInteropFlag(exports);
+parcelHelpers.export(exports, "deg2rad", ()=>deg2rad);
+parcelHelpers.export(exports, "rad2deg", ()=>rad2deg);
+var deg2rad = Math.PI / 180;
+var rad2deg = 180 / Math.PI;
+
+},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"anCEh":[function(require,module,exports,__globalThis) {
+var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
+parcelHelpers.defineInteropFlag(exports);
+parcelHelpers.export(exports, "default", ()=>cubehelix);
+parcelHelpers.export(exports, "Cubehelix", ()=>Cubehelix);
+var _define = require("./define");
+var _defineDefault = parcelHelpers.interopDefault(_define);
+var _color = require("./color");
+var _math = require("./math");
 var A = -0.14861, B = 1.78277, C = -0.29227, D = -0.90649, E = 1.97294, ED = E * D, EB = E * B, BC_DA = B * C - D * A;
 function cubehelixConvert(o) {
     if (o instanceof Cubehelix) return new Cubehelix(o.h, o.s, o.l, o.opacity);
-    if (!(o instanceof Rgb)) o = rgbConvert(o);
-    var r = o.r / 255, g = o.g / 255, b = o.b / 255, l = (BC_DA * b + ED * r - EB * g) / (BC_DA + ED - EB), bl = b - l, k = (E * (g - l) - C * bl) / D, s = Math.sqrt(k * k + bl * bl) / (E * l * (1 - l)), h = s ? Math.atan2(k, bl) * degrees - 120 : NaN;
+    if (!(o instanceof (0, _color.Rgb))) o = (0, _color.rgbConvert)(o);
+    var r = o.r / 255, g = o.g / 255, b = o.b / 255, l = (BC_DA * b + ED * r - EB * g) / (BC_DA + ED - EB), bl = b - l, k = (E * (g - l) - C * bl) / D, s = Math.sqrt(k * k + bl * bl) / (E * l * (1 - l)), h = s ? Math.atan2(k, bl) * (0, _math.rad2deg) - 120 : NaN;
     return new Cubehelix(h < 0 ? h + 360 : h, s, l, o.opacity);
 }
 function cubehelix(h, s, l, opacity) {
@@ -105731,22 +107198,22 @@ function Cubehelix(h, s, l, opacity) {
     this.l = +l;
     this.opacity = +opacity;
 }
-define(Cubehelix, cubehelix, extend(Color, {
-    brighter (k) {
-        k = k == null ? brighter : Math.pow(brighter, k);
+(0, _defineDefault.default)(Cubehelix, cubehelix, (0, _define.extend)((0, _color.Color), {
+    brighter: function(k) {
+        k = k == null ? (0, _color.brighter) : Math.pow((0, _color.brighter), k);
         return new Cubehelix(this.h, this.s, this.l * k, this.opacity);
     },
-    darker (k) {
-        k = k == null ? darker : Math.pow(darker, k);
+    darker: function(k) {
+        k = k == null ? (0, _color.darker) : Math.pow((0, _color.darker), k);
         return new Cubehelix(this.h, this.s, this.l * k, this.opacity);
     },
-    rgb () {
-        var h = isNaN(this.h) ? 0 : (this.h + 120) * radians, l = +this.l, a = isNaN(this.s) ? 0 : this.s * l * (1 - l), cosh = Math.cos(h), sinh = Math.sin(h);
-        return new Rgb(255 * (l + a * (A * cosh + B * sinh)), 255 * (l + a * (C * cosh + D * sinh)), 255 * (l + a * (E * cosh)), this.opacity);
+    rgb: function() {
+        var h = isNaN(this.h) ? 0 : (this.h + 120) * (0, _math.deg2rad), l = +this.l, a = isNaN(this.s) ? 0 : this.s * l * (1 - l), cosh = Math.cos(h), sinh = Math.sin(h);
+        return new (0, _color.Rgb)(255 * (l + a * (A * cosh + B * sinh)), 255 * (l + a * (C * cosh + D * sinh)), 255 * (l + a * (E * cosh)), this.opacity);
     }
 }));
 
-},{"@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"43NB9":[function(require,module,exports,__globalThis) {
+},{"./define":"8vwi4","./color":"2J3RF","./math":"f8Qbu","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"43NB9":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "rgbBasis", ()=>rgbBasis);
@@ -105797,7 +107264,7 @@ function rgbSpline(spline) {
 var rgbBasis = rgbSpline((0, _basisDefault.default));
 var rgbBasisClosed = rgbSpline((0, _basisClosedDefault.default));
 
-},{"d3-color":"54QTD","./basis":"gg902","./basisClosed":"5Umi5","./color":"a8b81","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"gg902":[function(require,module,exports,__globalThis) {
+},{"d3-color":"6IavJ","./basis":"gg902","./basisClosed":"5Umi5","./color":"a8b81","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"gg902":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "basis", ()=>basis);
@@ -106170,7 +107637,7 @@ function hsl(hue) {
 exports.default = hsl((0, _color.hue));
 var hslLong = hsl((0, _colorDefault.default));
 
-},{"d3-color":"54QTD","./color":"a8b81","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"eIoYQ":[function(require,module,exports,__globalThis) {
+},{"d3-color":"6IavJ","./color":"a8b81","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"eIoYQ":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "default", ()=>lab);
@@ -106188,7 +107655,7 @@ function lab(start, end) {
     };
 }
 
-},{"d3-color":"54QTD","./color":"a8b81","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"1UF3q":[function(require,module,exports,__globalThis) {
+},{"d3-color":"6IavJ","./color":"a8b81","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"1UF3q":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "hclLong", ()=>hclLong);
@@ -106210,7 +107677,7 @@ function hcl(hue) {
 exports.default = hcl((0, _color.hue));
 var hclLong = hcl((0, _colorDefault.default));
 
-},{"d3-color":"54QTD","./color":"a8b81","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hnqgd":[function(require,module,exports,__globalThis) {
+},{"d3-color":"6IavJ","./color":"a8b81","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"hnqgd":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "cubehelixLong", ()=>cubehelixLong);
@@ -106237,7 +107704,7 @@ function cubehelix(hue) {
 exports.default = cubehelix((0, _color.hue));
 var cubehelixLong = cubehelix((0, _colorDefault.default));
 
-},{"d3-color":"54QTD","./color":"a8b81","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"2WYnP":[function(require,module,exports,__globalThis) {
+},{"d3-color":"6IavJ","./color":"a8b81","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"2WYnP":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "default", ()=>function(interpolator, n) {
@@ -106822,7 +108289,7 @@ parcelHelpers.export(exports, "default", ()=>function(a, b) {
 var _d3Color = require("d3-color");
 var _d3Interpolate = require("d3-interpolate");
 
-},{"d3-color":"54QTD","d3-interpolate":"1kkEf","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"lQjqS":[function(require,module,exports,__globalThis) {
+},{"d3-color":"6IavJ","d3-interpolate":"1kkEf","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"lQjqS":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "default", ()=>function(name, value) {
@@ -116571,7 +118038,7 @@ var _d3Color = require("d3-color");
 var _d3Interpolate = require("d3-interpolate");
 exports.default = (0, _d3Interpolate.interpolateCubehelixLong)((0, _d3Color.cubehelix)(300, 0.5, 0.0), (0, _d3Color.cubehelix)(-240, 0.5, 1.0));
 
-},{"d3-color":"54QTD","d3-interpolate":"1kkEf","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"bJbNd":[function(require,module,exports,__globalThis) {
+},{"d3-color":"6IavJ","d3-interpolate":"1kkEf","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"bJbNd":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "warm", ()=>warm);
@@ -116590,7 +118057,7 @@ var warm = (0, _d3Interpolate.interpolateCubehelixLong)((0, _d3Color.cubehelix)(
 var cool = (0, _d3Interpolate.interpolateCubehelixLong)((0, _d3Color.cubehelix)(260, 0.75, 0.35), (0, _d3Color.cubehelix)(80, 1.50, 0.8));
 var rainbow = (0, _d3Color.cubehelix)();
 
-},{"d3-color":"54QTD","d3-interpolate":"1kkEf","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"ulMgm":[function(require,module,exports,__globalThis) {
+},{"d3-color":"6IavJ","d3-interpolate":"1kkEf","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT"}],"ulMgm":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "magma", ()=>magma);
@@ -120565,7 +122032,7 @@ function nopropagation() {
 
 },{"a20ad02a255268ab":"kty5A","f9e0e5b36427cc53":"4enzJ"}],"kty5A":[function(require,module,exports,__globalThis) {
 //! moment.js
-//! version : 2.31.0
+//! version : 2.30.1
 //! authors : Tim Wood, Iskren Chernev, Moment.js contributors
 //! license : MIT
 //! momentjs.com
@@ -120637,7 +122104,6 @@ function nopropagation() {
             nullInput: false,
             invalidEra: null,
             invalidMonth: null,
-            invalidOffset: null,
             invalidFormat: false,
             userInvalidated: false,
             iso: false,
@@ -120661,21 +122127,21 @@ function nopropagation() {
         }
         return false;
     };
-    function isValid$2(m) {
+    function isValid(m) {
         var flags = null, parsedParts = false, isNowValid = m._d && !isNaN(m._d.getTime());
         if (isNowValid) {
             flags = getParsingFlags(m);
             parsedParts = some.call(flags.parsedDateParts, function(i) {
                 return i != null;
             });
-            isNowValid = flags.overflow < 0 && !flags.empty && !flags.invalidEra && !flags.invalidMonth && !flags.invalidOffset && !flags.invalidWeekday && !flags.weekdayMismatch && !flags.nullInput && !flags.invalidFormat && !flags.userInvalidated && (!flags.meridiem || flags.meridiem && parsedParts);
+            isNowValid = flags.overflow < 0 && !flags.empty && !flags.invalidEra && !flags.invalidMonth && !flags.invalidWeekday && !flags.weekdayMismatch && !flags.nullInput && !flags.invalidFormat && !flags.userInvalidated && (!flags.meridiem || flags.meridiem && parsedParts);
             if (m._strict) isNowValid = isNowValid && flags.charsLeftOver === 0 && flags.unusedTokens.length === 0 && flags.bigHour === undefined;
         }
         if (Object.isFrozen == null || !Object.isFrozen(m)) m._isValid = isNowValid;
         else return isNowValid;
         return m._isValid;
     }
-    function createInvalid$1(flags) {
+    function createInvalid(flags) {
         var m = createUTC(NaN);
         if (flags != null) extend(getParsingFlags(m), flags);
         else getParsingFlags(m).userInvalidated = true;
@@ -120747,7 +122213,7 @@ function nopropagation() {
     function deprecateSimple(name, msg) {
         if (hooks.deprecationHandler != null) hooks.deprecationHandler(name, msg);
         if (!deprecations[name]) {
-            warn(msg + '\n' + new Error().stack);
+            warn(msg);
             deprecations[name] = true;
         }
     }
@@ -120755,6 +122221,162 @@ function nopropagation() {
     hooks.deprecationHandler = null;
     function isFunction(input) {
         return typeof Function !== 'undefined' && input instanceof Function || Object.prototype.toString.call(input) === '[object Function]';
+    }
+    function set(config) {
+        var prop, i;
+        for(i in config)if (hasOwnProp(config, i)) {
+            prop = config[i];
+            if (isFunction(prop)) this[i] = prop;
+            else this['_' + i] = prop;
+        }
+        this._config = config;
+        // Lenient ordinal parsing accepts just a number in addition to
+        // number + (possibly) stuff coming from _dayOfMonthOrdinalParse.
+        // TODO: Remove "ordinalParse" fallback in next major release.
+        this._dayOfMonthOrdinalParseLenient = new RegExp((this._dayOfMonthOrdinalParse.source || this._ordinalParse.source) + '|' + /\d{1,2}/.source);
+    }
+    function mergeConfigs(parentConfig, childConfig) {
+        var res = extend({}, parentConfig), prop;
+        for(prop in childConfig)if (hasOwnProp(childConfig, prop)) {
+            if (isObject(parentConfig[prop]) && isObject(childConfig[prop])) {
+                res[prop] = {};
+                extend(res[prop], parentConfig[prop]);
+                extend(res[prop], childConfig[prop]);
+            } else if (childConfig[prop] != null) res[prop] = childConfig[prop];
+            else delete res[prop];
+        }
+        for(prop in parentConfig)if (hasOwnProp(parentConfig, prop) && !hasOwnProp(childConfig, prop) && isObject(parentConfig[prop])) // make sure changes to properties don't modify parent config
+        res[prop] = extend({}, res[prop]);
+        return res;
+    }
+    function Locale(config) {
+        if (config != null) this.set(config);
+    }
+    var keys;
+    if (Object.keys) keys = Object.keys;
+    else keys = function(obj) {
+        var i, res = [];
+        for(i in obj)if (hasOwnProp(obj, i)) res.push(i);
+        return res;
+    };
+    var defaultCalendar = {
+        sameDay: '[Today at] LT',
+        nextDay: '[Tomorrow at] LT',
+        nextWeek: 'dddd [at] LT',
+        lastDay: '[Yesterday at] LT',
+        lastWeek: '[Last] dddd [at] LT',
+        sameElse: 'L'
+    };
+    function calendar(key, mom, now) {
+        var output = this._calendar[key] || this._calendar['sameElse'];
+        return isFunction(output) ? output.call(mom, now) : output;
+    }
+    function zeroFill(number, targetLength, forceSign) {
+        var absNumber = '' + Math.abs(number), zerosToFill = targetLength - absNumber.length, sign = number >= 0;
+        return (sign ? forceSign ? '+' : '' : '-') + Math.pow(10, Math.max(0, zerosToFill)).toString().substr(1) + absNumber;
+    }
+    var formattingTokens = /(\[[^\[]*\])|(\\)?([Hh]mm(ss)?|Mo|MM?M?M?|Do|DDDo|DD?D?D?|ddd?d?|do?|w[o|w]?|W[o|W]?|Qo?|N{1,5}|YYYYYY|YYYYY|YYYY|YY|y{2,4}|yo?|gg(ggg?)?|GG(GGG?)?|e|E|a|A|hh?|HH?|kk?|mm?|ss?|S{1,9}|x|X|zz?|ZZ?|.)/g, localFormattingTokens = /(\[[^\[]*\])|(\\)?(LTS|LT|LL?L?L?|l{1,4})/g, formatFunctions = {}, formatTokenFunctions = {};
+    // token:    'M'
+    // padded:   ['MM', 2]
+    // ordinal:  'Mo'
+    // callback: function () { this.month() + 1 }
+    function addFormatToken(token, padded, ordinal, callback) {
+        var func = callback;
+        if (typeof callback === 'string') func = function() {
+            return this[callback]();
+        };
+        if (token) formatTokenFunctions[token] = func;
+        if (padded) formatTokenFunctions[padded[0]] = function() {
+            return zeroFill(func.apply(this, arguments), padded[1], padded[2]);
+        };
+        if (ordinal) formatTokenFunctions[ordinal] = function() {
+            return this.localeData().ordinal(func.apply(this, arguments), token);
+        };
+    }
+    function removeFormattingTokens(input) {
+        if (input.match(/\[[\s\S]/)) return input.replace(/^\[|\]$/g, '');
+        return input.replace(/\\/g, '');
+    }
+    function makeFormatFunction(format) {
+        var array = format.match(formattingTokens), i, length;
+        for(i = 0, length = array.length; i < length; i++)if (formatTokenFunctions[array[i]]) array[i] = formatTokenFunctions[array[i]];
+        else array[i] = removeFormattingTokens(array[i]);
+        return function(mom) {
+            var output = '', i;
+            for(i = 0; i < length; i++)output += isFunction(array[i]) ? array[i].call(mom, format) : array[i];
+            return output;
+        };
+    }
+    // format date using native date object
+    function formatMoment(m, format) {
+        if (!m.isValid()) return m.localeData().invalidDate();
+        format = expandFormat(format, m.localeData());
+        formatFunctions[format] = formatFunctions[format] || makeFormatFunction(format);
+        return formatFunctions[format](m);
+    }
+    function expandFormat(format, locale) {
+        var i = 5;
+        function replaceLongDateFormatTokens(input) {
+            return locale.longDateFormat(input) || input;
+        }
+        localFormattingTokens.lastIndex = 0;
+        while(i >= 0 && localFormattingTokens.test(format)){
+            format = format.replace(localFormattingTokens, replaceLongDateFormatTokens);
+            localFormattingTokens.lastIndex = 0;
+            i -= 1;
+        }
+        return format;
+    }
+    var defaultLongDateFormat = {
+        LTS: 'h:mm:ss A',
+        LT: 'h:mm A',
+        L: 'MM/DD/YYYY',
+        LL: 'MMMM D, YYYY',
+        LLL: 'MMMM D, YYYY h:mm A',
+        LLLL: 'dddd, MMMM D, YYYY h:mm A'
+    };
+    function longDateFormat(key) {
+        var format = this._longDateFormat[key], formatUpper = this._longDateFormat[key.toUpperCase()];
+        if (format || !formatUpper) return format;
+        this._longDateFormat[key] = formatUpper.match(formattingTokens).map(function(tok) {
+            if (tok === 'MMMM' || tok === 'MM' || tok === 'DD' || tok === 'dddd') return tok.slice(1);
+            return tok;
+        }).join('');
+        return this._longDateFormat[key];
+    }
+    var defaultInvalidDate = 'Invalid date';
+    function invalidDate() {
+        return this._invalidDate;
+    }
+    var defaultOrdinal = '%d', defaultDayOfMonthOrdinalParse = /\d{1,2}/;
+    function ordinal(number) {
+        return this._ordinal.replace('%d', number);
+    }
+    var defaultRelativeTime = {
+        future: 'in %s',
+        past: '%s ago',
+        s: 'a few seconds',
+        ss: '%d seconds',
+        m: 'a minute',
+        mm: '%d minutes',
+        h: 'an hour',
+        hh: '%d hours',
+        d: 'a day',
+        dd: '%d days',
+        w: 'a week',
+        ww: '%d weeks',
+        M: 'a month',
+        MM: '%d months',
+        y: 'a year',
+        yy: '%d years'
+    };
+    function relativeTime(number, withoutSuffix, string, isFuture) {
+        var output = this._relativeTime[string];
+        return isFunction(output) ? output(number, withoutSuffix, string, isFuture) : output.replace(/%d/i, number);
+    }
+    function pastFuture(diff, output) {
+        var format = this._relativeTime[diff > 0 ? 'future' : 'past'];
+        return isFunction(format) ? format(output) : format.replace(/%s/i, output);
     }
     var aliases = {
         D: 'date',
@@ -120845,63 +122467,6 @@ function nopropagation() {
             return a.priority - b.priority;
         });
         return units;
-    }
-    function zeroFill(number, targetLength, forceSign) {
-        var absNumber = '' + Math.abs(number), zerosToFill = targetLength - absNumber.length, sign = number >= 0;
-        return (sign ? forceSign ? '+' : '' : '-') + Math.pow(10, Math.max(0, zerosToFill)).toString().substr(1) + absNumber;
-    }
-    var formattingTokens = /(\[[^\[]*\])|(\\e)|(\\)?(eHHmm|[Hh]mm(ss)?|Mo|MM?M?M?|Do|DDDo|DD?D?D?|ddd?d?|do?|w[o|w]?|W[o|W]?|Qo?|N{1,5}|YYYYYY|YYYYY|YYYY|YY|y{2,4}|yo?|gg(ggg?)?|GG(GGG?)?|e|E|a|A|hh?|HH?|kk?|mm?|ss?|S{1,9}|x|X|zz?|ZZ?|.)/g, localFormattingTokens = /(\[[^\[]*\])|(\\)?(LTS|LT|LL?L?L?|l{1,4})/g, formatFunctions = {}, formatTokenFunctions = {};
-    // token:    'M'
-    // padded:   ['MM', 2]
-    // ordinal:  'Mo'
-    // callback: function () { this.month() + 1 }
-    function addFormatToken(token, padded, ordinal, callback) {
-        var func = callback;
-        if (typeof callback === 'string') func = function() {
-            return this[callback]();
-        };
-        if (token) formatTokenFunctions[token] = func;
-        if (padded) formatTokenFunctions[padded[0]] = function() {
-            return zeroFill(func.apply(this, arguments), padded[1], padded[2]);
-        };
-        if (ordinal) formatTokenFunctions[ordinal] = function() {
-            return this.localeData().ordinal(func.apply(this, arguments), token);
-        };
-    }
-    function removeFormattingTokens(input) {
-        if (input.match(/\[[\s\S]/)) return input.replace(/^\[|\]$/g, '');
-        return input.replace(/\\/g, '');
-    }
-    function makeFormatFunction(format) {
-        var array = format.match(formattingTokens), i, length;
-        for(i = 0, length = array.length; i < length; i++)if (formatTokenFunctions[array[i]]) array[i] = formatTokenFunctions[array[i]];
-        else array[i] = removeFormattingTokens(array[i]);
-        return function(mom) {
-            var output = '', i;
-            for(i = 0; i < length; i++)output += isFunction(array[i]) ? array[i].call(mom, format) : array[i];
-            return output;
-        };
-    }
-    // format date using native date object
-    function formatMoment(m, format) {
-        if (!m.isValid()) return m.localeData().invalidDate();
-        format = expandFormat(format, m.localeData());
-        var cacheKey = '$' + format;
-        if (!hasOwnProp(formatFunctions, cacheKey)) formatFunctions[cacheKey] = makeFormatFunction(format);
-        return formatFunctions[cacheKey](m);
-    }
-    function expandFormat(format, locale) {
-        var i = 5;
-        function replaceLongDateFormatTokens(input) {
-            return locale.longDateFormat(input) || input;
-        }
-        localFormattingTokens.lastIndex = 0;
-        while(i >= 0 && localFormattingTokens.test(format)){
-            format = format.replace(localFormattingTokens, replaceLongDateFormatTokens);
-            localFormattingTokens.lastIndex = 0;
-            i -= 1;
-        }
-        return format;
     }
     var match1 = /\d/, match2 = /\d\d/, match3 = /\d{3}/, match4 = /\d{4}/, match6 = /[+-]?\d{6}/, match1to2 = /\d\d?/, match3to4 = /\d\d\d\d?/, match5to6 = /\d\d\d\d\d\d?/, match1to3 = /\d{1,3}/, match1to4 = /\d{1,4}/, match1to6 = /[+-]?\d{1,6}/, matchUnsigned = /\d+/, matchSigned = /[+-]?\d+/, matchOffset = /Z|[+-]\d\d:?\d\d/gi, matchShortOffset = /Z|[+-]\d\d(?::?\d\d)?/gi, matchTimestamp = /[+-]?\d+(\.\d{1,3})?/, // any word (or two) characters or numbers including two/three word month in arabic.
     // includes scottish gaelic two word and hyphenated months
@@ -121022,10 +122587,10 @@ function nopropagation() {
                 set$1(this, unit, value);
                 hooks.updateOffset(this, keepTime);
                 return this;
-            } else return get$2(this, unit);
+            } else return get(this, unit);
         };
     }
-    function get$2(mom, unit) {
+    function get(mom, unit) {
         if (!mom.isValid()) return NaN;
         var d = mom._d, isUTC = mom._isUTC;
         switch(unit){
@@ -121097,7 +122662,7 @@ function nopropagation() {
         }
         return this;
     }
-    function mod$1(n, x) {
+    function mod(n, x) {
         return (n % x + x) % x;
     }
     var indexOf;
@@ -121112,7 +122677,7 @@ function nopropagation() {
     };
     function daysInMonth(year, month) {
         if (isNaN(year) || isNaN(month)) return NaN;
-        var modMonth = mod$1(month, 12);
+        var modMonth = mod(month, 12);
         year += (month - modMonth) / 12;
         return modMonth === 1 ? isLeapYear(year) ? 29 : 28 : 31 - modMonth % 7 % 2;
     }
@@ -121154,22 +122719,7 @@ function nopropagation() {
         else getParsingFlags(config).invalidMonth = input;
     });
     // LOCALES
-    var defaultLocaleMonths = 'January_February_March_April_May_June_July_August_September_October_November_December'.split('_'), defaultLocaleMonthsShort = 'Jan_Feb_Mar_Apr_May_Jun_Jul_Aug_Sep_Oct_Nov_Dec'.split('_'), MONTHS_IN_FORMAT = /D[oD]?(\[[^\[\]]*\]|\s)+MMMM?/, defaultMonthsShortRegex = matchWord, defaultMonthsRegex = matchWord, monthsParseProperties = [
-        'monthsParse',
-        'longMonthsParse',
-        'shortMonthsParse',
-        'monthsRegex',
-        'monthsShortRegex',
-        'monthsStrictRegex',
-        'monthsShortStrictRegex'
-    ];
-    function clearMonthsParseCache(locale, config) {
-        var i, prop;
-        for(i = 0; i < monthsParseProperties.length; i++){
-            prop = monthsParseProperties[i];
-            if (!hasOwnProp(config, prop)) delete locale['_' + prop];
-        }
-    }
+    var defaultLocaleMonths = 'January_February_March_April_May_June_July_August_September_October_November_December'.split('_'), defaultLocaleMonthsShort = 'Jan_Feb_Mar_Apr_May_Jun_Jul_Aug_Sep_Oct_Nov_Dec'.split('_'), MONTHS_IN_FORMAT = /D[oD]?(\[[^\[\]]*\]|\s)+MMMM?/, defaultMonthsShortRegex = matchWord, defaultMonthsRegex = matchWord;
     function localeMonths(m, format) {
         if (!m) return isArray(this._months) ? this._months : this._months['standalone'];
         return isArray(this._months) ? this._months[m.month()] : this._months[(this._months.isFormat || MONTHS_IN_FORMAT).test(format) ? 'format' : 'standalone'][m.month()];
@@ -121178,7 +122728,7 @@ function nopropagation() {
         if (!m) return isArray(this._monthsShort) ? this._monthsShort : this._monthsShort['standalone'];
         return isArray(this._monthsShort) ? this._monthsShort[m.month()] : this._monthsShort[MONTHS_IN_FORMAT.test(format) ? 'format' : 'standalone'][m.month()];
     }
-    function handleStrictParse$1(monthName, format, strict) {
+    function handleStrictParse(monthName, format, strict) {
         var i, ii, mom, llc = monthName.toLocaleLowerCase();
         if (!this._monthsParse) {
             // this is not used
@@ -121216,7 +122766,7 @@ function nopropagation() {
     }
     function localeMonthsParse(monthName, format, strict) {
         var i, mom, regex;
-        if (this._monthsParseExact) return handleStrictParse$1.call(this, monthName, format, strict);
+        if (this._monthsParseExact) return handleStrictParse.call(this, monthName, format, strict);
         if (!this._monthsParse) {
             this._monthsParse = [];
             this._longMonthsParse = [];
@@ -121267,7 +122817,7 @@ function nopropagation() {
             setMonth(this, value);
             hooks.updateOffset(this, true);
             return this;
-        } else return get$2(this, 'Month');
+        } else return get(this, 'Month');
     }
     function getDaysInMonth() {
         return daysInMonth(this.year(), this.month());
@@ -121320,6 +122870,121 @@ function nopropagation() {
         this._monthsStrictRegex = new RegExp('^(' + longPieces.join('|') + ')', 'i');
         this._monthsShortStrictRegex = new RegExp('^(' + shortPieces.join('|') + ')', 'i');
     }
+    function createDate(y, m, d, h, M, s, ms) {
+        // can't just apply() to create a date:
+        // https://stackoverflow.com/q/181348
+        var date;
+        // the date constructor remaps years 0-99 to 1900-1999
+        if (y < 100 && y >= 0) {
+            // preserve leap years using a full 400 year cycle, then reset
+            date = new Date(y + 400, m, d, h, M, s, ms);
+            if (isFinite(date.getFullYear())) date.setFullYear(y);
+        } else date = new Date(y, m, d, h, M, s, ms);
+        return date;
+    }
+    function createUTCDate(y) {
+        var date, args;
+        // the Date.UTC function remaps years 0-99 to 1900-1999
+        if (y < 100 && y >= 0) {
+            args = Array.prototype.slice.call(arguments);
+            // preserve leap years using a full 400 year cycle, then reset
+            args[0] = y + 400;
+            date = new Date(Date.UTC.apply(null, args));
+            if (isFinite(date.getUTCFullYear())) date.setUTCFullYear(y);
+        } else date = new Date(Date.UTC.apply(null, arguments));
+        return date;
+    }
+    // start-of-first-week - start-of-year
+    function firstWeekOffset(year, dow, doy) {
+        var fwd = 7 + dow - doy, // first-week day local weekday -- which local weekday is fwd
+        fwdlw = (7 + createUTCDate(year, 0, fwd).getUTCDay() - dow) % 7;
+        return -fwdlw + fwd - 1;
+    }
+    // https://en.wikipedia.org/wiki/ISO_week_date#Calculating_a_date_given_the_year.2C_week_number_and_weekday
+    function dayOfYearFromWeeks(year, week, weekday, dow, doy) {
+        var localWeekday = (7 + weekday - dow) % 7, weekOffset = firstWeekOffset(year, dow, doy), dayOfYear = 1 + 7 * (week - 1) + localWeekday + weekOffset, resYear, resDayOfYear;
+        if (dayOfYear <= 0) {
+            resYear = year - 1;
+            resDayOfYear = daysInYear(resYear) + dayOfYear;
+        } else if (dayOfYear > daysInYear(year)) {
+            resYear = year + 1;
+            resDayOfYear = dayOfYear - daysInYear(year);
+        } else {
+            resYear = year;
+            resDayOfYear = dayOfYear;
+        }
+        return {
+            year: resYear,
+            dayOfYear: resDayOfYear
+        };
+    }
+    function weekOfYear(mom, dow, doy) {
+        var weekOffset = firstWeekOffset(mom.year(), dow, doy), week = Math.floor((mom.dayOfYear() - weekOffset - 1) / 7) + 1, resWeek, resYear;
+        if (week < 1) {
+            resYear = mom.year() - 1;
+            resWeek = week + weeksInYear(resYear, dow, doy);
+        } else if (week > weeksInYear(mom.year(), dow, doy)) {
+            resWeek = week - weeksInYear(mom.year(), dow, doy);
+            resYear = mom.year() + 1;
+        } else {
+            resYear = mom.year();
+            resWeek = week;
+        }
+        return {
+            week: resWeek,
+            year: resYear
+        };
+    }
+    function weeksInYear(year, dow, doy) {
+        var weekOffset = firstWeekOffset(year, dow, doy), weekOffsetNext = firstWeekOffset(year + 1, dow, doy);
+        return (daysInYear(year) - weekOffset + weekOffsetNext) / 7;
+    }
+    // FORMATTING
+    addFormatToken('w', [
+        'ww',
+        2
+    ], 'wo', 'week');
+    addFormatToken('W', [
+        'WW',
+        2
+    ], 'Wo', 'isoWeek');
+    // PARSING
+    addRegexToken('w', match1to2, match1to2NoLeadingZero);
+    addRegexToken('ww', match1to2, match2);
+    addRegexToken('W', match1to2, match1to2NoLeadingZero);
+    addRegexToken('WW', match1to2, match2);
+    addWeekParseToken([
+        'w',
+        'ww',
+        'W',
+        'WW'
+    ], function(input, week, config, token) {
+        week[token.substr(0, 1)] = toInt(input);
+    });
+    // HELPERS
+    // LOCALES
+    function localeWeek(mom) {
+        return weekOfYear(mom, this._week.dow, this._week.doy).week;
+    }
+    var defaultLocaleWeek = {
+        dow: 0,
+        doy: 6
+    };
+    function localeFirstDayOfWeek() {
+        return this._week.dow;
+    }
+    function localeFirstDayOfYear() {
+        return this._week.doy;
+    }
+    // MOMENTS
+    function getSetWeek(input) {
+        var week = this.localeData().week(this);
+        return input == null ? week : this.add((input - week) * 7, 'd');
+    }
+    function getSetISOWeek(input) {
+        var week = weekOfYear(this, 1, 4).week;
+        return input == null ? week : this.add((input - week) * 7, 'd');
+    }
     // FORMATTING
     addFormatToken('d', 0, 'do', 'day');
     addFormatToken('dd', 0, 0, function(format) {
@@ -121333,14 +122998,10 @@ function nopropagation() {
     });
     addFormatToken('e', 0, 0, 'weekday');
     addFormatToken('E', 0, 0, 'isoWeekday');
-    addFormatToken('eHHmm', 0, 0, function() {
-        return '' + this.weekday() + zeroFill(this.hours(), 2) + zeroFill(this.minutes(), 2);
-    });
     // PARSING
     addRegexToken('d', match1to2);
     addRegexToken('e', match1to2);
     addRegexToken('E', match1to2);
-    addRegexToken('eHHmm', match5to6);
     addRegexToken('dd', function(isStrict, locale) {
         return locale.weekdaysMinRegex(isStrict);
     });
@@ -121367,12 +123028,6 @@ function nopropagation() {
     ], function(input, week, config, token) {
         week[token] = toInt(input);
     });
-    addWeekParseToken('eHHmm', function(input, week, config) {
-        var weekdayEnd = input.length - 4;
-        week.e = toInt(input.substr(0, weekdayEnd));
-        config._a[HOUR] = toInt(input.substr(weekdayEnd, 2));
-        config._a[MINUTE] = toInt(input.substr(weekdayEnd + 2));
-    });
     // HELPERS
     function parseWeekday(input, locale) {
         if (typeof input !== 'string') return input;
@@ -121389,25 +123044,7 @@ function nopropagation() {
     function shiftWeekdays(ws, n) {
         return ws.slice(n, 7).concat(ws.slice(0, n));
     }
-    var defaultLocaleWeekdays = 'Sunday_Monday_Tuesday_Wednesday_Thursday_Friday_Saturday'.split('_'), defaultLocaleWeekdaysShort = 'Sun_Mon_Tue_Wed_Thu_Fri_Sat'.split('_'), defaultLocaleWeekdaysMin = 'Su_Mo_Tu_We_Th_Fr_Sa'.split('_'), defaultWeekdaysRegex = matchWord, defaultWeekdaysShortRegex = matchWord, defaultWeekdaysMinRegex = matchWord, weekdaysParseProperties = [
-        'weekdaysParse',
-        'fullWeekdaysParse',
-        'shortWeekdaysParse',
-        'minWeekdaysParse',
-        'weekdaysRegex',
-        'weekdaysShortRegex',
-        'weekdaysMinRegex',
-        'weekdaysStrictRegex',
-        'weekdaysShortStrictRegex',
-        'weekdaysMinStrictRegex'
-    ];
-    function clearWeekdaysParseCache(locale, config) {
-        var i, prop;
-        for(i = 0; i < weekdaysParseProperties.length; i++){
-            prop = weekdaysParseProperties[i];
-            if (!hasOwnProp(config, prop)) delete locale['_' + prop];
-        }
-    }
+    var defaultLocaleWeekdays = 'Sunday_Monday_Tuesday_Wednesday_Thursday_Friday_Saturday'.split('_'), defaultLocaleWeekdaysShort = 'Sun_Mon_Tue_Wed_Thu_Fri_Sat'.split('_'), defaultLocaleWeekdaysMin = 'Su_Mo_Tu_We_Th_Fr_Sa'.split('_'), defaultWeekdaysRegex = matchWord, defaultWeekdaysShortRegex = matchWord, defaultWeekdaysMinRegex = matchWord;
     function localeWeekdays(m, format) {
         var weekdays = isArray(this._weekdays) ? this._weekdays : this._weekdays[m && m !== true && this._weekdays.isFormat.test(format) ? 'format' : 'standalone'];
         return m === true ? shiftWeekdays(weekdays, this._week.dow) : m ? weekdays[m.day()] : weekdays;
@@ -121418,7 +123055,7 @@ function nopropagation() {
     function localeWeekdaysMin(m) {
         return m === true ? shiftWeekdays(this._weekdaysMin, this._week.dow) : m ? this._weekdaysMin[m.day()] : this._weekdaysMin;
     }
-    function handleStrictParse(weekdayName, format, strict) {
+    function handleStrictParse$1(weekdayName, format, strict) {
         var i, ii, mom, llc = weekdayName.toLocaleLowerCase();
         if (!this._weekdaysParse) {
             this._weekdaysParse = [];
@@ -121472,7 +123109,7 @@ function nopropagation() {
     }
     function localeWeekdaysParse(weekdayName, format, strict) {
         var i, mom, regex;
-        if (this._weekdaysParseExact) return handleStrictParse.call(this, weekdayName, format, strict);
+        if (this._weekdaysParseExact) return handleStrictParse$1.call(this, weekdayName, format, strict);
         if (!this._weekdaysParse) {
             this._weekdaysParse = [];
             this._minWeekdaysParse = [];
@@ -121504,7 +123141,7 @@ function nopropagation() {
     // MOMENTS
     function getSetDayOfWeek(input) {
         if (!this.isValid()) return input != null ? this : NaN;
-        var day = get$2(this, 'Day');
+        var day = get(this, 'Day');
         if (input != null) {
             input = parseWeekday(input, this.localeData());
             return this.add(input - day, 'd');
@@ -121588,242 +123225,6 @@ function nopropagation() {
         this._weekdaysStrictRegex = new RegExp('^(' + longPieces.join('|') + ')', 'i');
         this._weekdaysShortStrictRegex = new RegExp('^(' + shortPieces.join('|') + ')', 'i');
         this._weekdaysMinStrictRegex = new RegExp('^(' + minPieces.join('|') + ')', 'i');
-    }
-    function set(config) {
-        var prop, i;
-        clearMonthsParseCache(this, config);
-        clearWeekdaysParseCache(this, config);
-        for(i in config)if (hasOwnProp(config, i)) {
-            prop = config[i];
-            if (isFunction(prop)) this[i] = prop;
-            else this['_' + i] = prop;
-        }
-        this._config = config;
-        // Lenient ordinal parsing accepts just a number in addition to
-        // number + (possibly) stuff coming from _dayOfMonthOrdinalParse.
-        // TODO: Remove "ordinalParse" fallback in next major release.
-        this._dayOfMonthOrdinalParseLenient = new RegExp((this._dayOfMonthOrdinalParse.source || this._ordinalParse.source) + '|' + /\d{1,2}/.source);
-    }
-    function mergeConfigs(parentConfig, childConfig) {
-        var res = extend({}, parentConfig), prop;
-        for(prop in childConfig)if (hasOwnProp(childConfig, prop)) {
-            if (isObject(parentConfig[prop]) && isObject(childConfig[prop])) {
-                res[prop] = {};
-                extend(res[prop], parentConfig[prop]);
-                extend(res[prop], childConfig[prop]);
-            } else if (childConfig[prop] != null) res[prop] = childConfig[prop];
-            else delete res[prop];
-        }
-        for(prop in parentConfig)if (hasOwnProp(parentConfig, prop) && !hasOwnProp(childConfig, prop) && isObject(parentConfig[prop])) // make sure changes to properties don't modify parent config
-        res[prop] = extend({}, res[prop]);
-        return res;
-    }
-    function Locale(config) {
-        if (config != null) this.set(config);
-    }
-    var keys;
-    if (Object.keys) keys = Object.keys;
-    else keys = function(obj) {
-        var i, res = [];
-        for(i in obj)if (hasOwnProp(obj, i)) res.push(i);
-        return res;
-    };
-    var defaultCalendar = {
-        sameDay: '[Today at] LT',
-        nextDay: '[Tomorrow at] LT',
-        nextWeek: 'dddd [at] LT',
-        lastDay: '[Yesterday at] LT',
-        lastWeek: '[Last] dddd [at] LT',
-        sameElse: 'L'
-    };
-    function calendar$1(key, mom, now) {
-        var output = this._calendar[key] || this._calendar['sameElse'];
-        return isFunction(output) ? output.call(mom, now) : output;
-    }
-    var defaultLongDateFormat = {
-        LTS: 'h:mm:ss A',
-        LT: 'h:mm A',
-        L: 'MM/DD/YYYY',
-        LL: 'MMMM D, YYYY',
-        LLL: 'MMMM D, YYYY h:mm A',
-        LLLL: 'dddd, MMMM D, YYYY h:mm A'
-    };
-    function longDateFormat(key) {
-        var format = this._longDateFormat[key], formatUpper = this._longDateFormat[key.toUpperCase()], formatCache = this._longDateFormatCache;
-        if (format || !formatUpper) return format;
-        if (formatCache && formatCache[key] && formatCache[key].formatUpper === formatUpper) return formatCache[key].format;
-        format = formatUpper.match(formattingTokens).map(function(tok) {
-            if (tok === 'MMMM' || tok === 'MM' || tok === 'DD' || tok === 'dddd') return tok.slice(1);
-            return tok;
-        }).join('');
-        if (!formatCache) formatCache = this._longDateFormatCache = {};
-        formatCache[key] = {
-            formatUpper: formatUpper,
-            format: format
-        };
-        return format;
-    }
-    var defaultInvalidDate = 'Invalid date';
-    function invalidDate() {
-        return this._invalidDate;
-    }
-    var defaultOrdinal = '%d', defaultDayOfMonthOrdinalParse = /\d{1,2}/;
-    function ordinal(number) {
-        return this._ordinal.replace('%d', number);
-    }
-    var defaultRelativeTime = {
-        future: 'in %s',
-        past: '%s ago',
-        s: 'a few seconds',
-        ss: '%d seconds',
-        m: 'a minute',
-        mm: '%d minutes',
-        h: 'an hour',
-        hh: '%d hours',
-        d: 'a day',
-        dd: '%d days',
-        w: 'a week',
-        ww: '%d weeks',
-        M: 'a month',
-        MM: '%d months',
-        y: 'a year',
-        yy: '%d years'
-    };
-    function relativeTimeWithoutPostformat(number, withoutSuffix, string, isFuture) {
-        var output = this._relativeTime[string];
-        return isFunction(output) ? output(number, withoutSuffix, string, isFuture) : output.replace(/%d/i, number);
-    }
-    function relativeTime$1(number, withoutSuffix, string, isFuture) {
-        return this.postformat(relativeTimeWithoutPostformat.call(this, number, withoutSuffix, string, isFuture));
-    }
-    function pastFutureWithoutPostformat(diff, output) {
-        var format = this._relativeTime[diff > 0 ? 'future' : 'past'];
-        return isFunction(format) ? format(output) : format.replace(/%s/i, output);
-    }
-    function pastFuture(diff, output) {
-        return this.postformat(pastFutureWithoutPostformat.call(this, diff, output));
-    }
-    function createDate(y, m, d, h, M, s, ms) {
-        // can't just apply() to create a date:
-        // https://stackoverflow.com/q/181348
-        var date;
-        // the date constructor remaps years 0-99 to 1900-1999
-        if (y < 100 && y >= 0) {
-            // preserve leap years using a full 400 year cycle, then reset
-            date = new Date(y + 400, m, d, h, M, s, ms);
-            if (isFinite(date.getFullYear())) date.setFullYear(y);
-        } else date = new Date(y, m, d, h, M, s, ms);
-        return date;
-    }
-    function createUTCDate(y) {
-        var date, args;
-        // the Date.UTC function remaps years 0-99 to 1900-1999
-        if (y < 100 && y >= 0) {
-            args = Array.prototype.slice.call(arguments);
-            // preserve leap years using a full 400 year cycle, then reset
-            args[0] = y + 400;
-            date = new Date(Date.UTC.apply(null, args));
-            if (isFinite(date.getUTCFullYear())) date.setUTCFullYear(y);
-        } else date = new Date(Date.UTC.apply(null, arguments));
-        return date;
-    }
-    // start-of-first-week - start-of-year
-    function firstWeekOffset(year, dow, doy) {
-        var fwd = 7 + dow - doy, // first-week day local weekday -- which local weekday is fwd
-        fwdlw = (7 + createUTCDate(year, 0, fwd).getUTCDay() - dow) % 7;
-        return -fwdlw + fwd - 1;
-    }
-    // https://en.wikipedia.org/wiki/ISO_week_date#Calculating_a_date_given_the_year.2C_week_number_and_weekday
-    function dayOfYearFromWeeks(year, week, weekday, dow, doy) {
-        var localWeekday = (7 + weekday - dow) % 7, weekOffset = firstWeekOffset(year, dow, doy), dayOfYear = 1 + 7 * (week - 1) + localWeekday + weekOffset, resYear, resDayOfYear;
-        if (dayOfYear <= 0) {
-            resYear = year - 1;
-            resDayOfYear = daysInYear(resYear) + dayOfYear;
-        } else if (dayOfYear > daysInYear(year)) {
-            resYear = year + 1;
-            resDayOfYear = dayOfYear - daysInYear(year);
-        } else {
-            resYear = year;
-            resDayOfYear = dayOfYear;
-        }
-        return {
-            year: resYear,
-            dayOfYear: resDayOfYear
-        };
-    }
-    function weekOfYearFromDayOfYear(year, dayOfYear, dow, doy) {
-        var weekOffset = firstWeekOffset(year, dow, doy), week = Math.floor((dayOfYear - weekOffset - 1) / 7) + 1, resWeek, resYear;
-        if (week < 1) {
-            resYear = year - 1;
-            resWeek = week + weeksInYear(resYear, dow, doy);
-        } else if (week > weeksInYear(year, dow, doy)) {
-            resWeek = week - weeksInYear(year, dow, doy);
-            resYear = year + 1;
-        } else {
-            resYear = year;
-            resWeek = week;
-        }
-        return {
-            week: resWeek,
-            year: resYear
-        };
-    }
-    function weekOfYear(mom, dow, doy) {
-        return weekOfYearFromDayOfYear(mom.year(), mom.dayOfYear(), dow, doy);
-    }
-    function weekOfYearFromDate(year, month, date, dow, doy) {
-        var dayOfYear = Math.round((createUTCDate(year, month, date) - createUTCDate(year, 0, 1)) / 864e5) + 1;
-        return weekOfYearFromDayOfYear(year, dayOfYear, dow, doy);
-    }
-    function weeksInYear(year, dow, doy) {
-        var weekOffset = firstWeekOffset(year, dow, doy), weekOffsetNext = firstWeekOffset(year + 1, dow, doy);
-        return (daysInYear(year) - weekOffset + weekOffsetNext) / 7;
-    }
-    // FORMATTING
-    addFormatToken('w', [
-        'ww',
-        2
-    ], 'wo', 'week');
-    addFormatToken('W', [
-        'WW',
-        2
-    ], 'Wo', 'isoWeek');
-    // PARSING
-    addRegexToken('w', match1to2, match1to2NoLeadingZero);
-    addRegexToken('ww', match1to2, match2);
-    addRegexToken('W', match1to2, match1to2NoLeadingZero);
-    addRegexToken('WW', match1to2, match2);
-    addWeekParseToken([
-        'w',
-        'ww',
-        'W',
-        'WW'
-    ], function(input, week, config, token) {
-        week[token.substr(0, 1)] = toInt(input);
-    });
-    // HELPERS
-    // LOCALES
-    function localeWeek(mom) {
-        return weekOfYear(mom, this._week.dow, this._week.doy).week;
-    }
-    var defaultLocaleWeek = {
-        dow: 0,
-        doy: 6
-    };
-    function localeFirstDayOfWeek() {
-        return this._week.dow;
-    }
-    function localeFirstDayOfYear() {
-        return this._week.doy;
-    }
-    // MOMENTS
-    function getSetWeek(input) {
-        var week = this.localeData().week(this);
-        return input == null ? week : this.add((input - week) * 7, 'd');
-    }
-    function getSetISOWeek(input) {
-        var week = weekOfYear(this, 1, 4).week;
-        return input == null ? week : this.add((input - week) * 7, 'd');
     }
     // FORMATTING
     function hFormat() {
@@ -121991,30 +123392,24 @@ function nopropagation() {
         return globalLocale;
     }
     function isLocaleNameSane(name) {
-        // Only canonical locale module names are safe to append to the require path.
-        return typeof name === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name);
+        // Prevent names that look like filesystem paths, i.e contain '/' or '\'
+        // Ensure name is available and function returns boolean
+        return !!(name && name.match('^[^/\\\\]*$'));
     }
     function loadLocale(name) {
-        var oldLocale = null, aliasedRequire, normalizedName;
-        // Preserve exact custom locale names before trying the canonical built-in name.
-        // Use hasOwnProp rather than a plain lookup so that names like "__proto__",
-        // "constructor", or "prototype" can't resolve to an inherited Object.prototype
-        // property instead of a real (or missing) locale entry.
-        if (hasOwnProp(locales, name)) return locales[name];
-        normalizedName = normalizeLocale(name);
-        if (hasOwnProp(locales, normalizedName)) return locales[normalizedName];
+        var oldLocale = null, aliasedRequire;
         // TODO: Find a better way to register and load all the locales in Node
-        if (module && module.exports && isLocaleNameSane(normalizedName)) try {
+        if (locales[name] === undefined && true && module && module.exports && isLocaleNameSane(name)) try {
             oldLocale = globalLocale._abbr;
             aliasedRequire = undefined;
-            aliasedRequire('./locale/' + normalizedName);
+            aliasedRequire('./locale/' + name);
             getSetGlobalLocale(oldLocale);
         } catch (e) {
             // mark as not found to avoid repeating expensive file require call causing high CPU
             // when trying to find en-US, en_US, en-us for every format call
-            locales[normalizedName] = null; // null means not found
+            locales[name] = null; // null means not found
         }
-        if (hasOwnProp(locales, normalizedName)) return locales[normalizedName];
+        return locales[name];
     }
     // This function will load locale and then set the global locale.  If
     // no arguments are passed in, it will simply return the current global
@@ -122069,13 +123464,13 @@ function nopropagation() {
         }
     }
     function updateLocale(name, config) {
-        var locale, tmpLocale = loadLocale(name), parentConfig = baseConfig;
-        if (tmpLocale != null) name = tmpLocale._abbr;
         if (config != null) {
+            var locale, tmpLocale, parentConfig = baseConfig;
             if (locales[name] != null && locales[name].parentLocale != null) // Update existing child locale in-place to avoid memory-leaks
             locales[name].set(mergeConfigs(locales[name]._config, config));
             else {
                 // MERGE
+                tmpLocale = loadLocale(name);
                 if (tmpLocale != null) parentConfig = tmpLocale._config;
                 config = mergeConfigs(parentConfig, config);
                 if (tmpLocale == null) // updateLocale is called for creating a new locale
@@ -122358,34 +123753,9 @@ function nopropagation() {
         if (b != null) return b;
         return c;
     }
-    function currentDateArray(config, now, forWeek) {
-        var hadWeekContext = Object.prototype.hasOwnProperty.call(config, '_isDefaultDatePartsForWeek'), weekContext = config._isDefaultDatePartsForWeek;
+    function currentDateArray(config) {
         // hooks is actually the exported moment object
-        config._isDefaultDatePartsForWeek = !!forWeek;
-        try {
-            return hooks._getDefaultDateParts(config, now, forWeek);
-        } finally{
-            if (hadWeekContext) config._isDefaultDatePartsForWeek = weekContext;
-            else delete config._isDefaultDatePartsForWeek;
-        }
-    }
-    function currentDateNow(config) {
-        var now = config._defaultDatePartsNow;
-        if (!now) return hooks.now();
-        if (!now.hasValue) {
-            now.value = hooks.now();
-            now.hasValue = true;
-        }
-        return now.value;
-    }
-    // Internal hook for extensions that supply omitted calendar fields.
-    function getDefaultDateParts(config, now, forWeek) {
-        var useWeekDefaults = forWeek || config._isDefaultDatePartsForWeek, nowValue = useWeekDefaults ? createLocal(now) : new Date(now);
-        if (useWeekDefaults) return [
-            nowValue.year(),
-            nowValue.month(),
-            nowValue.date()
-        ];
+        var nowValue = new Date(hooks.now());
         if (config._useUTC) return [
             nowValue.getUTCFullYear(),
             nowValue.getUTCMonth(),
@@ -122397,29 +123767,24 @@ function nopropagation() {
             nowValue.getDate()
         ];
     }
-    hooks._getDefaultDateParts = getDefaultDateParts;
     // convert an array to a date.
     // the array should mirror the parameters below
     // note: all values past the year are optional and will default to the lowest possible value.
     // [year, month, day , hour, minute, second, millisecond]
     function configFromArray(config) {
-        var i, date, input = [], now, currentDate, expectedWeekday, yearToUse, dateIsDefaulted;
+        var i, date, input = [], currentDate, expectedWeekday, yearToUse;
         if (config._d) return;
-        if (config._a[YEAR] == null || config._a[MONTH] == null || config._a[DATE] == null) {
-            now = currentDateNow(config);
-            currentDate = currentDateArray(config, now);
-        }
+        currentDate = currentDateArray(config);
         //compute day of the year from weeks and weekdays
-        if (config._w && config._a[DATE] == null && config._a[MONTH] == null) dayOfYearFromWeekInfo(config, currentDateArray(config, now, true));
+        if (config._w && config._a[DATE] == null && config._a[MONTH] == null) dayOfYearFromWeekInfo(config);
         //if the day of the year is set, figure out what it is
         if (config._dayOfYear != null) {
-            yearToUse = config._a[YEAR] != null ? config._a[YEAR] : currentDate[YEAR];
+            yearToUse = defaults(config._a[YEAR], currentDate[YEAR]);
             if (config._dayOfYear > daysInYear(yearToUse) || config._dayOfYear === 0) getParsingFlags(config)._overflowDayOfYear = true;
             date = createUTCDate(yearToUse, 0, config._dayOfYear);
             config._a[MONTH] = date.getUTCMonth();
             config._a[DATE] = date.getUTCDate();
         }
-        dateIsDefaulted = config._a[YEAR] == null || config._a[MONTH] == null || config._a[DATE] == null;
         // Default to current date.
         // * if no year, month, day of month are given, default to today
         // * if day of month is given, default month and year
@@ -122440,9 +123805,9 @@ function nopropagation() {
         if (config._tzm != null) config._d.setUTCMinutes(config._d.getUTCMinutes() - config._tzm);
         if (config._nextDay) config._a[HOUR] = 24;
         // check for mismatching day of week
-        if (config._w && typeof config._w.d !== 'undefined' && !dateIsDefaulted && config._w.d !== expectedWeekday) getParsingFlags(config).weekdayMismatch = true;
+        if (config._w && typeof config._w.d !== 'undefined' && config._w.d !== expectedWeekday) getParsingFlags(config).weekdayMismatch = true;
     }
-    function dayOfYearFromWeekInfo(config, currentDate) {
+    function dayOfYearFromWeekInfo(config) {
         var w, weekYear, week, weekday, dow, doy, temp, weekdayOverflow, curWeek;
         w = config._w;
         if (w.GG != null || w.W != null || w.E != null) {
@@ -122452,14 +123817,14 @@ function nopropagation() {
             // how we interpret now (local, utc, fixed offset). So create
             // a now version of current config (take local/utc/offset flags, and
             // create now).
-            weekYear = defaults(w.GG, config._a[YEAR], weekOfYearFromDate(currentDate[YEAR], currentDate[MONTH], currentDate[DATE], 1, 4).year);
+            weekYear = defaults(w.GG, config._a[YEAR], weekOfYear(createLocal(), 1, 4).year);
             week = defaults(w.W, 1);
             weekday = defaults(w.E, 1);
             if (weekday < 1 || weekday > 7) weekdayOverflow = true;
         } else {
             dow = config._locale._week.dow;
             doy = config._locale._week.doy;
-            curWeek = weekOfYearFromDate(currentDate[YEAR], currentDate[MONTH], currentDate[DATE], dow, doy);
+            curWeek = weekOfYear(createLocal(), dow, doy);
             weekYear = defaults(w.gg, config._a[YEAR], curWeek.year);
             // Default to current week.
             week = defaults(w.w, curWeek.week);
@@ -122550,7 +123915,7 @@ function nopropagation() {
     }
     // date from string and array of format strings
     function configFromStringAndArray(config) {
-        var tempConfig, bestMoment, scoreToBeat, i, currentScore, validFormatFound, bestFormatIsValid = false, defaultDatePartsNow = {}, configfLen = config._f.length;
+        var tempConfig, bestMoment, scoreToBeat, i, currentScore, validFormatFound, bestFormatIsValid = false, configfLen = config._f.length;
         if (configfLen === 0) {
             getParsingFlags(config).invalidFormat = true;
             config._d = new Date(NaN);
@@ -122561,10 +123926,9 @@ function nopropagation() {
             validFormatFound = false;
             tempConfig = copyConfig({}, config);
             if (config._useUTC != null) tempConfig._useUTC = config._useUTC;
-            tempConfig._defaultDatePartsNow = defaultDatePartsNow;
             tempConfig._f = config._f[i];
             configFromStringAndFormat(tempConfig);
-            if (isValid$2(tempConfig)) validFormatFound = true;
+            if (isValid(tempConfig)) validFormatFound = true;
             // if there is any input that was not parsed add a penalty for that format
             currentScore += getParsingFlags(tempConfig).charsLeftOver;
             //or tokens
@@ -122611,7 +123975,7 @@ function nopropagation() {
     function prepareConfig(config) {
         var input = config._i, format = config._f;
         config._locale = config._locale || getLocale(config._l);
-        if (input === null || format === undefined && input === '') return createInvalid$1({
+        if (input === null || format === undefined && input === '') return createInvalid({
             nullInput: true
         });
         if (typeof input === 'string') config._i = input = config._locale.preparse(input);
@@ -122620,7 +123984,7 @@ function nopropagation() {
         else if (isArray(format)) configFromStringAndArray(config);
         else if (format) configFromStringAndFormat(config);
         else configFromInput(config);
-        if (!isValid$2(config)) config._d = null;
+        if (!isValid(config)) config._d = null;
         return config;
     }
     function configFromInput(config) {
@@ -122665,11 +124029,11 @@ function nopropagation() {
     var prototypeMin = deprecate('moment().min is deprecated, use moment.max instead. http://momentjs.com/guides/#/warnings/min-max/', function() {
         var other = createLocal.apply(null, arguments);
         if (this.isValid() && other.isValid()) return other < this ? this : other;
-        else return createInvalid$1();
+        else return createInvalid();
     }), prototypeMax = deprecate('moment().max is deprecated, use moment.min instead. http://momentjs.com/guides/#/warnings/min-max/', function() {
         var other = createLocal.apply(null, arguments);
         if (this.isValid() && other.isValid()) return other > this ? this : other;
-        else return createInvalid$1();
+        else return createInvalid();
     });
     // Pick a moment m from moments so that m[fn](other) is true for all
     // other. This relies on the function fn to be transitive.
@@ -122680,12 +124044,8 @@ function nopropagation() {
         var res, i;
         if (moments.length === 1 && isArray(moments[0])) moments = moments[0];
         if (!moments.length) return createLocal();
-        for(i = 0; i < moments.length; ++i)if (isMoment(moments[i])) {
-            res = moments[i];
-            break;
-        }
-        if (!res) return createInvalid$1();
-        for(++i; i < moments.length; ++i)if (isMoment(moments[i]) && (!moments[i].isValid() || moments[i][fn](res))) res = moments[i];
+        res = moments[0];
+        for(i = 1; i < moments.length; ++i)if (!moments[i].isValid() || moments[i][fn](res)) res = moments[i];
         return res;
     }
     // TODO: Use [].sort instead?
@@ -122725,7 +124085,7 @@ function nopropagation() {
     function isValid$1() {
         return this._isValid;
     }
-    function createInvalid() {
+    function createInvalid$1() {
         return createDuration(NaN);
     }
     function Duration(duration) {
@@ -122756,7 +124116,7 @@ function nopropagation() {
     // compare two arrays, return the number of differences
     function compareArrays(array1, array2, dontConvert) {
         var len = Math.min(array1.length, array2.length), lengthDiff = Math.abs(array1.length - array2.length), diffs = 0, i;
-        for(i = 0; i < len; i++)if (toInt(array1[i]) !== toInt(array2[i])) diffs++;
+        for(i = 0; i < len; i++)if (dontConvert && array1[i] !== array2[i] || !dontConvert && toInt(array1[i]) !== toInt(array2[i])) diffs++;
         return diffs + lengthDiff;
     }
     // FORMATTING
@@ -122779,10 +124139,8 @@ function nopropagation() {
         'Z',
         'ZZ'
     ], function(input, array, config) {
-        var offset = offsetFromString(matchShortOffset, input);
         config._useUTC = true;
-        config._tzm = offset;
-        if (offset === null) getParsingFlags(config).invalidOffset = input;
+        config._tzm = offsetFromString(matchShortOffset, input);
     });
     // HELPERS
     // timezone chunker
@@ -122799,7 +124157,6 @@ function nopropagation() {
             0
         ];
         minutes = +(parts[1] * 60) + toInt(parts[2]);
-        if (toInt(parts[2]) > 59 || (parts[0] === '+' ? minutes > 840 : minutes > 720)) return null;
         return minutes === 0 ? 0 : parts[0] === '+' ? minutes : -minutes;
     }
     // Return a moment from input, that is local/utc/zone equivalent to model.
@@ -122847,7 +124204,7 @@ function nopropagation() {
             this._isUTC = true;
             if (localAdjust != null) this.add(localAdjust, 'm');
             if (offset !== input) {
-                if (!keepLocalTime || this._changeInProgress) addSubtract$1(this, createDuration(input - offset, 'm'), 1, false);
+                if (!keepLocalTime || this._changeInProgress) addSubtract(this, createDuration(input - offset, 'm'), 1, false);
                 else if (!this._changeInProgress) {
                     this._changeInProgress = true;
                     hooks.updateOffset(this, true);
@@ -122964,7 +124321,7 @@ function nopropagation() {
         return ret;
     }
     createDuration.fn = Duration.prototype;
-    createDuration.invalid = createInvalid;
+    createDuration.invalid = createInvalid$1;
     function parseIso(inp, sign) {
         // We'd normally use ~~inp for this, but unfortunately it also
         // converts floats to ints.
@@ -123007,21 +124364,21 @@ function nopropagation() {
                 period = tmp;
             }
             dur = createDuration(val, period);
-            addSubtract$1(this, dur, direction);
+            addSubtract(this, dur, direction);
             return this;
         };
     }
-    function addSubtract$1(mom, duration, isAdding, updateOffset) {
+    function addSubtract(mom, duration, isAdding, updateOffset) {
         var milliseconds = duration._milliseconds, days = absRound(duration._days), months = absRound(duration._months);
         if (!mom.isValid()) // No op
         return;
         updateOffset = updateOffset == null ? true : updateOffset;
-        if (months) setMonth(mom, get$2(mom, 'Month') + months * isAdding);
-        if (days) set$1(mom, 'Date', get$2(mom, 'Date') + days * isAdding);
+        if (months) setMonth(mom, get(mom, 'Month') + months * isAdding);
+        if (days) set$1(mom, 'Date', get(mom, 'Date') + days * isAdding);
         if (milliseconds) mom._d.setTime(mom._d.valueOf() + milliseconds * isAdding);
         if (updateOffset) hooks.updateOffset(mom, days || months);
     }
-    var add$1 = createAdder(1, 'add'), subtract$1 = createAdder(-1, 'subtract');
+    var add = createAdder(1, 'add'), subtract = createAdder(-1, 'subtract');
     function isString(input) {
         return typeof input === 'string' || input instanceof String;
     }
@@ -123088,7 +124445,7 @@ function nopropagation() {
         var diff = myMoment.diff(now, 'days', true);
         return diff < -6 ? 'sameElse' : diff < -1 ? 'lastWeek' : diff < 0 ? 'lastDay' : diff < 1 ? 'sameDay' : diff < 2 ? 'nextDay' : diff < 7 ? 'nextWeek' : 'sameElse';
     }
-    function calendar(time, formats) {
+    function calendar$1(time, formats) {
         // Support for single parameter, formats only overload to the calendar function
         if (arguments.length === 1) {
             if (!arguments[0]) {
@@ -123107,7 +124464,7 @@ function nopropagation() {
         var now = time || createLocal(), sod = cloneWithOffset(now, this).startOf('day'), format = hooks.calendarFormat(this, sod) || 'sameElse', output = formats && (isFunction(formats[format]) ? formats[format].call(this, now) : formats[format]);
         return this.format(output || this.localeData().calendar(format, this, createLocal(now)));
     }
-    function clone$1() {
+    function clone() {
         return new Moment(this);
     }
     function isAfter(input, units) {
@@ -123207,7 +124564,7 @@ function nopropagation() {
     function toString() {
         return this.clone().locale('en').format('ddd MMM DD YYYY HH:mm:ss [GMT]ZZ');
     }
-    function toISOString$1(keepOffset) {
+    function toISOString(keepOffset) {
         if (!this.isValid()) return null;
         var utc = keepOffset !== true, m = utc ? this.clone().utc() : this;
         if (m.year() < 0 || m.year() > 9999) return formatMoment(m, utc ? 'YYYYYY-MM-DD[T]HH:mm:ss.SSS[Z]' : 'YYYYYY-MM-DD[T]HH:mm:ss.SSSZ');
@@ -123282,7 +124639,7 @@ function nopropagation() {
     }
     var MS_PER_SECOND = 1000, MS_PER_MINUTE = 60 * MS_PER_SECOND, MS_PER_HOUR = 60 * MS_PER_MINUTE, MS_PER_400_YEARS = 3506328 * MS_PER_HOUR;
     // actual modulo - handles negative numbers (for dates before 1970):
-    function mod(dividend, divisor) {
+    function mod$1(dividend, divisor) {
         return (dividend % divisor + divisor) % divisor;
     }
     function localStartOfDate(y, m, d) {
@@ -123324,15 +124681,15 @@ function nopropagation() {
                 break;
             case 'hour':
                 time = this._d.valueOf();
-                time -= mod(time + (this._isUTC ? 0 : this.utcOffset() * MS_PER_MINUTE), MS_PER_HOUR);
+                time -= mod$1(time + (this._isUTC ? 0 : this.utcOffset() * MS_PER_MINUTE), MS_PER_HOUR);
                 break;
             case 'minute':
                 time = this._d.valueOf();
-                time -= mod(time, MS_PER_MINUTE);
+                time -= mod$1(time, MS_PER_MINUTE);
                 break;
             case 'second':
                 time = this._d.valueOf();
-                time -= mod(time, MS_PER_SECOND);
+                time -= mod$1(time, MS_PER_SECOND);
                 break;
         }
         this._d.setTime(time);
@@ -123366,22 +124723,22 @@ function nopropagation() {
                 break;
             case 'hour':
                 time = this._d.valueOf();
-                time += MS_PER_HOUR - mod(time + (this._isUTC ? 0 : this.utcOffset() * MS_PER_MINUTE), MS_PER_HOUR) - 1;
+                time += MS_PER_HOUR - mod$1(time + (this._isUTC ? 0 : this.utcOffset() * MS_PER_MINUTE), MS_PER_HOUR) - 1;
                 break;
             case 'minute':
                 time = this._d.valueOf();
-                time += MS_PER_MINUTE - mod(time, MS_PER_MINUTE) - 1;
+                time += MS_PER_MINUTE - mod$1(time, MS_PER_MINUTE) - 1;
                 break;
             case 'second':
                 time = this._d.valueOf();
-                time += MS_PER_SECOND - mod(time, MS_PER_SECOND) - 1;
+                time += MS_PER_SECOND - mod$1(time, MS_PER_SECOND) - 1;
                 break;
         }
         this._d.setTime(time);
         hooks.updateOffset(this, true);
         return this;
     }
-    function valueOf$1() {
+    function valueOf() {
         return this._d.valueOf() - (this._offset || 0) * 60000;
     }
     function unix() {
@@ -123418,8 +124775,8 @@ function nopropagation() {
         // new Date(NaN).toJSON() === null
         return this.isValid() ? this.toISOString() : null;
     }
-    function isValid() {
-        return isValid$2(this);
+    function isValid$2() {
+        return isValid(this);
     }
     function parsingFlags() {
         return extend({}, getParsingFlags(this));
@@ -123864,91 +125221,91 @@ function nopropagation() {
     function getZoneName() {
         return this._isUTC ? 'Coordinated Universal Time' : '';
     }
-    var proto$2 = Moment.prototype;
-    proto$2.add = add$1;
-    proto$2.calendar = calendar;
-    proto$2.clone = clone$1;
-    proto$2.diff = diff;
-    proto$2.endOf = endOf;
-    proto$2.format = format;
-    proto$2.from = from;
-    proto$2.fromNow = fromNow;
-    proto$2.to = to;
-    proto$2.toNow = toNow;
-    proto$2.get = stringGet;
-    proto$2.invalidAt = invalidAt;
-    proto$2.isAfter = isAfter;
-    proto$2.isBefore = isBefore;
-    proto$2.isBetween = isBetween;
-    proto$2.isSame = isSame;
-    proto$2.isSameOrAfter = isSameOrAfter;
-    proto$2.isSameOrBefore = isSameOrBefore;
-    proto$2.isValid = isValid;
-    proto$2.lang = lang;
-    proto$2.locale = locale;
-    proto$2.localeData = localeData;
-    proto$2.max = prototypeMax;
-    proto$2.min = prototypeMin;
-    proto$2.parsingFlags = parsingFlags;
-    proto$2.set = stringSet;
-    proto$2.startOf = startOf;
-    proto$2.subtract = subtract$1;
-    proto$2.toArray = toArray;
-    proto$2.toObject = toObject;
-    proto$2.toDate = toDate;
-    proto$2.toISOString = toISOString$1;
-    proto$2.inspect = inspect;
-    if (typeof Symbol !== 'undefined' && Symbol.for != null) proto$2[Symbol.for('nodejs.util.inspect.custom')] = function() {
+    var proto = Moment.prototype;
+    proto.add = add;
+    proto.calendar = calendar$1;
+    proto.clone = clone;
+    proto.diff = diff;
+    proto.endOf = endOf;
+    proto.format = format;
+    proto.from = from;
+    proto.fromNow = fromNow;
+    proto.to = to;
+    proto.toNow = toNow;
+    proto.get = stringGet;
+    proto.invalidAt = invalidAt;
+    proto.isAfter = isAfter;
+    proto.isBefore = isBefore;
+    proto.isBetween = isBetween;
+    proto.isSame = isSame;
+    proto.isSameOrAfter = isSameOrAfter;
+    proto.isSameOrBefore = isSameOrBefore;
+    proto.isValid = isValid$2;
+    proto.lang = lang;
+    proto.locale = locale;
+    proto.localeData = localeData;
+    proto.max = prototypeMax;
+    proto.min = prototypeMin;
+    proto.parsingFlags = parsingFlags;
+    proto.set = stringSet;
+    proto.startOf = startOf;
+    proto.subtract = subtract;
+    proto.toArray = toArray;
+    proto.toObject = toObject;
+    proto.toDate = toDate;
+    proto.toISOString = toISOString;
+    proto.inspect = inspect;
+    if (typeof Symbol !== 'undefined' && Symbol.for != null) proto[Symbol.for('nodejs.util.inspect.custom')] = function() {
         return 'Moment<' + this.format() + '>';
     };
-    proto$2.toJSON = toJSON;
-    proto$2.toString = toString;
-    proto$2.unix = unix;
-    proto$2.valueOf = valueOf$1;
-    proto$2.creationData = creationData;
-    proto$2.eraName = getEraName;
-    proto$2.eraNarrow = getEraNarrow;
-    proto$2.eraAbbr = getEraAbbr;
-    proto$2.eraYear = getEraYear;
-    proto$2.year = getSetYear;
-    proto$2.isLeapYear = getIsLeapYear;
-    proto$2.weekYear = getSetWeekYear;
-    proto$2.isoWeekYear = getSetISOWeekYear;
-    proto$2.quarter = proto$2.quarters = getSetQuarter;
-    proto$2.month = getSetMonth;
-    proto$2.daysInMonth = getDaysInMonth;
-    proto$2.week = proto$2.weeks = getSetWeek;
-    proto$2.isoWeek = proto$2.isoWeeks = getSetISOWeek;
-    proto$2.weeksInYear = getWeeksInYear;
-    proto$2.weeksInWeekYear = getWeeksInWeekYear;
-    proto$2.isoWeeksInYear = getISOWeeksInYear;
-    proto$2.isoWeeksInISOWeekYear = getISOWeeksInISOWeekYear;
-    proto$2.date = getSetDayOfMonth;
-    proto$2.day = proto$2.days = getSetDayOfWeek;
-    proto$2.weekday = getSetLocaleDayOfWeek;
-    proto$2.isoWeekday = getSetISODayOfWeek;
-    proto$2.dayOfYear = getSetDayOfYear;
-    proto$2.hour = proto$2.hours = getSetHour;
-    proto$2.minute = proto$2.minutes = getSetMinute;
-    proto$2.second = proto$2.seconds = getSetSecond;
-    proto$2.millisecond = proto$2.milliseconds = getSetMillisecond;
-    proto$2.utcOffset = getSetOffset;
-    proto$2.utc = setOffsetToUTC;
-    proto$2.local = setOffsetToLocal;
-    proto$2.parseZone = setOffsetToParsedOffset;
-    proto$2.hasAlignedHourOffset = hasAlignedHourOffset;
-    proto$2.isDST = isDaylightSavingTime;
-    proto$2.isLocal = isLocal;
-    proto$2.isUtcOffset = isUtcOffset;
-    proto$2.isUtc = isUtc;
-    proto$2.isUTC = isUtc;
-    proto$2.zoneAbbr = getZoneAbbr;
-    proto$2.zoneName = getZoneName;
-    proto$2.dates = deprecate('dates accessor is deprecated. Use date instead.', getSetDayOfMonth);
-    proto$2.months = deprecate('months accessor is deprecated. Use month instead', getSetMonth);
-    proto$2.years = deprecate('years accessor is deprecated. Use year instead', getSetYear);
-    proto$2.zone = deprecate('moment().zone is deprecated, use moment().utcOffset instead. http://momentjs.com/guides/#/warnings/zone/', getSetZone);
-    proto$2.isDSTShifted = deprecate('isDSTShifted is deprecated. See http://momentjs.com/guides/#/warnings/dst-shifted/ for more information', isDaylightSavingTimeShifted);
+    proto.toJSON = toJSON;
+    proto.toString = toString;
+    proto.unix = unix;
+    proto.valueOf = valueOf;
+    proto.creationData = creationData;
+    proto.eraName = getEraName;
+    proto.eraNarrow = getEraNarrow;
+    proto.eraAbbr = getEraAbbr;
+    proto.eraYear = getEraYear;
+    proto.year = getSetYear;
+    proto.isLeapYear = getIsLeapYear;
+    proto.weekYear = getSetWeekYear;
+    proto.isoWeekYear = getSetISOWeekYear;
+    proto.quarter = proto.quarters = getSetQuarter;
+    proto.month = getSetMonth;
+    proto.daysInMonth = getDaysInMonth;
+    proto.week = proto.weeks = getSetWeek;
+    proto.isoWeek = proto.isoWeeks = getSetISOWeek;
+    proto.weeksInYear = getWeeksInYear;
+    proto.weeksInWeekYear = getWeeksInWeekYear;
+    proto.isoWeeksInYear = getISOWeeksInYear;
+    proto.isoWeeksInISOWeekYear = getISOWeeksInISOWeekYear;
+    proto.date = getSetDayOfMonth;
+    proto.day = proto.days = getSetDayOfWeek;
+    proto.weekday = getSetLocaleDayOfWeek;
+    proto.isoWeekday = getSetISODayOfWeek;
+    proto.dayOfYear = getSetDayOfYear;
+    proto.hour = proto.hours = getSetHour;
+    proto.minute = proto.minutes = getSetMinute;
+    proto.second = proto.seconds = getSetSecond;
+    proto.millisecond = proto.milliseconds = getSetMillisecond;
+    proto.utcOffset = getSetOffset;
+    proto.utc = setOffsetToUTC;
+    proto.local = setOffsetToLocal;
+    proto.parseZone = setOffsetToParsedOffset;
+    proto.hasAlignedHourOffset = hasAlignedHourOffset;
+    proto.isDST = isDaylightSavingTime;
+    proto.isLocal = isLocal;
+    proto.isUtcOffset = isUtcOffset;
+    proto.isUtc = isUtc;
+    proto.isUTC = isUtc;
+    proto.zoneAbbr = getZoneAbbr;
+    proto.zoneName = getZoneName;
+    proto.dates = deprecate('dates accessor is deprecated. Use date instead.', getSetDayOfMonth);
+    proto.months = deprecate('months accessor is deprecated. Use month instead', getSetMonth);
+    proto.years = deprecate('years accessor is deprecated. Use year instead', getSetYear);
+    proto.zone = deprecate('moment().zone is deprecated, use moment().utcOffset instead. http://momentjs.com/guides/#/warnings/zone/', getSetZone);
+    proto.isDSTShifted = deprecate('isDSTShifted is deprecated. See http://momentjs.com/guides/#/warnings/dst-shifted/ for more information', isDaylightSavingTimeShifted);
     function createUnix(input) {
         return createLocal(input * 1000);
     }
@@ -123959,13 +125316,13 @@ function nopropagation() {
         return string;
     }
     var proto$1 = Locale.prototype;
-    proto$1.calendar = calendar$1;
+    proto$1.calendar = calendar;
     proto$1.longDateFormat = longDateFormat;
     proto$1.invalidDate = invalidDate;
     proto$1.ordinal = ordinal;
     proto$1.preparse = preParsePostFormat;
     proto$1.postformat = preParsePostFormat;
-    proto$1.relativeTime = relativeTime$1;
+    proto$1.relativeTime = relativeTime;
     proto$1.pastFuture = pastFuture;
     proto$1.set = set;
     proto$1.eras = localeEras;
@@ -124080,7 +125437,7 @@ function nopropagation() {
     hooks.lang = deprecate('moment.lang is deprecated. Use moment.locale instead.', getSetGlobalLocale);
     hooks.langData = deprecate('moment.langData is deprecated. Use moment.localeData instead.', getLocale);
     var mathAbs = Math.abs;
-    function abs$1() {
+    function abs() {
         var data = this._data;
         this._milliseconds = mathAbs(this._milliseconds);
         this._days = mathAbs(this._days);
@@ -124093,7 +125450,7 @@ function nopropagation() {
         data.years = mathAbs(data.years);
         return this;
     }
-    function addSubtract(duration, input, value, direction) {
+    function addSubtract$1(duration, input, value, direction) {
         var other = createDuration(input, value);
         duration._milliseconds += direction * other._milliseconds;
         duration._days += direction * other._days;
@@ -124101,12 +125458,12 @@ function nopropagation() {
         return duration._bubble();
     }
     // supports only 2.0-style add(1, 's') or add(duration)
-    function add(input, value) {
-        return addSubtract(this, input, value, 1);
+    function add$1(input, value) {
+        return addSubtract$1(this, input, value, 1);
     }
     // supports only 2.0-style subtract(1, 's') or subtract(duration)
-    function subtract(input, value) {
-        return addSubtract(this, input, value, -1);
+    function subtract$1(input, value) {
+        return addSubtract$1(this, input, value, -1);
     }
     function absCeil(number) {
         if (number < 0) return Math.floor(number);
@@ -124194,11 +125551,11 @@ function nopropagation() {
             return this.as(alias);
         };
     }
-    var asMilliseconds = makeAs('ms'), asSeconds = makeAs('s'), asMinutes = makeAs('m'), asHours = makeAs('h'), asDays = makeAs('d'), asWeeks = makeAs('w'), asMonths = makeAs('M'), asQuarters = makeAs('Q'), asYears = makeAs('y'), valueOf = asMilliseconds;
-    function clone() {
+    var asMilliseconds = makeAs('ms'), asSeconds = makeAs('s'), asMinutes = makeAs('m'), asHours = makeAs('h'), asDays = makeAs('d'), asWeeks = makeAs('w'), asMonths = makeAs('M'), asQuarters = makeAs('Q'), asYears = makeAs('y'), valueOf$1 = asMilliseconds;
+    function clone$1() {
         return createDuration(this);
     }
-    function get(units) {
+    function get$2(units) {
         units = normalizeUnits(units);
         return this.isValid() ? this[units + 's']() : NaN;
     }
@@ -124222,9 +125579,9 @@ function nopropagation() {
     };
     // helper function for moment.fn.from, moment.fn.fromNow, and moment.duration.fn.humanize
     function substituteTimeAgo(string, number, withoutSuffix, isFuture, locale) {
-        return relativeTimeWithoutPostformat.call(locale, number || 1, !!withoutSuffix, string, isFuture);
+        return locale.relativeTime(number || 1, !!withoutSuffix, string, isFuture);
     }
-    function relativeTime(posNegDuration, withoutSuffix, thresholds, locale) {
+    function relativeTime$1(posNegDuration, withoutSuffix, thresholds, locale) {
         var duration = createDuration(posNegDuration).abs(), seconds = round(duration.as('s')), minutes = round(duration.as('m')), hours = round(duration.as('h')), days = round(duration.as('d')), months = round(duration.as('M')), weeks = round(duration.as('w')), years = round(duration.as('y')), a = seconds <= thresholds.ss && [
             's',
             seconds
@@ -124295,19 +125652,19 @@ function nopropagation() {
         }
         if (typeof argWithSuffix === 'boolean') withSuffix = argWithSuffix;
         if (typeof argThresholds === 'object') {
-            th = extend(extend({}, thresholds), argThresholds || {});
+            th = Object.assign({}, thresholds, argThresholds);
             if (argThresholds.s != null && argThresholds.ss == null) th.ss = argThresholds.s - 1;
         }
         locale = this.localeData();
-        output = relativeTime(this, !withSuffix, th, locale);
-        if (withSuffix) output = pastFutureWithoutPostformat.call(locale, +this, output);
+        output = relativeTime$1(this, !withSuffix, th, locale);
+        if (withSuffix) output = locale.pastFuture(+this, output);
         return locale.postformat(output);
     }
-    var abs = Math.abs;
+    var abs$1 = Math.abs;
     function sign(x) {
         return (x > 0) - (x < 0) || +x;
     }
-    function toISOString() {
+    function toISOString$1() {
         // for ISO strings we do not use the normal bubbling rules:
         //  * milliseconds bubble up until they become hours
         //  * days do not bubble at all
@@ -124316,7 +125673,7 @@ function nopropagation() {
         // (think of clock changes)
         // and also not between days and months (28-31 days per month)
         if (!this.isValid()) return this.localeData().invalidDate();
-        var seconds = abs(this._milliseconds) / 1000, days = abs(this._days), months = abs(this._months), minutes, hours, years, s, total = this.asSeconds(), totalSign, ymSign, daysSign, hmsSign;
+        var seconds = abs$1(this._milliseconds) / 1000, days = abs$1(this._days), months = abs$1(this._months), minutes, hours, years, s, total = this.asSeconds(), totalSign, ymSign, daysSign, hmsSign;
         if (!total) // this is the same as C#'s (Noda) and python (isodate)...
         // but not other JS (goog.date)
         return 'P0D';
@@ -124336,41 +125693,41 @@ function nopropagation() {
         hmsSign = sign(this._milliseconds) !== sign(total) ? '-' : '';
         return totalSign + 'P' + (years ? ymSign + years + 'Y' : '') + (months ? ymSign + months + 'M' : '') + (days ? daysSign + days + 'D' : '') + (hours || minutes || seconds ? 'T' : '') + (hours ? hmsSign + hours + 'H' : '') + (minutes ? hmsSign + minutes + 'M' : '') + (seconds ? hmsSign + s + 'S' : '');
     }
-    var proto = Duration.prototype;
-    proto.isValid = isValid$1;
-    proto.abs = abs$1;
-    proto.add = add;
-    proto.subtract = subtract;
-    proto.as = as;
-    proto.asMilliseconds = asMilliseconds;
-    proto.asSeconds = asSeconds;
-    proto.asMinutes = asMinutes;
-    proto.asHours = asHours;
-    proto.asDays = asDays;
-    proto.asWeeks = asWeeks;
-    proto.asMonths = asMonths;
-    proto.asQuarters = asQuarters;
-    proto.asYears = asYears;
-    proto.valueOf = valueOf;
-    proto._bubble = bubble;
-    proto.clone = clone;
-    proto.get = get;
-    proto.milliseconds = milliseconds;
-    proto.seconds = seconds;
-    proto.minutes = minutes;
-    proto.hours = hours;
-    proto.days = days;
-    proto.weeks = weeks;
-    proto.months = months;
-    proto.years = years;
-    proto.humanize = humanize;
-    proto.toISOString = toISOString;
-    proto.toString = toISOString;
-    proto.toJSON = toISOString;
-    proto.locale = locale;
-    proto.localeData = localeData;
-    proto.toIsoString = deprecate('toIsoString() is deprecated. Please use toISOString() instead (notice the capitals)', toISOString);
-    proto.lang = lang;
+    var proto$2 = Duration.prototype;
+    proto$2.isValid = isValid$1;
+    proto$2.abs = abs;
+    proto$2.add = add$1;
+    proto$2.subtract = subtract$1;
+    proto$2.as = as;
+    proto$2.asMilliseconds = asMilliseconds;
+    proto$2.asSeconds = asSeconds;
+    proto$2.asMinutes = asMinutes;
+    proto$2.asHours = asHours;
+    proto$2.asDays = asDays;
+    proto$2.asWeeks = asWeeks;
+    proto$2.asMonths = asMonths;
+    proto$2.asQuarters = asQuarters;
+    proto$2.asYears = asYears;
+    proto$2.valueOf = valueOf$1;
+    proto$2._bubble = bubble;
+    proto$2.clone = clone$1;
+    proto$2.get = get$2;
+    proto$2.milliseconds = milliseconds;
+    proto$2.seconds = seconds;
+    proto$2.minutes = minutes;
+    proto$2.hours = hours;
+    proto$2.days = days;
+    proto$2.weeks = weeks;
+    proto$2.months = months;
+    proto$2.years = years;
+    proto$2.humanize = humanize;
+    proto$2.toISOString = toISOString$1;
+    proto$2.toString = toISOString$1;
+    proto$2.toJSON = toISOString$1;
+    proto$2.locale = locale;
+    proto$2.localeData = localeData;
+    proto$2.toIsoString = deprecate('toIsoString() is deprecated. Please use toISOString() instead (notice the capitals)', toISOString$1);
+    proto$2.lang = lang;
     // FORMATTING
     addFormatToken('X', 0, 0, 'unix');
     addFormatToken('x', 0, 0, 'valueOf');
@@ -124384,9 +125741,9 @@ function nopropagation() {
         config._d = new Date(toInt(input));
     });
     //! moment.js
-    hooks.version = '2.31.0';
+    hooks.version = '2.30.1';
     setHookCallback(createLocal);
-    hooks.fn = proto$2;
+    hooks.fn = proto;
     hooks.min = min;
     hooks.max = max;
     hooks.now = now;
@@ -124395,7 +125752,7 @@ function nopropagation() {
     hooks.months = listMonths;
     hooks.isDate = isDate;
     hooks.locale = getSetGlobalLocale;
-    hooks.invalid = createInvalid$1;
+    hooks.invalid = createInvalid;
     hooks.duration = createDuration;
     hooks.isMoment = isMoment;
     hooks.weekdays = listWeekdays;
@@ -124412,7 +125769,7 @@ function nopropagation() {
     hooks.relativeTimeRounding = getSetRelativeTimeRounding;
     hooks.relativeTimeThreshold = getSetRelativeTimeThreshold;
     hooks.calendarFormat = getCalendarFormat;
-    hooks.prototype = proto$2;
+    hooks.prototype = proto;
     // currently HTML5 input type only supports 24-hour formats
     hooks.HTML5_FMT = {
         DATETIME_LOCAL: 'YYYY-MM-DDTHH:mm',
