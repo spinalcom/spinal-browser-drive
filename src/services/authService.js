@@ -151,6 +151,12 @@ angular.module("app.spinalcom").factory("authService", [
       }
     }
 
+    /** What the page shows: never the error of $http itself, it holds the request and so the password. */
+    function loginError(e) {
+      if (e.status === 401 || e.status === 403) return new Error("Login Error: username / password pair not found.");
+      return new Error("Login Error: the hub did not answer as expected (" + (e.status > 0 ? e.status : "no answer") + ").");
+    }
+
     /**
      * Asks the hub for the id of a user or of an administrator. The password goes in the body of a POST, never in the address
      * (addresses end up in the logs). A web server in front of an old hub may not know this route
@@ -160,8 +166,12 @@ angular.module("app.spinalcom").factory("authService", [
       try {
         return await $http.post("/api/" + command, { username, password });
       } catch (e) {
-        if (e.status !== 404 && e.status !== 405) throw e;
-        return $http.get("/get_" + command, { params: { u: username, p: password } });
+        if (e.status !== 404 && e.status !== 405) throw loginError(e);
+        try {
+          return await $http.get("/get_" + command, { params: { u: username, p: password } });
+        } catch (e2) {
+          throw loginError(e2);
+        }
       }
     }
 
