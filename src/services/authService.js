@@ -164,7 +164,8 @@ angular.module("app.spinalcom").factory("authService", [
      */
     async function askId(command, username, password) {
       try {
-        return await $http.post("/api/" + command, { username, password });
+        // the hub takes this exact type: AngularJS adds "charset=utf-8" by itself, and the hub answers 400
+        return await $http.post("/api/" + command, { username, password }, { headers: { "Content-Type": "application/json" } });
       } catch (e) {
         if (e.status !== 404 && e.status !== 405) throw loginError(e);
         try {
