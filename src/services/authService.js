@@ -151,6 +151,20 @@ angular.module("app.spinalcom").factory("authService", [
       }
     }
 
+    /**
+     * Asks the hub for the id of a user or of an administrator. The password goes in the body of a POST, never in the address
+     * (addresses end up in the logs). A web server in front of an old hub may not know this route
+     * (404 or 405): only then the old one is used.
+     */
+    async function askId(command, username, password) {
+      try {
+        return await $http.post("/api/" + command, { username, password });
+      } catch (e) {
+        if (e.status !== 404 && e.status !== 405) throw e;
+        return $http.get("/get_" + command, { params: { u: username, p: password } });
+      }
+    }
+
     function getHubVersionFromHeaders(data) {
       try {
         const hub_version = data.headers("powerby");
@@ -173,9 +187,8 @@ angular.module("app.spinalcom").factory("authService", [
 
 
     async function isUserAdmin(username, password) {
-      let url = "/get_admin_id";
       try {
-        const data = await $http.get(url + "?u=" + username + "&p=" + password);
+        const data = await askId("admin_id", username, password);
         getHubVersionFromHeaders(data);
 
         var u = parseInt(data.data);
@@ -190,9 +203,8 @@ angular.module("app.spinalcom").factory("authService", [
     }
 
     async function isUser(username, password) {
-      let url = "/get_user_id";
       try {
-        const data = await $http.get(url + "?u=" + username + "&p=" + password);
+        const data = await askId("user_id", username, password);
         getHubVersionFromHeaders(data);
         var u = parseInt(data.data);
         if (u == -1) {
