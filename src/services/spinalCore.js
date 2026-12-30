@@ -107,20 +107,34 @@ angular.module("app.spinalcom").factory("ngSpinalCore", [
       return promise;
     };
 
+    // the passwords go in the body of a POST, never in the address (addresses end up in the logs). A web server in
+    // front of an old hub may not know this route (404 or 405): only then the old one is used
     service.change_password = async function (username, password, new_password) {
-      let url_path = '';
+      let base = '';
       if (FileSystem.CONNECTOR_TYPE === 'Node' || FileSystem.is_cordova) {
-        url_path = `${a._protocol}//${a._url}`;
-        if (a._port) url_path += `:${a._port}/get_change_user_password`;
-      } else {
-        url_path = `/get_change_user_password`;
+        base = `${a._protocol}//${a._url}`;
+        if (a._port) base += `:${a._port}`;
       }
-      url_path = `${url_path}?e=${username}&op=${password}&np=${new_password}`;
+      const axiosInst = service.conn._axiosInst;
       try {
-        const data = await service.conn._axiosInst(url_path);
-        return data.data;
+        try {
+          const data = await axiosInst.post(
+            `${base}/api/change_user_password`,
+            { username, oldPassword: password, newPassword: new_password },
+            { headers: { 'Content-Type': 'application/json' } }
+          );
+          return data.data;
+        } catch (error) {
+          const status = error && error.response && error.response.status;
+          if (status !== 404 && status !== 405) throw error;
+          const data = await axiosInst.get(`${base}/get_change_user_password`, {
+            params: { e: username, op: password, np: new_password }
+          });
+          return data.data;
+        }
       } catch (error) {
-        console.error(error);
+        // the error itself holds the passwords: not in the console
+        console.error("Error changing password", error && error.response && error.response.status);
         throw "Error changing password";
       }
     };
